@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Board } from '@/lib/live';
+import type { Board } from '@/lib/live-types';
+import { fetchBoard } from '@/lib/bapanas-client';
 import { sortedProvinces } from '@/lib/data';
 import { dLong, pct, rp } from '@/lib/format';
 import { IconDown, IconLive, IconUp } from './ui/icons';
@@ -19,8 +20,8 @@ export function PriceBoard({ initialProvince = null, compact = false }: { initia
 
   useEffect(() => {
     let alive = true;
-    fetch(`/api/board?level=${level}${pid != null ? `&p=${pid}` : ''}`)
-      .then((r) => r.json() as Promise<Board>)
+    fetchBoard(pid, level)
+      .then((live) => live ?? fetch(`/api/board?level=${level}${pid != null ? `&p=${pid}` : ''}`).then((r) => r.json() as Promise<Board>))
       .then((b) => alive && setState({ key, board: b }))
       .catch(() => alive && setState({ key, board: { ok: false, level, provinceId: pid, yesterdayDate: null, items: [], fetchedAt: '' } }));
     return () => {

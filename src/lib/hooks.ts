@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { loadCommodity } from './data';
+import { commodityBySlug, loadCommodity } from './data';
+import { fetchLivePrice } from './bapanas-client';
 import type { CommodityDetail, LivePrice } from './types';
 
 const cache = new Map<string, CommodityDetail>();
@@ -31,11 +32,17 @@ export function useLive(slug: string): LivePrice | null {
   useEffect(() => {
     let alive = true;
     if (!liveCache.has(slug)) {
+      // browser → Bapanas langsung (server Bapanas menolak IP luar negeri); cadangan: rute server
+      const id = commodityBySlug.get(slug)?.id;
       liveCache.set(
         slug,
-        fetch(`/api/live/${slug}`)
-          .then((r) => (r.ok ? (r.json() as Promise<LivePrice>) : null))
-          .catch(() => null),
+        (id ? fetchLivePrice(id) : Promise.resolve(null)).then(
+          (v) =>
+            v ??
+            fetch(`/api/live/${slug}`)
+              .then((r) => (r.ok ? (r.json() as Promise<LivePrice>) : null))
+              .catch(() => null),
+        ),
       );
     }
     liveCache.get(slug)!.then((v) => alive && setState({ slug, live: v ?? { date: '', national: null, status: null, provinces: {}, fetchedAt: '', ok: false } }));

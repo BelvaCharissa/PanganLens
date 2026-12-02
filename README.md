@@ -49,7 +49,10 @@ python pipeline/collect_weather.py
 python pipeline/build_dataset.py
 ```
 
-GitHub Actions (`.github/workflows/update-data.yml`) menjalankan ketiganya setiap hari pukul 10.00 WIB dan meng-commit hasilnya.
+Server Bapanas menolak koneksi dari luar Indonesia (termasuk Vercel dan GitHub Actions), jadi:
+
+- **Harga live** diambil langsung oleh browser pengunjung dari API Bapanas (CORS terbuka), cache 30 menit; cadangannya snapshot harian.
+- **Pembaruan harian** (riwayat + latih ulang model) dijalankan dari komputer di Indonesia: `powershell -ExecutionPolicy Bypass -File scripts/update-data.ps1` (bisa dijadwalkan lewat Task Scheduler). Workflow GitHub siap dipakai dengan runner self-hosted.
 
 ## Teknologi
 

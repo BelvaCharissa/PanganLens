@@ -1,11 +1,14 @@
 name: Perbarui data harian
 
-# Setiap hari 10.00 WIB (03.00 UTC): ambil tanggal baru dari Panel Harga Pangan Bapanas,
-# ambil curah hujan, latih ulang model, bangun ulang src/data, lalu commit.
-# Bila repo terhubung ke Vercel lewat Git, commit ini otomatis memicu deploy baru.
+# Ambil tanggal baru dari Panel Harga Pangan Bapanas, curah hujan, latih ulang model,
+# bangun ulang src/data, lalu commit.
+#
+# PENTING: server Bapanas menolak koneksi dari luar Indonesia, termasuk runner GitHub (AS).
+# Karena itu jadwal otomatis dimatikan. Jalankan dengan runner self-hosted di Indonesia
+# (isi variabel repo RUNNER=self-hosted), atau pakai scripts/update-data.ps1 dari laptop.
 on:
-  schedule:
-    - cron: '0 3 * * *'
+  # schedule:
+  #   - cron: '0 3 * * *'   # 10.00 WIB, aktifkan setelah ada runner self-hosted di Indonesia
   workflow_dispatch:
     inputs:
       days:
@@ -17,7 +20,7 @@ permissions:
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

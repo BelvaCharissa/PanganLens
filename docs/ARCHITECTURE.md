@@ -29,6 +29,8 @@ Open-Meteo ─────┤ collect_weather.py ──► data/raw/rain.csv    
 
 Alasan: endpoint Bapanas membatasi 60 permintaan/menit, sehingga riwayat panjang dan pelatihan model tidak mungkin dilakukan saat pengguna membuka halaman. Lapis live memastikan angka "hari ini" tetap realtime.
 
+**Temuan penting (2 Des 2026):** server Bapanas menolak koneksi TCP dari luar Indonesia (diuji dari Vercel sin1 & sfo1: `ConnectTimeoutError`). Karena API-nya mengizinkan CORS `*`, lapis live dijalankan **di browser pengunjung** (`src/lib/bapanas-client.ts`, cache sessionStorage 30 menit). Rute server `/api/board` dan `/api/live` tetap ada sebagai cadangan dan mengembalikan snapshot harian bila Bapanas tidak terjangkau. Pembaruan snapshot dijalankan dari komputer di Indonesia (`scripts/update-data.ps1`) atau runner GitHub self-hosted.
+
 ## Struktur folder
 
 ```

@@ -1,5 +1,7 @@
 import 'server-only';
 import type { LivePrice } from './types';
+import type { Board, BoardItem } from './live-types';
+export type { Board, BoardItem };
 
 /**
  * Lapisan realtime: ambil harga terbaru langsung dari Panel Harga Pangan Bapanas.
@@ -62,25 +64,6 @@ export async function getLivePrice(commodityId: number): Promise<LivePrice> {
 }
 
 /* ---------- Papan harga hari ini (semua komoditas, hari ini vs kemarin) ---------- */
-export interface BoardItem {
-  id: number;
-  name: string;
-  unit: string;
-  today: number;
-  yesterday: number;
-  gap: number;
-  gapPct: number;
-}
-export interface Board {
-  ok: boolean;
-  level: 'konsumen' | 'produsen';
-  provinceId: number | null;
-  yesterdayDate: string | null;
-  items: BoardItem[];
-  fetchedAt: string;
-  /** live = langsung Bapanas; snapshot = cadangan dari data harian terakhir di repo */
-  source?: 'live' | 'snapshot';
-}
 interface InfoRow {
   id: number;
   name: string;
@@ -101,7 +84,10 @@ export async function getBoard(provinceId: number | null, level: 'konsumen' | 'p
       next: { revalidate: 1800 },
       signal: AbortSignal.timeout(15000),
     });
-    if (!res.ok) return empty;
+    if (!res.ok) {
+      console.error('[board] Bapanas HTTP', res.status, (await res.text()).slice(0, 200));
+      return empty;
+    }
     const j = (await res.json()) as { status: string; data?: InfoRow[] };
     if (j.status !== 'success' || !j.data?.length) return empty;
     const items = j.data
@@ -109,7 +95,8 @@ export async function getBoard(provinceId: number | null, level: 'konsumen' | 'p
       .map((r) => ({ id: r.id, name: r.name, unit: r.satuan.replace('Rp.', 'Rp'), today: r.today, yesterday: r.yesterday, gap: r.gap, gapPct: r.gap_percentage }));
     const yd = j.data[0]?.yesterday_date?.split('-').reverse().join('-') ?? null;
     return { ok: true, level, provinceId, yesterdayDate: yd, items, fetchedAt: new Date().toISOString(), source: 'live' };
-  } catch {
+  } catch (e) {
+    console.error('[board] Bapanas gagal', (e as Error).name, (e as Error).message, String((e as { cause?: unknown }).cause ?? ''));
     return empty;
   }
 }
