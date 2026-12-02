@@ -1,0 +1,365 @@
+{
+ "commodities": {
+  "32": {
+   "id": 32,
+   "slug": "cabai-merah-keriting",
+   "level": "konsumen",
+   "name": "Cabai Merah Keriting",
+   "level_desc": "Konsumen",
+   "hap": "37.000 - 55.000"
+  },
+  "33": {
+   "id": 33,
+   "slug": "cabai-rawit-merah",
+   "level": "konsumen",
+   "name": "Cabai Rawit Merah",
+   "level_desc": "Konsumen",
+   "hap": "40.000 - 57.000"
+  },
+  "30": {
+   "id": 30,
+   "slug": "bawang-merah",
+   "level": "konsumen",
+   "name": "Bawang Merah",
+   "level_desc": "Konsumen",
+   "hap": "36.500 - 41.500"
+  },
+  "31": {
+   "id": 31,
+   "slug": "bawang-putih",
+   "level": "konsumen",
+   "name": "Bawang Putih Bonggol",
+   "level_desc": "Konsumen",
+   "hap": "38.000 - 40.000"
+  },
+  "28": {
+   "id": 28,
+   "slug": "beras-medium",
+   "level": "konsumen",
+   "name": "Beras Medium",
+   "level_desc": "Konsumen",
+   "hap": "13.500 - 15.500"
+  },
+  "27": {
+   "id": 27,
+   "slug": "beras-premium",
+   "level": "konsumen",
+   "name": "Beras Premium",
+   "level_desc": "Konsumen",
+   "hap": "14.900 - 15.800"
+  },
+  "36": {
+   "id": 36,
+   "slug": "telur-ayam-ras",
+   "level": "konsumen",
+   "name": "Telur Ayam Ras",
+   "level_desc": "Konsumen",
+   "hap": "30.000"
+  },
+  "35": {
+   "id": 35,
+   "slug": "daging-ayam-ras",
+   "level": "konsumen",
+   "name": "Daging Ayam Ras",
+   "level_desc": "Konsumen",
+   "hap": "40.000"
+  },
+  "34": {
+   "id": 34,
+   "slug": "daging-sapi",
+   "level": "konsumen",
+   "name": "Daging Sapi Murni",
+   "level_desc": "Konsumen",
+   "hap": "140.000"
+  },
+  "37": {
+   "id": 37,
+   "slug": "gula-konsumsi",
+   "level": "konsumen",
+   "name": "Gula Konsumsi",
+   "level_desc": "Konsumen",
+   "hap": "17.500 - 18.500"
+  },
+  "127": {
+   "id": 127,
+   "slug": "minyakita",
+   "level": "konsumen",
+   "name": "Minyakita",
+   "level_desc": "Konsumen",
+   "hap": "15.700"
+  },
+  "10": {
+   "id": 10,
+   "slug": "cabai-merah-keriting",
+   "level": "produsen",
+   "name": "Cabai Merah Keriting",
+   "level_desc": "Produsen",
+   "hap": "22.000 - 29.600"
+  },
+  "11": {
+   "id": 11,
+   "slug": "cabai-rawit-merah",
+   "level": "produsen",
+   "name": "Cabai Rawit Merah",
+   "level_desc": "Produsen",
+   "hap": "25.000 - 31.500"
+  },
+  "9": {
+   "id": 9,
+   "slug": "bawang-merah",
+   "level": "produsen",
+   "name": "Bawang Merah",
+   "level_desc": "Produsen",
+   "hap": "25.000 - 30.000"
+  },
+  "14": {
+   "id": 14,
+   "slug": "telur-ayam-ras",
+   "level": "produsen",
+   "name": "Telur Ayam Ras",
+   "level_desc": "Produsen",
+   "hap": "26.500"
+  },
+  "5": {
+   "id": 5,
+   "slug": "beras-medium",
+   "level": "produsen",
+   "name": "Beras Medium Penggilingan",
+   "level_desc": "Produsen",
+   "hap": "12.000"
+  }
+ },
+ "provinces": {
+  "17": {
+   "id": 17,
+   "name": "Bali",
+   "code": "ID-BA",
+   "latlong": "-8.4095178,115.188916"
+  },
+  "15": {
+   "id": 15,
+   "name": "Jawa Timur",
+   "code": "ID-JI",
+   "latlong": "-7.5360639,112.2384017"
+  },
+  "18": {
+   "id": 18,
+   "name": "Nusa Tenggara Barat",
+   "code": "ID-NB",
+   "latlong": "-8.6529334,117.3616476"
+  },
+  "14": {
+   "id": 14,
+   "name": "D.I Yogyakarta",
+   "code": "ID-YO",
+   "latlong": "-7.8753849,110.4262088"
+  },
+  "13": {
+   "id": 13,
+   "name": "Jawa Tengah",
+   "code": "ID-JT",
+   "latlong": "-7.150975,110.1402594"
+  },
+  "16": {
+   "id": 16,
+   "name": "Banten",
+   "code": "ID-BT",
+   "latlong": "-6.4058172,106.0640179"
+  },
+  "12": {
+   "id": 12,
+   "name": "Jawa Barat",
+   "code": "ID-JB",
+   "latlong": "-7.090911,107.668887"
+  },
+  "19": {
+   "id": 19,
+   "name": "Nusa Tenggara Timur",
+   "code": "ID-NT",
+   "latlong": "-8.6573819,121.0793705"
+  },
+  "27": {
+   "id": 27,
+   "name": "Sulawesi Selatan",
+   "code": "ID-SN",
+   "latlong": "-3.6687994,119.9740534"
+  },
+  "5": {
+   "id": 5,
+   "name": "Jambi",
+   "code": "ID-JA",
+   "latlong": "-1.6101229,103.6131203"
+  },
+  "8": {
+   "id": 8,
+   "name": "Lampung",
+   "code": "ID-LA",
+   "latlong": "-4.5585849,105.4068079"
+  },
+  "11": {
+   "id": 11,
+   "name": "DKI Jakarta",
+   "code": "ID-JK",
+   "latlong": "-6.1944491,106.8229198"
+  },
+  "2": {
+   "id": 2,
+   "name": "Sumatera Utara",
+   "code": "ID-SU",
+   "latlong": "2.1153547,99.5450974"
+  },
+  "6": {
+   "id": 6,
+   "name": "Sumatera Selatan",
+   "code": "ID-SS",
+   "latlong": "-3.3194374,103.914399"
+  },
+  "1": {
+   "id": 1,
+   "name": "Aceh",
+   "code": "ID-AC",
+   "latlong": "4.695135,96.7493993"
+  },
+  "30": {
+   "id": 30,
+   "name": "Sulawesi Barat",
+   "code": "ID-SR",
+   "latlong": "-2.8441371,119.2320784"
+  },
+  "28": {
+   "id": 28,
+   "name": "Sulawesi Tenggara",
+   "code": "ID-SG",
+   "latlong": "-4.14491,122.174605"
+  },
+  "7": {
+   "id": 7,
+   "name": "Bengkulu",
+   "code": "ID-BE",
+   "latlong": "-3.7928451,102.2607641"
+  },
+  "26": {
+   "id": 26,
+   "name": "Sulawesi Tengah",
+   "code": "ID-ST",
+   "latlong": "-1.4300254,121.4456179"
+  },
+  "3": {
+   "id": 3,
+   "name": "Sumatera Barat",
+   "code": "ID-SB",
+   "latlong": "-0.7399397,100.8000051"
+  },
+  "35": {
+   "id": 35,
+   "name": "Papua Barat Daya",
+   "code": "ID-PD",
+   "latlong": "-0.8827286401081371, 131.28662742553877"
+  },
+  "34": {
+   "id": 34,
+   "name": "Papua",
+   "code": "ID-PA",
+   "latlong": "-4.269928,138.0803529"
+  },
+  "23": {
+   "id": 23,
+   "name": "Kalimantan Timur",
+   "code": "ID-KI",
+   "latlong": "0.5386586,116.419389"
+  },
+  "20": {
+   "id": 20,
+   "name": "Kalimantan Barat",
+   "code": "ID-KB",
+   "latlong": "-0.2787808,111.4752851"
+  },
+  "10": {
+   "id": 10,
+   "name": "Kepulauan Riau",
+   "code": "ID-KR",
+   "latlong": "3.9456514,108.1428669"
+  },
+  "9": {
+   "id": 9,
+   "name": "Kepulauan Bangka Belitung",
+   "code": "ID-BB",
+   "latlong": "-2.7410513,106.4405872"
+  },
+  "21": {
+   "id": 21,
+   "name": "Kalimantan Tengah",
+   "code": "ID-KT",
+   "latlong": "-1.6814878,113.3823545"
+  },
+  "4": {
+   "id": 4,
+   "name": "Riau",
+   "code": "ID-RI",
+   "latlong": "0.2933469,101.7068294"
+  },
+  "29": {
+   "id": 29,
+   "name": "Gorontalo",
+   "code": "ID-GO",
+   "latlong": "0.6999372,122.4467238"
+  },
+  "22": {
+   "id": 22,
+   "name": "Kalimantan Selatan",
+   "code": "ID-KS",
+   "latlong": "-3.0926415,115.2837585"
+  },
+  "24": {
+   "id": 24,
+   "name": "Kalimantan Utara",
+   "code": "ID-KU",
+   "latlong": "3.0730929,116.0413889"
+  },
+  "33": {
+   "id": 33,
+   "name": "Papua Barat",
+   "code": "ID-PB",
+   "latlong": "-1.3361154,133.1747162"
+  },
+  "37": {
+   "id": 37,
+   "name": "Papua Tengah",
+   "code": "ID-PT",
+   "latlong": "-4.269928,138.0803529"
+  },
+  "31": {
+   "id": 31,
+   "name": "Maluku",
+   "code": "ID-MA",
+   "latlong": "-3.2384616,130.1452734"
+  },
+  "25": {
+   "id": 25,
+   "name": "Sulawesi Utara",
+   "code": "ID-SA",
+   "latlong": "0.6246932,123.9750018"
+  },
+  "38": {
+   "id": 38,
+   "name": "Papua Selatan",
+   "code": "ID-PS",
+   "latlong": "-4.269928,138.0803529"
+  },
+  "32": {
+   "id": 32,
+   "name": "Maluku Utara",
+   "code": "ID-MU",
+   "latlong": "1.5709993,127.8087693"
+  },
+  "36": {
+   "id": 36,
+   "name": "Papua Pegunungan",
+   "code": "ID-PG",
+   "latlong": "-4.064508425610202, 138.95770535370715"
+  }
+ },
+ "collected_at": "2026-12-02",
+ "start": "2026-08-04",
+ "end": "2026-12-01"
+}

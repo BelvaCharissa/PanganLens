@@ -2,6 +2,15 @@
 
 Semua data yang dipakai web berasal dari sumber resmi/terbuka di bawah ini dan dapat diunduh ulang dengan skrip di `pipeline/`.
 
+## Ringkasan snapshot (diambil 2 Desember 2026)
+
+| | |
+| --- | --- |
+| Periode | 2026-08-04 s.d. 2026-12-01 (120 hari) |
+| Baris harga | 60.836 (16 seri × 38 provinsi + nasional) |
+| Provinsi | 38 |
+| Curah hujan | 4.560 baris (38 provinsi × 120 hari) |
+
 ## 1. Panel Harga Pangan — Badan Pangan Nasional (Bapanas)
 
 - **Portal:** https://panelharga.badanpangan.go.id
@@ -12,6 +21,7 @@ Semua data yang dipakai web berasal dari sumber resmi/terbuka di bawah ini dan d
     → harga hari ini vs kemarin untuk semua komoditas (papan harga live).
 - **Batas laju:** 60 permintaan/menit per IP (header `X-RateLimit-Limit: 60`). Pengumpul memberi jeda ≥ 1,05 detik antar-permintaan dan menyimpan tiap respons di `data/raw/cache/` sehingga bisa dilanjutkan dan diperbarui secara inkremental.
 - **Endpoint lain** (tabel/grafik bulanan) membutuhkan API key, jadi tidak dipakai.
+- **Akses geografis:** server menolak koneksi dari luar Indonesia (diuji dari Vercel Singapura & AS, 2 Des 2026). Pengumpulan riwayat harus dari komputer di Indonesia; harga live di web diambil oleh browser pengunjung (CORS `*`).
 
 ### Seri yang dikumpulkan
 

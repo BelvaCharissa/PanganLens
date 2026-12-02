@@ -132,8 +132,8 @@ export default function ForecastView({ initial }: { initial: { c: string; p: num
             <Card className="lg:col-span-7">
               <CardHead
                 title="Uji akurasi per horizon (backtest)"
-                sub="MAPE pada 30 hari terakhir yang tidak dipakai melatih model; makin rendah makin baik."
-                right={<Tag tone={better ? 'daun' : 'padi'}>{better ? 'Model > baseline' : 'Hati-hati'}</Tag>}
+                sub="MAPE pada 21 hari terakhir yang tidak dipakai melatih maupun mengkalibrasi model; makin rendah makin baik."
+                right={<Tag tone={better ? 'daun' : 'padi'}>{better ? 'Model > baseline' : 'Setara baseline'}</Tag>}
               />
               <div className="h-[240px]">
                 <ResponsiveContainer width="100%" height="100%">

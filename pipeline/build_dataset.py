@@ -5,7 +5,9 @@ Keluaran: src/data/summary.json, src/data/c/<slug>.json, data/processed/backtest
 
 Model: satu HistGradientBoostingRegressor per seri komoditas (global untuk semua provinsi,
 horizon h=1..14 sebagai fitur) yang memprediksi log-return log(p[t+h]/p[t]).
-Interval 80% = kuantil 10%/90% residu log pada backtest holdout 30 hari terakhir.
+Kalibrasi: bobot alpha (0..1) per horizon antara model dan baseline naif dipilih pada periode
+validasi 21 hari; akurasi dilaporkan pada periode uji 21 hari terakhir yang terpisah.
+Interval 80% = kuantil 10%/90% residu log pada periode uji.
 """
 import json, math, os, warnings
 from pathlib import Path
@@ -20,7 +22,8 @@ RAW = Path(os.environ.get("PL_RAW", ROOT / "data" / "raw"))
 PROC = Path(os.environ.get("PL_PROC", ROOT / "data" / "processed"))
 OUT = Path(os.environ.get("PL_OUT", ROOT / "src" / "data"))
 H = 14
-HOLDOUT = 30
+TEST_DAYS = 21   # periode uji akhir (tidak dipakai melatih/memilih apa pun)
+VAL_DAYS = 21    # periode validasi untuk memilih bobot model vs naif
 WINDOW = 180  # maksimum hari yang dikirim ke web
 
 ISLAND = {  # kelompok pulau untuk penanda lintas laut
@@ -141,33 +144,62 @@ def main():
         data = make(dates).dropna(subset=["y", "r28", "ma28"])
         feat_cols = [c for c in data.columns if c != "y"]
         end = P.index[-1]
-        cutoff = end - pd.Timedelta(days=HOLDOUT)
         origin = data.index.get_level_values(0)
         target_date = origin + pd.to_timedelta(data["h"], unit="D")
-        train = data[target_date <= cutoff]
-        test = data[(origin > cutoff - pd.Timedelta(days=0)) & (target_date <= end)]
+        cut_test = end - pd.Timedelta(days=TEST_DAYS)           # awal periode uji
+        cut_val = cut_test - pd.Timedelta(days=VAL_DAYS)         # awal periode validasi
 
-        model = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,
-                                              min_samples_leaf=40, l2_regularization=1.0, random_state=7)
-        metrics = {}
-        q = {}
-        if len(train) > 500 and len(test) > 50:
-            model.fit(train[feat_cols], train["y"])
-            pred = model.predict(test[feat_cols])
-            err = test["y"].values - pred
-            t = test.assign(pred=pred, err=err)
+        def new_model():
+            return HistGradientBoostingRegressor(max_iter=250, learning_rate=0.05, max_leaf_nodes=15,
+                                                 min_samples_leaf=40, l2_regularization=1.0, random_state=7)
+
+        def mape(act_ratio, pred_ratio):
+            return float(np.mean(np.abs(pred_ratio - act_ratio) / act_ratio) * 100)
+
+        # 1) VALIDASI: latih dgn target <= cut_val, pilih bobot alpha per horizon
+        #    prediksi = alpha * model (alpha=0 -> baseline naif "harga tetap").
+        alpha = {h: 0.5 for h in range(1, H + 1)}
+        tr_v = data[target_date <= cut_val]
+        va = data[(origin > cut_val) & (target_date <= cut_test)]
+        if len(tr_v) > 300 and len(va) > 50:
+            m = new_model().fit(tr_v[feat_cols], tr_v["y"])
+            pv = va.assign(pred=m.predict(va[feat_cols]))
             for h in range(1, H + 1):
-                th = t[t.h == h]
+                vh = pv[pv.h == h]
+                if len(vh) < 20:
+                    continue
+                act = np.exp(vh["y"].values)
+                grid = np.linspace(0, 1, 11)
+                scores = [mape(act, np.exp(g * vh["pred"].values)) for g in grid]
+                alpha[h] = float(grid[int(np.argmin(scores))])
+        # haluskan alpha antar-horizon agar tidak melompat
+        al = pd.Series(alpha).rolling(3, center=True, min_periods=1).mean()
+        alpha = {int(h): float(v) for h, v in al.items()}
+
+        # 2) UJI: latih dgn target <= cut_test, evaluasi di periode uji yang tidak pernah dilihat
+        metrics, q = {}, {}
+        tr_t = data[target_date <= cut_test]
+        te = data[(origin > cut_test) & (target_date <= end)]
+        if len(tr_t) > 300 and len(te) > 50:
+            m = new_model().fit(tr_t[feat_cols], tr_t["y"])
+            pt = te.assign(raw=m.predict(te[feat_cols]))
+            for h in range(1, H + 1):
+                th = pt[pt.h == h]
                 if len(th) == 0:
                     continue
-                act = np.exp(th["y"]); mp = np.exp(th["pred"])
-                mape_m = float(np.mean(np.abs(mp - act) / act) * 100)
-                mape_n = float(np.mean(np.abs(1 - act) / act) * 100)
-                q[h] = (float(np.quantile(th.err, 0.1)), float(np.quantile(th.err, 0.9)))
-                metrics[h] = {"mape_model": round(mape_m, 2), "mape_naive": round(mape_n, 2), "n": int(len(th))}
-                backtest_rows.append([cm["slug"], cm["level"], h, mape_m, mape_n, len(th)])
-        # latih ulang dengan semua data
-        model.fit(data[feat_cols], data["y"])
+                act = np.exp(th["y"].values)
+                pred = alpha[h] * th["raw"].values
+                err = th["y"].values - pred
+                mape_b = mape(act, np.exp(pred))
+                mape_raw = mape(act, np.exp(th["raw"].values))
+                mape_n = mape(act, np.ones_like(act))
+                q[h] = (float(np.quantile(err, 0.1)), float(np.quantile(err, 0.9)))
+                metrics[h] = {"mape_model": round(mape_b, 2), "mape_naive": round(mape_n, 2), "mape_raw": round(mape_raw, 2),
+                              "alpha": round(alpha[h], 2), "n": int(len(th))}
+                backtest_rows.append([cm["slug"], cm["level"], h, mape_b, mape_raw, mape_n, alpha[h], len(th)])
+
+        # 3) FINAL: latih dgn semua data, terapkan alpha
+        model = new_model().fit(data[feat_cols], data["y"])
         last = stack(f, [end], provs)
         forecasts = {}
         for pid in provs:
@@ -179,16 +211,18 @@ def main():
             p0 = float(P.loc[end, pid])
             out = []
             for i, h in enumerate(range(1, H + 1)):
+                c = alpha[h] * yhat[i]
                 lo, hi = q.get(h, (-0.05 * math.sqrt(h / 7), 0.05 * math.sqrt(h / 7)))
-                out.append([int(round(p0 * math.exp(yhat[i]))), int(round(p0 * math.exp(yhat[i] + lo))), int(round(p0 * math.exp(yhat[i] + hi)))])
+                out.append([int(round(p0 * math.exp(c))), int(round(p0 * math.exp(c + lo))), int(round(p0 * math.exp(c + hi)))])
             forecasts[pid] = out
         # forecast nasional = median forecast provinsi relatif
         results[cid] = {"P": P, "raw": P_all.drop(columns=[0], errors="ignore")[provs], "nat": nat, "observed": observed[provs],
                         "forecast": forecasts, "metrics": metrics, "provs": provs, "cov": {int(k): float(v) for k, v in cov.items()}}
         print(f"{cm['slug']:24s} {cm['level']:9s} provinsi={len(provs):2d} "
-              f"MAPE7 model={metrics.get(7, {}).get('mape_model')} naif={metrics.get(7, {}).get('mape_naive')}")
+              f"MAPE7 model={metrics.get(7, {}).get('mape_model')} mentah={metrics.get(7, {}).get('mape_raw')} "
+              f"naif={metrics.get(7, {}).get('mape_naive')} alpha={metrics.get(7, {}).get('alpha')}")
 
-    pd.DataFrame(backtest_rows, columns=["slug", "level", "h", "mape_model", "mape_naive", "n"]).to_csv(PROC / "backtest.csv", index=False)
+    pd.DataFrame(backtest_rows, columns=["slug", "level", "h", "mape_model", "mape_model_raw", "mape_naive", "alpha", "n"]).to_csv(PROC / "backtest.csv", index=False)
 
     # --- skor risiko & keluaran web ---
     end = idx[-1]

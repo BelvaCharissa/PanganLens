@@ -126,10 +126,10 @@ Indonesia sebenarnya kaya data pangan: Bapanas memantau harga harian di ratusan 
 - **AC:** legenda selalu tampak; warna risiko konsisten di seluruh aplikasi (hijau/kuning/merah).
 
 ### F4. AI Price Forecasting (`/prediksi`)
-- Model: Gradient Boosting (scikit-learn `HistGradientBoostingRegressor`) global per komoditas, memprediksi *log-return* harga h hari ke depan (h = 1…14) dengan fitur lag, rata-rata bergerak, volatilitas, selisih ke nasional, hari dalam minggu, dan curah hujan 7/30 hari.
+- Model: Gradient Boosting (scikit-learn `HistGradientBoostingRegressor`) global per komoditas, dikalibrasi terhadap baseline naif (bobot α per horizon dipilih di periode validasi 21 hari), memprediksi *log-return* harga h hari ke depan (h = 1…14) dengan fitur lag, rata-rata bergerak, volatilitas, selisih ke nasional, hari dalam minggu, dan curah hujan 7/30 hari.
 - Interval keyakinan 80% dari kuantil residu backtest per horizon.
 - Grafik aktual (60 hari terakhir) + prediksi + pita interval.
-- Kartu akurasi: MAPE model vs MAPE baseline naif (harga tetap) pada horizon 7 hari, dari backtest walk-forward 30 hari terakhir.
+- Kartu akurasi: MAPE model vs MAPE baseline naif (harga tetap) pada horizon 7 hari, di periode uji 21 hari terakhir yang terpisah dari pelatihan dan kalibrasi.
 - Deteksi anomali: lonjakan harian dengan z-score > 2,5 terhadap 30 hari sebelumnya ditandai di grafik.
 - **AC:** setiap prediksi menampilkan tanggal data terakhir dan metrik akurasinya; tidak ada angka prediksi tanpa interval.
 

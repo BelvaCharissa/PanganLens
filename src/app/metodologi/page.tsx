@@ -21,10 +21,10 @@ export default function Page() {
           <tbody>
             {[
               ['Harga harian', `Panel Harga Pangan, Badan Pangan Nasional — rata-rata geometrik per provinsi, tingkat konsumen (11 komoditas) dan produsen (5 komoditas). Snapshot ${dLong(summary.dataStart)} – ${dLong(summary.dataEnd)} (${summary.days} hari, ${num(summary.rows)} baris).`],
-              ['Harga live', 'Endpoint publik Panel Harga Pangan, diambil di server dan di-cache 30 menit (batas server 60 permintaan/menit). Dipakai untuk papan harga hari ini dan harga terkini di dasbor.'],
+              ['Harga live', 'Endpoint publik Panel Harga Pangan, diambil langsung oleh browser pengunjung dan di-cache 30 menit (batas server 60 permintaan/menit). Dipakai untuk papan harga hari ini dan harga terkini di dasbor.'],
               ['Harga acuan', 'HAP/HET dari Panel Harga Pangan per komoditas (rentang bawah–atas).'],
               ['Curah hujan', 'Open-Meteo Historical Weather API (reanalisis ERA5, CC BY 4.0) di titik koordinat tiap provinsi.'],
-              ['Pembaruan', 'GitHub Actions harian: ambil tanggal baru (inkremental), latih ulang model, bangun ulang JSON, deploy.'],
+              ['Pembaruan', 'Skrip harian dari komputer di Indonesia (scripts/update-data.ps1): ambil tanggal baru (inkremental), latih ulang model, bangun ulang JSON, deploy.'],
             ].map(([a, b]) => (
               <tr key={a} className="border-t border-line align-top first:border-0">
                 <td className="w-40 py-3 pr-4 font-bold text-ink">{a}</td>
@@ -50,9 +50,9 @@ export default function Page() {
           posisi relatif antarprovinsi, hari dalam minggu, curah hujan 7 & 30 hari.
         </p>
         <p className="mt-3 text-[14.5px] leading-relaxed text-ink-2">
-          <b>Backtest:</b> 30 hari terakhir disisihkan; model dilatih hanya dengan target yang jatuh sebelum periode itu, lalu diuji. Rentang 80% = kuantil 10% dan 90% kesalahan log
-          per horizon. Pembanding: baseline naif (harga besok = harga hari ini).
-        </p>
+          <b>Validasi jujur tiga tahap:</b> (1) model dilatih dengan data sebelum periode validasi 21 hari, lalu untuk tiap horizon dipilih bobot α (0–1) yang mencampur prediksi model dengan baseline
+          naif (harga tetap) — α kecil berarti model “berhati-hati” saat harga cenderung lengket; (2) model dilatih ulang sampai sebelum periode uji 21 hari terakhir dan dinilai di sana
+          (periode ini tidak dipakai untuk melatih maupun memilih α); (3) model final dilatih dengan semua data. Rentang 80% = kuantil 10% dan 90% kesalahan log di periode uji.</p>
         <div className="mt-4 overflow-hidden rounded-xl border border-line">
           <table className="w-full text-[13.5px]">
             <thead className="bg-sunken text-left text-[12px] text-ink-3">
@@ -67,7 +67,7 @@ export default function Page() {
               {summary.commodities.map((c) => (
                 <tr key={c.slug} className="border-t border-line">
                   <td className="px-3 py-2 font-semibold text-ink">{c.name}</td>
-                  <td className={`num px-3 py-2 text-right font-bold ${c.mape7 != null && c.mapeNaive7 != null && c.mape7 < c.mapeNaive7 ? 'text-low-ink' : 'text-ink'}`}>{num(c.mape7, 2)}%</td>
+                  <td className={`num px-3 py-2 text-right font-bold ${c.mape7 != null && c.mapeNaive7 != null && c.mape7 < c.mapeNaive7 ? 'text-daun-700' : 'text-ink'}`}>{num(c.mape7, 2)}%</td>
                   <td className="num px-3 py-2 text-right">{num(c.mapeNaive7, 2)}%</td>
                   <td className="num px-3 py-2 text-right">{c.provinceCount}</td>
                 </tr>
@@ -120,7 +120,8 @@ export default function Page() {
       <Section title="7. Keterbatasan">
         <ul className="list-disc space-y-1.5 pl-5 text-[14.5px] text-ink-2">
           <li>Granularitas provinsi; variasi antarkabupaten/kota dan antarpasar belum terlihat.</li>
-          <li>Riwayat {summary.days} hari belum mencakup pola musiman tahunan (panen raya, Ramadan); model akan membaik seiring data bertambah.</li>
+          <li>Riwayat {summary.days} hari belum mencakup pola musiman tahunan (panen raya, Ramadan); model akan membaik seiring data bertambah. Untuk beberapa komoditas (mis. daging ayam) model belum mengalahkan baseline naif; angka ini ditampilkan apa adanya.</li>
+          <li>Harga live diambil oleh browser pengunjung karena server Bapanas menolak koneksi dari luar Indonesia; bila gagal, dipakai snapshot harian.</li>
           <li>Kejutan pasokan (bencana, kebijakan impor, gangguan distribusi) tidak selalu terbaca dari harga dan cuaca.</li>
           <li>PanganLens alat bantu keputusan, bukan pengganti informasi resmi Bapanas, BPS, atau pemerintah daerah.</li>
         </ul>
