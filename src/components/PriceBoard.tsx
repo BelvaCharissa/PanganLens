@@ -35,8 +35,9 @@ export function PriceBoard({ initialProvince = null, compact = false }: { initia
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
-          <IconLive />
-          Live dari Bapanas{board?.ok && board.yesterdayDate ? ` · dibanding ${dLong(board.yesterdayDate)}` : ''}
+          {board?.source === 'snapshot' ? <span className="h-2.5 w-2.5 rounded-full bg-mid" /> : <IconLive />}
+          {board?.source === 'snapshot' ? 'Snapshot harian terakhir (Bapanas sedang lambat)' : 'Live dari Bapanas'}
+          {board?.ok && board.yesterdayDate ? ` · dibanding ${dLong(board.yesterdayDate)}` : ''}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Segmented

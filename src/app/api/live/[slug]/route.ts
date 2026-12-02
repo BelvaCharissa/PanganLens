@@ -2,6 +2,7 @@ import { commodityBySlug } from '@/lib/data';
 import { getLivePrice } from '@/lib/live';
 
 export const runtime = 'nodejs';
+export const maxDuration = 40;
 
 /** Harga terbaru (realtime, cache 30 menit) dari Panel Harga Pangan Bapanas. */
 export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {

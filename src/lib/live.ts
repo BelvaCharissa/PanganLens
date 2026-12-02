@@ -31,7 +31,7 @@ async function fetchDay(commodityId: number, iso: string): Promise<LivePrice | n
     const res = await fetch(url, {
       headers: { 'User-Agent': 'PanganLens/1.0 (+food security research)' },
       next: { revalidate: 1800, tags: [`live-${commodityId}`] },
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return null;
     const j = (await res.json()) as BapanasResp;
@@ -54,7 +54,7 @@ async function fetchDay(commodityId: number, iso: string): Promise<LivePrice | n
 
 /** Harga hari ini; bila belum ada laporan (pagi hari), pakai kemarin. */
 export async function getLivePrice(commodityId: number): Promise<LivePrice> {
-  for (const off of [0, 1, 2]) {
+  for (const off of [0, 1]) {
     const r = await fetchDay(commodityId, jakartaDate(off));
     if (r && Object.keys(r.provinces).length >= 5) return r;
   }
@@ -78,6 +78,8 @@ export interface Board {
   yesterdayDate: string | null;
   items: BoardItem[];
   fetchedAt: string;
+  /** live = langsung Bapanas; snapshot = cadangan dari data harian terakhir di repo */
+  source?: 'live' | 'snapshot';
 }
 interface InfoRow {
   id: number;
@@ -97,7 +99,7 @@ export async function getBoard(provinceId: number | null, level: 'konsumen' | 'p
     const res = await fetch(url, {
       headers: { 'User-Agent': 'PanganLens/1.0 (+food security research)' },
       next: { revalidate: 1800 },
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return empty;
     const j = (await res.json()) as { status: string; data?: InfoRow[] };
@@ -106,7 +108,7 @@ export async function getBoard(provinceId: number | null, level: 'konsumen' | 'p
       .filter((r) => r.today > 0)
       .map((r) => ({ id: r.id, name: r.name, unit: r.satuan.replace('Rp.', 'Rp'), today: r.today, yesterday: r.yesterday, gap: r.gap, gapPct: r.gap_percentage }));
     const yd = j.data[0]?.yesterday_date?.split('-').reverse().join('-') ?? null;
-    return { ok: true, level, provinceId, yesterdayDate: yd, items, fetchedAt: new Date().toISOString() };
+    return { ok: true, level, provinceId, yesterdayDate: yd, items, fetchedAt: new Date().toISOString(), source: 'live' };
   } catch {
     return empty;
   }

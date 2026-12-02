@@ -46,3 +46,6 @@ data/raw/collect.log
 __pycache__/
 .vercel
 public/vendor/
+
+.vercel
+.env*

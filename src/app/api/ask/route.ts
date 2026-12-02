@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { buildContext, SYSTEM_PROMPT } from '@/lib/assistant';
 
 export const runtime = 'nodejs';
+export const maxDuration = 40;
 
 const Body = z.object({
   question: z.string().trim().min(2).max(500),
