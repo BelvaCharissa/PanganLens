@@ -5,7 +5,7 @@ import { dLong, num } from '@/lib/format';
 import { PublicPage, PublicSection } from '@/components/ui/PublicPage';
 import type { FactorKey } from '@/lib/types';
 
-export const metadata: Metadata = { title: 'Metodologi & data' };
+export const metadata: Metadata = { title: 'Metodologi' };
 
 export default function Page() {
   return (

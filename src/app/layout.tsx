@@ -11,8 +11,8 @@ const jakarta = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['latin
 
 export const metadata: Metadata = {
   title: {
-    default: 'PanganLens — AI-Powered Food Security Intelligence',
-    template: '%s · PanganLens',
+    default: 'PanganLens',
+    template: '%s - PanganLens',
   },
   description:
     'Prediksi harga, peta lapak panen, dan skor ketahanan pangan untuk Petani, Pelaku Usaha, dan Pemerintah di Indramayu.',
