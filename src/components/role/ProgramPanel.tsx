@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useCommodity, useLive } from '@/lib/hooks';
 import { pickForecast } from '@/lib/recommend';
 import { INSTRUMEN, sarankan } from '@/lib/program';
@@ -68,41 +67,5 @@ export function ProgramPanel() {
         ))}
       </ul>
     </section>
-  );
-}
-
-/** Peringatan dini cuaca resmi BMKG untuk Jawa Barat, diambil langsung dari feed nowcast. */
-export function PeringatanBmkg() {
-  const [data, setData] = useState<{ ok: boolean; fetchedAt: string; total: number; items: { title: string; link: string; summary: string; kecamatan: string[] }[] } | null>(null);
-  useEffect(() => {
-    fetch('/api/peringatan')
-      .then((r) => r.json())
-      .then(setData)
-      .catch(() => setData({ ok: false, fetchedAt: '', total: 0, items: [] }));
-  }, []);
-  if (!data) return <Skeleton className="h-20" />;
-  return (
-    <div className={`rounded-[20px] border p-4 ${data.items.length ? 'border-mid/40 bg-mid-soft' : 'border-line bg-card'}`}>
-      <p className="text-[14px] font-extrabold text-ink">Peringatan dini cuaca BMKG (langsung)</p>
-      {!data.ok ? (
-        <p className="mt-1 text-[13px] text-ink-3">Feed BMKG sedang tidak dapat dijangkau; coba lagi sebentar lagi.</p>
-      ) : data.items.length === 0 ? (
-        <p className="mt-1 text-[13px] text-ink-2">Tidak ada peringatan aktif untuk Jawa Barat saat ini ({data.total} peringatan aktif di seluruh Indonesia).</p>
-      ) : (
-        <ul className="mt-1.5 space-y-2">
-          {data.items.map((i) => (
-            <li key={i.link} className="text-[13px] leading-relaxed text-mid-ink">
-              <a href={i.link} target="_blank" rel="noreferrer" className="font-bold underline-offset-2 hover:underline">
-                {i.title}
-              </a>
-              {i.kecamatan.length > 0 && <span> · menyebut: {i.kecamatan.join(', ')}</span>}
-              <br />
-              {i.summary}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-[11.5px] text-ink-3">Sumber: BMKG (peringatan dini nowcast), diperbarui tiap 10 menit.</p>
-    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { KECAMATAN, rng } from './wilayah';
+import { rng } from './wilayah';
 
 export type LapakKomoditas = 'beras-medium' | 'cabai-rawit-merah' | 'bawang-merah' | 'telur-ayam-ras';
 export type LapakStatus = 'tersedia' | 'dipesan' | 'terjual' | 'kedaluwarsa';
@@ -160,8 +160,6 @@ export function seedPermintaan(now: number): Permintaan[] {
 export function distanceLabel(km: number) {
   return km < 1 ? '< 1 km' : `${km.toFixed(km < 10 ? 1 : 0).replace('.', ',')} km`;
 }
-
-export const kecNames = KECAMATAN.map((k) => k.name);
 
 export function waLink(l: Lapak, pesan: string) {
   return `https://wa.me/${l.kontak}?text=${encodeURIComponent(pesan)}`;

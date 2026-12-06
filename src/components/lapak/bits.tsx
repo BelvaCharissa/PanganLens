@@ -32,11 +32,6 @@ export function KomoditasDot({ slug, size = 10 }: { slug: string; size?: number 
 
 export const shortName = (slug: string) => DEMO_COMMODITIES.find((c) => c.slug === slug)?.short ?? slug;
 
-/** Label sumber data contoh, wajib tampil di mana pun data simulasi dipakai. */
-export function SimBadge({ children = 'Data simulasi' }: { children?: string }) {
-  return <span className="inline-flex h-6 items-center rounded-full bg-padi-soft px-2.5 text-[12px] font-bold tracking-wide text-padi-deep">{children}</span>;
-}
-
 /**
  * Chip pilihan komoditas, satu bentuk untuk semua layar (Beranda, Peta).
  * slug kosong = chip "Semua". mode 'radio' untuk pilih satu (roving), 'toggle' untuk filter on/off.
