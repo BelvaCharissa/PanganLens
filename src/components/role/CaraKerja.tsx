@@ -5,7 +5,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from '@/components/session/useSession';
 import { IconArrowRight, IconClose } from '@/components/ui/icons';
 import { tourState } from '@/lib/tour-state';
@@ -71,7 +71,6 @@ export function CaraKerja() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [ch, setCh] = useState(300);
   const el = useRef<HTMLElement | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
@@ -161,15 +160,6 @@ export function CaraKerja() {
     };
   }, [open, step?.target, i, path]);
 
-  /* tinggi kartu diukur agar tidak pernah terpotong */
-  useLayoutEffect(() => {
-    if (!open || !card.current) return;
-    const ro = new ResizeObserver(() => card.current && setCh(card.current.offsetHeight));
-    ro.observe(card.current);
-    setCh(card.current.offsetHeight);
-    return () => ro.disconnect();
-  }, [open, i]);
-
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -196,16 +186,7 @@ export function CaraKerja() {
   const last = i === langkah.length - 1;
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-  const cardW = Math.min(CARD_W, vw - 32);
 
-  /* kartu selalu di tengah; bila menutupi bagian yang disorot, turun/naik sedikit ke ruang kosong terdekat */
-  const tengah = Math.max(16, (vh - ch) / 2);
-  let top = tengah;
-  if (rect && rect.bottom > tengah - 12 && rect.top < tengah + ch + 12) {
-    if (rect.bottom + 16 + ch <= vh - 16) top = rect.bottom + 16;
-    else if (rect.top - 16 - ch >= 16) top = rect.top - 16 - ch;
-    else top = Math.max(16, vh - ch - 16);
-  }
   const sorot = rect
     ? { left: Math.max(6, rect.left - 8), top: Math.max(6, rect.top - 8), width: Math.min(vw - 12, rect.width + 16), height: Math.min(vh - 12, rect.height + 16) }
     : null;
@@ -217,14 +198,15 @@ export function CaraKerja() {
       ) : (
         <div aria-hidden className="absolute inset-0 bg-[rgba(10,30,20,0.66)]" />
       )}
+      <div className="pointer-events-none fixed inset-0 grid place-items-center p-4">
       <div
         ref={card}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ck-judul"
-        className="page-in fixed max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5 transition-[top] duration-300"
-        style={{ left: (vw - cardW) / 2, top, width: cardW }}
+        className="page-in pointer-events-auto max-h-[calc(100dvh-32px)] w-full overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5"
+        style={{ maxWidth: CARD_W }}
       >
         <div className="flex items-start justify-between gap-3">
           <p className="text-[13.5px] font-extrabold text-daun-700">Cara kerja · {ROLE_LABEL[role]} · {i + 1} dari {langkah.length}</p>
@@ -248,6 +230,7 @@ export function CaraKerja() {
             <button onClick={() => (last ? tutup() : setI(i + 1))} className="grad-padi inline-flex h-11 items-center rounded-full px-5 text-[14px] font-extrabold">{last ? 'Selesai' : 'Lanjut'}</button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
