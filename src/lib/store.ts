@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { DEMO_OWNER, seedLapak, seedPermintaan, type Lapak, type Permintaan } from './lapak';
+import { DEMO_BUYER_NAME, DEMO_OWNER, seedLapak, seedPermintaan, type Lapak, type Permintaan } from './lapak';
 
 /**
  * Penyimpanan lokal-pertama (localStorage) untuk lapak panen dan akun buatan pengguna.
@@ -149,6 +149,29 @@ export const db = {
       permintaan: (d.permintaan ?? []).map((x) => (x.id === id ? { ...x, status } : x)),
       lapak: status === 'diterima' ? d.lapak.map((l) => (l.id === p.lapakId && l.status === 'tersedia' ? { ...l, status: 'dipesan' as const } : l)) : d.lapak,
     });
+  },
+  /** Akun yang belum punya pesanan diberi contoh pesanan (dan lapak untuk Petani) agar layarnya tidak kosong. */
+  isiContoh(role: 'petani' | 'usaha', me: string, nama: string) {
+    const d = ensure();
+    const ada = (d.permintaan ?? []).some((p) => (role === 'petani' ? p.petaniId === me : p.pembeliId === me));
+    if (ada) return;
+    const now = Date.now();
+    const seed = seedPermintaan(now);
+    const tag = me.replace(/\W+/g, '').slice(-8);
+    if (role === 'petani') {
+      const asli = me === DEMO_OWNER;
+      const idL = (id: string) => (asli ? id : `${id}-${tag}`);
+      const lapakSeed = seedLapak(now).filter((l) => l.ownerId === DEMO_OWNER);
+      const punya = d.lapak.some((l) => l.ownerId === me);
+      const lapakBaru = punya ? [] : lapakSeed.map((l) => ({ ...l, id: idL(l.id), ownerId: me, ownerName: nama })).filter((l) => !d.lapak.some((x) => x.id === l.id));
+      const baru = seed.filter((p) => p.petaniId === DEMO_OWNER).map((p) => ({ ...p, id: asli ? p.id : `${p.id}-${tag}`, lapakId: punya ? p.lapakId : idL(p.lapakId), petaniId: me, petaniNama: nama }));
+      persist({ ...d, lapak: [...lapakBaru, ...d.lapak], permintaan: [...baru, ...(d.permintaan ?? [])] });
+    } else {
+      const asli = nama === DEMO_BUYER_NAME;
+      const baru = seed.filter((p) => p.petaniId !== 'seed:none' && p.id !== 'req-seed-1' && p.id !== 'req-seed-2').map((p) => ({ ...p, id: asli ? p.id : `${p.id}-${tag}`, pembeliId: me, pembeliNama: nama }));
+      const sudah = new Set((d.permintaan ?? []).map((p) => p.id));
+      persist({ ...d, permintaan: [...baru.filter((p) => !sudah.has(p.id)), ...(d.permintaan ?? [])] });
+    }
   },
   /** Kembalikan ke data awal demo (hanya akun admin/Pemerintah). Akun buatan pengguna dipertahankan. */
   resetDemo() {

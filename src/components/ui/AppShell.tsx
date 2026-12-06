@@ -9,6 +9,7 @@ import { Logo } from './Logo';
 import { ArtIcon, type ArtIconName } from './ArtIcon';
 import { IconClose, IconMenu } from './icons';
 import { CARA_KERJA_EVENT, CaraKerja } from '@/components/role/CaraKerja';
+import { SeedAkun } from '@/components/session/SeedAkun';
 import { useSession } from '@/components/session/useSession';
 import { useTone } from '@/lib/weather-tone';
 import { ROLE_HOME, ROLE_LABEL, type Role } from '@/lib/session';
@@ -159,6 +160,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <CaraKerja />
+      <SeedAkun />
       <main id="konten" tabIndex={-1} className="app-main relative min-h-dvh outline-none" data-tone={tone}>
         <div className="app-glow pointer-events-none absolute inset-x-0 top-0 h-[460px]" aria-hidden />
         <div className="relative">{children}</div>
