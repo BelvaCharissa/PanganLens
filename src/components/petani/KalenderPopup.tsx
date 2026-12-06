@@ -1,20 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { KalenderIsi } from '@/components/petani/Kalender';
 import { IconClose } from '@/components/ui/icons';
 
 /** Tombol kalender tanam dan panen yang selalu ikut di kanan bawah saat menggulir; membuka panel kecil. */
 export function KalenderPopup() {
   const [open, setOpen] = useState(false);
+  const siap = useSyncExternalStore(() => () => {}, () => true, () => false);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
-  return (
-    <div data-tour="kalender" className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3">
+  if (!siap) return null;
+  return createPortal(
+    <div data-tour="kalender" className="fixed bottom-4 right-4 z-40 max-lg:bottom-5 flex flex-col items-end gap-3">
       {open && (
         <section role="dialog" aria-label="Kalender tanam dan panen" className="page-in w-[min(calc(100vw-2rem),400px)] overflow-hidden rounded-[26px] bg-white shadow-[0_24px_60px_rgba(16,35,63,0.28)] ring-1 ring-black/10">
           <header className="flex items-center justify-between gap-3 bg-daun-700 px-5 py-3.5 text-white">
@@ -33,6 +36,7 @@ export function KalenderPopup() {
         </svg>
         Kalender tanam
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }

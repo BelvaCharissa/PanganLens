@@ -9,6 +9,7 @@ import { kondisi, peringatan } from '@/lib/cuaca';
 import { useCuaca } from '@/lib/hooks-extra';
 import { jendelaTanam } from '@/lib/season';
 import { IconRain } from '@/components/ui/icons';
+import { KalenderPopup } from '@/components/petani/KalenderPopup';
 import { KpiShortcuts } from '@/components/role/KpiShortcuts';
 import { useLokasiKec } from '@/lib/lokasi';
 import { KalenderIsi } from '@/components/petani/Kalender';
@@ -84,6 +85,7 @@ export default function CuacaView() {
         </div>
         </div>
       )}
+      <KalenderPopup />
     </div>
   );
 }
