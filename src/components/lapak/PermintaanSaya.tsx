@@ -1,7 +1,6 @@
 'use client';
 
 import { PERMINTAAN_TAG } from '@/components/lapak/Ambil';
-import { SimBadge } from '@/components/lapak/bits';
 import Link from 'next/link';
 import { useSession } from '@/components/session/useSession';
 import { artSrc } from '@/components/ui/CommodityArt';
@@ -30,7 +29,7 @@ export function PermintaanSaya() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={artSrc(p.komoditas)} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15.5px] font-extrabold text-ink">{demoName(p.komoditas)} dari {p.petaniNama} {p.simulasi && <SimBadge>Contoh</SimBadge>}</p>
+                  <p className="text-[15.5px] font-extrabold text-ink">{demoName(p.komoditas)} dari {p.petaniNama}</p>
                   <p className="num text-[14.5px] text-ink-2">{p.jumlah.toLocaleString('id-ID')} kg · Rp{(p.jumlah * p.harga).toLocaleString('id-ID')}</p>
                 </div>
                 <span className={`rounded-full px-3 py-1.5 text-[13.5px] font-extrabold ${PERMINTAAN_TAG[p.status]}`}>{PERMINTAAN_LABEL[p.status]}</span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { SimBadge, useNow } from '@/components/lapak/bits';
+import { useNow } from '@/components/lapak/bits';
 import { PERMINTAAN_TAG } from '@/components/lapak/Ambil';
 import { useSession } from '@/components/session/useSession';
 import { artSrc } from '@/components/ui/CommodityArt';
@@ -37,7 +37,7 @@ export function PembeliMasuk() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={artSrc(p.komoditas)} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15.5px] font-extrabold text-ink">{p.pembeliNama} <span className="font-semibold text-ink-2">memesan</span> {p.simulasi && <SimBadge>Contoh</SimBadge>}</p>
+                  <p className="text-[15.5px] font-extrabold text-ink">{p.pembeliNama} <span className="font-semibold text-ink-2">memesan</span></p>
                   <p className="num text-[14.5px] text-ink-2">
                     {demoName(p.komoditas)} · <b className="text-ink">{p.jumlah.toLocaleString('id-ID')} kg</b> · Rp{(p.jumlah * p.harga).toLocaleString('id-ID')} · {waktu(p.createdAt, now)}
                   </p>

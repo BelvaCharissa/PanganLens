@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AreaMap, { type MapPin } from '@/components/map/AreaMap';
 import { shortName, useNow } from '@/components/lapak/bits';
@@ -8,7 +9,7 @@ import { ArtIcon } from '@/components/ui/ArtIcon';
 import { CommodityArt, artSrc } from '@/components/ui/CommodityArt';
 import { ProgramPanel } from '@/components/role/ProgramPanel';
 import { RoleHome } from '@/components/role/RoleHome';
-import { Card, CardHead, Skeleton, buttonClass } from '@/components/ui/primitives';
+import { Card, Skeleton, buttonClass } from '@/components/ui/primitives';
 import { KOMODITAS_COLOR, isActive } from '@/lib/lapak';
 import { rp } from '@/lib/format';
 import { BAND, bandOf } from '@/lib/score';
@@ -35,6 +36,7 @@ function Live({ value, className = '' }: { value: string; className?: string }) 
 
 export default function PemerintahHome() {
   const d = useDb();
+  const router = useRouter();
   const now = useNow();
   const [sel, setSel] = useState<string | null>(null);
   const active = useMemo(() => (d ? d.lapak.filter((l) => isActive(l, now)) : null), [d, now]);
@@ -129,7 +131,7 @@ export default function PemerintahHome() {
         <div className="grid gap-5 lg:grid-cols-12">
           <div data-tour="peta-prioritas" className="relative min-h-[460px] overflow-hidden rounded-[28px] shadow-[0_18px_44px_rgba(16,35,63,0.14)] ring-1 ring-black/5 lg:col-span-8 lg:min-h-[540px]">
             <div className="absolute inset-0">
-              <AreaMap scope="kecamatan" fills={fills} labels={labels} selectedArea={sel} onSelectArea={setSel} pins={pins} base="satelit" focus={focus} />
+              <AreaMap scope="kecamatan" fills={fills} labels={labels} selectedArea={sel} onSelectArea={(n) => n && router.push(`/pemerintah/peta-skor?k=${encodeURIComponent(n)}`)} pins={pins} base="satelit" focus={focus} />
             </div>
             <div className="glass absolute bottom-3 left-3 rounded-2xl p-3 text-[13px] shadow-[var(--shadow-float)]">
               <p className="mb-1.5 font-bold text-ink">Skor ketahanan</p>
@@ -144,7 +146,7 @@ export default function PemerintahHome() {
           <div data-tour="prioritas" className="rounded-[26px] bg-white p-4 shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5 lg:col-span-4">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-[16px] font-extrabold text-ink">Lima kecamatan prioritas</h3>
-              <Link href="/peta" className="inline-flex min-h-11 items-center text-[14px] font-bold text-daun-700 hover:underline">Peta & skor</Link>
+              <Link href="/pemerintah/peta-skor" className="inline-flex min-h-11 items-center text-[14px] font-bold text-daun-700 hover:underline">Peta & skor</Link>
             </div>
             <ol className="space-y-1.5">
               {prio.map((s, n) => {
@@ -172,24 +174,34 @@ export default function PemerintahHome() {
       {area && jalur && (
         <section data-tour="langkah" aria-label={`Jalur menaikkan ${area.name}`}>
           <Card>
-            <CardHead
-              title={`Jalur menaikkan ${area.name}`}
-              sub={`Skor sekarang ${Math.round(jalur.total)} (${jalur.band.label}). Ikuti empat langkah sampai wilayah ini membaik.`}
-              right={<Link href={`/skor?k=${encodeURIComponent(area.name)}`} className={buttonClass('primary', 'md')}>Buka skor ketahanan</Link>}
-            />
-            <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-[13.5px] font-bold text-daun-700">Jalur dari rawan sampai membaik</p>
+                <h2 className="mt-0.5 text-[22px] font-extrabold leading-tight text-ink">Menaikkan {area.name}</h2>
+              </div>
+              <Link href={`/pemerintah/peta-skor?k=${encodeURIComponent(area.name)}`} className={buttonClass('primary', 'md')}>Buka di Peta & skor</Link>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[20px] bg-sunken p-4">
+              <span className="num rounded-full px-3.5 py-1 text-[18px] font-extrabold" style={{ background: jalur.band.soft, color: jalur.band.ink }}>{Math.round(jalur.total)}</span>
+              <span className="text-[14.5px] font-bold text-ink">{jalur.band.label}</span>
+              <span className="h-2 min-w-[120px] flex-1 overflow-hidden rounded-full bg-white" aria-hidden>
+                <span className="block h-full rounded-full" style={{ width: `${Math.min(100, Math.round(jalur.total))}%`, background: jalur.band.color }} />
+              </span>
+              <span className="text-[14px] font-semibold text-ink-2">{jalur.target ? `Target ≥ ${jalur.target.min} (${jalur.target.label})` : 'Sudah di tingkat tertinggi'}</span>
+            </div>
+            <ol className="mt-5 grid gap-x-4 gap-y-5 md:grid-cols-2 lg:grid-cols-4">
               {[
-                ['Periksa pilar lemah', jalur.w ? `Pilar terlemah ${area.name} adalah ${jalur.w.pillar} (skor ${Math.round(jalur.w.score)}). Mulai dari sini.` : 'Data pilar belum cukup untuk wilayah ini.'],
-                ['Lakukan intervensi', jalur.w ? jalur.w.advice : 'Lengkapi data indikator wilayah dulu.'],
-                ['Sambungkan pasokan', jalur.dekat > 0 ? `Ada ${jalur.dekat} lapak aktif (${jalur.kg.toLocaleString('id-ID')} kg) dalam 20 km. Dorong Pelaku Usaha setempat memesannya lewat peta.` : 'Belum ada lapak aktif dalam 20 km. Ajak petani setempat mengunggah panen.'],
-                ['Pantau sampai naik', jalur.target ? `Target: skor ≥ ${jalur.target.min} (${jalur.target.label}). Cek lagi di Skor ketahanan setelah intervensi berjalan.` : 'Wilayah ini sudah di tingkat tertinggi. Pertahankan dengan pemantauan rutin.'],
-              ].map(([t, dsc], n) => (
-                <li key={t} className="flex gap-3 rounded-[22px] bg-daun-50 p-4">
-                  <span className="num grid h-9 w-9 shrink-0 place-items-center rounded-full bg-daun-700 text-[14px] font-extrabold text-white" aria-hidden>{String(n + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h3 className="text-[15.5px] font-extrabold text-[#12301f]"><span className="sr-only">Langkah {n + 1}: </span>{t}</h3>
-                    <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{dsc}</p>
-                  </div>
+                ['Periksa pilar lemah', jalur.w ? `${jalur.w.pillar}, skor ${Math.round(jalur.w.score)}` : 'Data pilar belum cukup', jalur.w ? `Pilar terlemah ${area.name} adalah ${jalur.w.pillar}. Mulai dari sini.` : 'Lengkapi data indikator wilayah dulu.'],
+                ['Lakukan intervensi', 'Program prioritas', jalur.w ? jalur.w.advice : 'Lengkapi data indikator wilayah dulu.'],
+                ['Sambungkan pasokan', jalur.dekat > 0 ? `${jalur.dekat} lapak · ${jalur.kg.toLocaleString('id-ID')} kg` : 'Belum ada lapak', jalur.dekat > 0 ? 'Lapak aktif dalam 20 km. Dorong Pelaku Usaha setempat memesannya lewat Peta pangan.' : 'Ajak petani setempat mengunggah panen agar ada pasokan.'],
+                ['Pantau sampai naik', jalur.target ? `Menuju ${jalur.target.label}` : 'Pertahankan', jalur.target ? 'Cek lagi skornya di Peta & skor setelah intervensi berjalan.' : 'Pertahankan dengan pemantauan rutin.'],
+              ].map(([t, chip, dsc], n) => (
+                <li key={t} className="relative rounded-[22px] bg-daun-50 p-4 pt-8">
+                  <span className="num absolute -top-4 left-4 grid h-10 w-10 place-items-center rounded-full bg-daun-700 text-[15px] font-extrabold text-white shadow-[0_6px_14px_rgba(10,58,29,0.3)] ring-4 ring-white" aria-hidden>{n + 1}</span>
+                  {n < 3 && <span aria-hidden className="absolute -right-3 top-5 hidden h-0.5 w-6 bg-daun-700/30 lg:block" />}
+                  <h3 className="text-[16px] font-extrabold text-[#12301f]"><span className="sr-only">Langkah {n + 1}: </span>{t}</h3>
+                  <span className="mt-1.5 inline-block rounded-full bg-white px-2.5 py-0.5 text-[13px] font-bold text-daun-700 ring-1 ring-daun-700/20">{chip}</span>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{dsc}</p>
                 </li>
               ))}
             </ol>

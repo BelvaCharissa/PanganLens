@@ -13,6 +13,7 @@ import { KOMODITAS_COLOR, distanceLabel, isActive, statusOf, type Lapak } from '
 import { PELAKU, PELAKU_TIPE, type PelakuTipe } from '@/lib/pelaku';
 import { useDb } from '@/lib/store';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { BAND, bandOf } from '@/lib/score';
 import { bandColor, kecamatanAreas, scoreAll, weakest } from '@/lib/score-data';
 import { gmapsRute } from '@/lib/gmaps';
@@ -22,7 +23,8 @@ import { KECAMATAN, LAPAK_COMMODITIES, distKm, kecByName } from '@/lib/wilayah';
 const TIPO_COLOR = { sawah: '#d8e98c', pesisir: '#a6dcec', kota: '#f6cfa4', hutan: '#9fd9a8' } as const;
 const TIPO_FILL: Record<string, string> = Object.fromEntries(KECAMATAN.map((k) => [k.name, TIPO_COLOR[k.tipologi as keyof typeof TIPO_COLOR] ?? '#dcebc8']));
 
-export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }) {
+export default function FoodMap({ focusLapak = false, skorOnly = false }: { focusLapak?: boolean; skorOnly?: boolean }) {
+  const awal = useSearchParams().get('k');
   const d = useDb();
   const now = useNow();
   const { session } = useSession();
@@ -33,8 +35,7 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
   const [base, setBase] = useState<BaseMap>('satelit');
   const [origin, setOrigin] = useState('Indramayu');
   const [sel, setSel] = useState<string | null>(null);
-  const [mode, setMode] = useState<'lapak' | 'skor'>('lapak');
-  const [selArea, setSelArea] = useState<string | null>(null);
+  const [selArea, setSelArea] = useState<string | null>(skorOnly ? awal : null);
   const [open, setOpen] = useState(true);
   const o = kecByName.get(origin) ?? KECAMATAN[0];
 
@@ -67,7 +68,7 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
   const selPelaku = PELAKU.find((p) => p.id === sel);
   const isUsaha = session?.role === 'usaha';
   const isPem = session?.role === 'pemerintah';
-  const skorMode = isPem && mode === 'skor';
+  const skorMode = isPem && skorOnly;
 
   // skor ketahanan per kecamatan (hanya dipakai Pemerintah)
   const skor = useMemo(() => scoreAll(kecamatanAreas()), []);
@@ -87,7 +88,6 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
 
   const panel = (
     <div className="space-y-4">
-      {isPem && <Segmented size="sm" label="Tampilan peta" value={mode} onChange={setMode} options={[{ value: 'lapak', label: 'Lapak panen' }, { value: 'skor', label: 'Skor ketahanan' }]} />}
       {skorMode ? (
     <div className="space-y-4">
       <div>

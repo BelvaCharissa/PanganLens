@@ -55,7 +55,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
   const router = useRouter();
   const { session, logout } = useSession();
   const role = session?.role ?? null;
-  const items = [...(role ? ROLE_ITEMS[role] : []), ...COMMON.filter((c) => !(role === 'pemerintah' && c.href === '/cuaca')).map((c) => (role === 'pemerintah' && c.href === '/peta' ? { ...c, label: 'Peta & skor' } : c))];
+  const items = [...(role ? ROLE_ITEMS[role] : []), ...COMMON.filter((c) => !(role === 'pemerintah' && c.href === '/cuaca')).map((c) => (role === 'pemerintah' && c.href === '/peta' ? { ...c, label: 'Peta pangan' } : c)).concat(role === 'pemerintah' ? [{ href: '/pemerintah/peta-skor', label: 'Peta & skor', icon: 'skor' as const }] : [])];
   const on = (h: string) => (h === '/petani' || h === '/usaha' || h === '/pemerintah' ? path === h : path === h || path.startsWith(`${h}/`));
 
   return (
@@ -102,7 +102,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
             router.push('/');
             router.refresh();
           }}
-          className="flex h-10 w-full items-center justify-center rounded-2xl bg-[#0b3a6e]/55 text-[14px] font-bold text-white ring-1 ring-white/30 backdrop-blur-xl transition-colors hover:bg-[#0b3a6e]/75"
+          className="grad-padi lift flex h-11 w-full items-center justify-center rounded-2xl text-[14.5px] font-extrabold shadow-[0_8px_20px_rgba(0,0,0,0.15)]"
         >
           Keluar
         </button>

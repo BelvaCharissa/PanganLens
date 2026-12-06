@@ -53,7 +53,7 @@ const LANGKAH: Record<Role, Langkah[]> = {
     { t: 'Peta wilayah prioritas', target: 'peta-prioritas', d: 'Warna kecamatan menunjukkan skor ketahanan pangannya. Titik foto adalah lapak panen aktif. Tekan satu kecamatan untuk melihat rinciannya.' },
     { t: 'Lima kecamatan prioritas', target: 'prioritas', d: 'Kecamatan dengan skor terendah beserta pilar yang paling lemah. Tekan satu untuk memperbesar petanya.' },
     { t: 'Langkah berikutnya', target: 'langkah', d: 'Untuk kecamatan yang dipilih, di sini ada jalur dari rawan sampai membaik: periksa pilar lemah, lakukan intervensi, hubungkan pasokan, lalu pantau skornya.' },
-    { t: 'Peta dan skor satu tempat', target: 'nav-/peta', d: 'Di Peta & skor kamu bisa berpindah antara lapak panen dan skor ketahanan, lengkap dengan harga tiap lapak.', href: '/peta', cta: 'Buka Peta & skor' },
+    { t: 'Peta dan skor satu tempat', target: 'nav-/pemerintah/peta-skor', d: 'Peta & skor menampilkan skor ketahanan tiap kecamatan beserta langkah berikutnya. Peta pangan terpisah, untuk melihat lapak dan harganya.', href: '/pemerintah/peta-skor', cta: 'Buka Peta & skor' },
     { t: 'Telusuri skor lengkap', target: 'aksi-utama', d: 'Pilih cakupan Jawa Barat atau kecamatan Indramayu, lalu tekan satu wilayah untuk melihat lima pilar penyusun skornya.', href: '/skor', cta: 'Buka skor' },
     { t: 'Pantau harga', target: 'nav-/prediksi', d: 'Harga & prediksi membantu menyiapkan operasi pasar lebih awal.', href: '/prediksi', cta: 'Lihat prediksi' },
   ],
@@ -133,15 +133,20 @@ export function CaraKerja() {
     }
     let tries = 0;
     let poll: ReturnType<typeof setInterval> | undefined;
-    let raf = 0;
+    const raf = 0;
     const ukur = () => el.current && setRect(el.current.getBoundingClientRect());
+    let loop = 0;
+    const ikut = () => {
+      ukur();
+      loop = requestAnimationFrame(ikut);
+    };
     const find = () => {
       const found = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
       if (!found || found.getClientRects().length === 0) return false;
       el.current = found;
       found.scrollIntoView({ block: 'start', behavior: 'auto' });
       if (!found.closest('aside')) window.scrollBy(0, -88);
-      raf = requestAnimationFrame(ukur);
+      loop = requestAnimationFrame(ikut);
       return true;
     };
     el.current = null;
@@ -156,6 +161,7 @@ export function CaraKerja() {
     return () => {
       clearInterval(poll);
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(loop);
       window.removeEventListener('resize', ukur);
     };
   }, [open, step?.target, i, path]);
