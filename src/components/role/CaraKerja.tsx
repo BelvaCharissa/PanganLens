@@ -134,6 +134,14 @@ export function CaraKerja() {
     let tries = 0;
     let poll: ReturnType<typeof setInterval> | undefined;
     const raf = 0;
+    let zoomed: { n: HTMLElement; t: string; tr: string; o: string } | null = null;
+    const lepas = () => {
+      if (!zoomed) return;
+      zoomed.n.style.transform = zoomed.t;
+      zoomed.n.style.transition = zoomed.tr;
+      zoomed.n.style.transformOrigin = zoomed.o;
+      zoomed = null;
+    };
     const ukur = () => el.current && setRect(el.current.getBoundingClientRect());
     let loop = 0;
     const ikut = () => {
@@ -144,8 +152,18 @@ export function CaraKerja() {
       const found = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
       if (!found || found.getClientRects().length === 0) return false;
       el.current = found;
-      found.scrollIntoView({ block: 'start', behavior: 'auto' });
-      if (!found.closest('aside')) window.scrollBy(0, -88);
+      // sedikit diperbesar agar bagian yang dijelaskan terasa dekat (kecil untuk elemen lebar)
+      lepas();
+      zoomed = { n: found, t: found.style.transform, tr: found.style.transition, o: found.style.transformOrigin };
+      found.style.transition = 'transform 300ms ease';
+      found.style.transformOrigin = 'center center';
+      found.style.transform = `${found.style.transform} scale(${found.offsetWidth > 560 ? 1.015 : 1.05})`.trim();
+      // satu gulir halus ke bagian yang dijelaskan (dua gulir berturutan saling membatalkan); elemen yang menempel di layar tidak perlu digulir
+      let tetap = false;
+      for (let n: HTMLElement | null = found; n; n = n.parentElement) {
+        if (getComputedStyle(n).position === 'fixed') tetap = true;
+      }
+      if (!tetap) window.scrollTo({ top: Math.max(0, found.getBoundingClientRect().top + window.scrollY - 96), behavior: 'smooth' });
       loop = requestAnimationFrame(ikut);
       return true;
     };
@@ -162,6 +180,7 @@ export function CaraKerja() {
       clearInterval(poll);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(loop);
+      lepas();
       window.removeEventListener('resize', ukur);
     };
   }, [open, step?.target, i, path]);
