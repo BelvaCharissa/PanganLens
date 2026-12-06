@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { DEMO_OWNER, seedLapak, type Lapak, type Permintaan } from './lapak';
+import { DEMO_OWNER, seedLapak, seedPermintaan, type Lapak, type Permintaan } from './lapak';
 
 /**
  * Penyimpanan lokal-pertama (localStorage) untuk lapak panen dan akun buatan pengguna.
@@ -39,13 +39,21 @@ function read(): Db {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const d = JSON.parse(raw) as Db;
-      if (d?.v === 1 && Array.isArray(d.lapak)) return d;
+      if (d?.v === 1 && Array.isArray(d.lapak)) {
+        // data lama belum punya pesanan atau lapak contoh Petani yang baru: lengkapi tanpa menghapus lapak buatan pengguna
+        const now = Date.now();
+        if (!d.permintaan) d.permintaan = seedPermintaan(now);
+        const have = new Set(d.lapak.map((l) => l.id));
+        const baru = seedLapak(now).filter((l) => l.ownerId === DEMO_OWNER && !have.has(l.id));
+        if (baru.length) d.lapak = [...d.lapak, ...baru];
+        return d;
+      }
     }
   } catch {
     /* data rusak: mulai dari data contoh */
   }
   const now = Date.now();
-  return { v: 1, lapak: seedLapak(now), users: [], seededAt: now };
+  return { v: 1, lapak: seedLapak(now), permintaan: seedPermintaan(now), users: [], seededAt: now };
 }
 
 function emit() {
@@ -146,7 +154,7 @@ export const db = {
   resetDemo() {
     const d = ensure();
     const now = Date.now();
-    persist({ ...d, lapak: seedLapak(now), permintaan: [], seededAt: now });
+    persist({ ...d, lapak: seedLapak(now), permintaan: seedPermintaan(now), seededAt: now });
   },
   addUser(u: LocalUser) {
     const d = ensure();

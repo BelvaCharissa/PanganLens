@@ -5,9 +5,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSession } from '@/components/session/useSession';
 import { IconArrowRight, IconClose } from '@/components/ui/icons';
+import { tourState } from '@/lib/tour-state';
 import { ROLE_HOME, ROLE_LABEL, type Role } from '@/lib/session';
 
 export const CARA_KERJA_EVENT = 'pl:cara-kerja';
@@ -23,43 +24,45 @@ interface Langkah {
 
 const LANGKAH: Record<Role, Langkah[]> = {
   petani: [
-    { t: 'Selamat datang, Petani', d: 'Ini cara kerja PanganLens untukmu. Tiap bagian akan diperbesar satu per satu. Buka lagi kapan saja lewat tombol "Cara kerja" di menu kiri.' },
-    { t: 'Cek cuaca dulu', target: 'cuaca', d: 'Bagian paling atas memberi tahu apakah hari ini aman ke sawah. Kalau tertulis hujan petir, tunda kerja di lahan terbuka.' },
+    { t: 'Selamat datang, Petani', d: 'Ini cara kerja PanganLens untukmu, langkah demi langkah. Buka lagi kapan saja lewat tombol "Cara kerja" di menu kiri.' },
+    { t: 'Cek cuaca di lokasimu', target: 'cuaca', d: 'Bagian paling atas memberi tahu apakah hari ini aman ke sawah, sesuai lokasimu sekarang. Kalau tertulis hujan petir, tunda kerja di lahan terbuka.' },
+    { t: 'Pintasan harian', target: 'kpi', d: 'Tiga kartu ini merangkum lapakmu, pesanan masuk, dan harga. Tekan salah satunya untuk langsung ke bagian itu.' },
     { t: 'Pesanan masuk', target: 'pembeli', d: 'Pelaku Usaha yang memesan lapakmu muncul di sini, lengkap dengan jumlah dan total harga. Tekan Konfirmasi atau Tolak.' },
     { t: 'Dengarkan lonceng', target: 'lonceng', d: 'Lonceng memberi tahu saat ada pesanan baru dan saat komoditasmu bisa dijual, disertai bunyi cring. Bunyinya bisa dimatikan di dalamnya.' },
     { t: 'Baca keputusan hari ini', target: 'keputusan', d: 'Pilih komoditas, lalu baca sarannya: jual lebih awal, tahan, atau jual bertahap, lengkap dengan alasan dan kisaran harga.' },
+    { t: 'Lapak panenmu', target: 'lapak-saya', d: 'Semua lapakmu ada di sini beserta statusnya: tersedia, dipesan, terjual, atau kedaluwarsa. Tiap lapak diberi tahu apakah harganya sudah pas.' },
     { t: 'Unggah panen', target: 'aksi-utama', d: 'Tekan tombol ini untuk memasang lapak supaya Pelaku Usaha bisa memesannya. Isi komoditas, tanggal panen, jumlah, harga per kg, kecamatan, desa, dan foto.', href: '/petani/lapak/baru', cta: 'Unggah panen' },
-    { t: 'Kelola lapakmu', target: 'nav-/petani/lapak', d: 'Di sini kamu menandai lapak sebagai dipesan atau terjual, atau menghapusnya bila sudah tidak ada.' },
-    { t: 'Cuaca, tanam, dan kalender', target: 'nav-/cuaca', d: 'Buka Cuaca & tanam untuk prakiraan 7 hari, jendela tanam, dan kalender tanam dan panen 12 bulan.', href: '/cuaca', cta: 'Buka Cuaca & tanam' },
-    { t: 'Lihat peta pangan', target: 'nav-/peta', d: 'Peta menunjukkan lapak dan pelaku pangan di sekitarmu. Harga & prediksi membantu memilih waktu jual.', href: '/peta', cta: 'Buka peta' },
+    { t: 'Kalender tanam dan panen', target: 'kalender', d: 'Tombol ini selalu ikut di layar saat kamu menggulir. Tekan untuk melihat bulan tanam dan panen tiap komoditas.' },
+    { t: 'Cuaca dan jendela tanam', target: 'nav-/cuaca', d: 'Buka Cuaca & tanam untuk prakiraan 7 hari, jendela tanam, dan kalender 12 bulan.', href: '/cuaca', cta: 'Buka Cuaca & tanam' },
+    { t: 'Lihat harga petani lain', target: 'nav-/peta', d: 'Peta pangan menunjukkan lapak petani lain beserta harganya, jadi kamu tahu harga lapakmu tinggi atau rendah.', href: '/peta', cta: 'Buka peta' },
   ],
   usaha: [
-    { t: 'Selamat datang, Pelaku Usaha', d: 'Ini cara kerja PanganLens untuk belanja stok yang lebih hemat. Tiap bagian akan diperbesar satu per satu. Buka lagi lewat tombol "Cara kerja" di menu kiri.' },
+    { t: 'Selamat datang, Pelaku Usaha', d: 'Ini cara kerja PanganLens untuk belanja stok yang lebih hemat. Buka lagi lewat tombol "Cara kerja" di menu kiri.' },
+    { t: 'Pintasan harian', target: 'kpi', d: 'Tiga kartu ini merangkum pesananmu, lapak yang tersedia, dan harga. Tekan salah satunya untuk langsung ke bagian itu.' },
     { t: 'Baca keputusan hari ini', target: 'keputusan', d: 'Kartu ini menyarankan "Beli stok sekarang", "Tunggu", atau "Beli seperlunya" berdasarkan prediksi harga 7 hari, beserta alasannya.' },
     { t: 'Pesan lapak petani', target: 'lapak-terbaru', d: 'Lapak yang baru diunggah petani muncul di sini. Tekan "Pesan lapak ini", isi berapa kg, lalu kirim. Petani akan mengonfirmasi atau menolak.' },
     { t: 'Pantau pesananmu', target: 'permintaan', d: 'Pesanan terbarumu ada di sini beserta statusnya: menunggu konfirmasi, dikonfirmasi, atau ditolak.' },
-    { t: 'Lihat semua pesanan', target: 'nav-/usaha/pesanan', d: 'Di Pesanan saya ada daftar lengkap: jumlah, total harga, status, dan tombol WhatsApp setelah pesananmu dikonfirmasi.', href: '/usaha/pesanan', cta: 'Buka Pesanan saya' },
-    { t: 'Cari lapak di peta', target: 'aksi-utama', d: 'Di peta kamu bisa menyaring komoditas, mengatur jarak maksimal, memilih asal kecamatan, dan mengurutkan menurut jarak atau harga, lalu memesan lapaknya.', href: '/peta', cta: 'Buka peta' },
-    { t: 'Rute dan kontak', target: 'nav-/peta', d: 'Pilih satu lapak di peta untuk membuka rute di Google Maps, menelepon, atau mengirim WhatsApp. Kontak petani hanya tampil untuk akun Pelaku Usaha.' },
-    { t: 'Cek prediksi harga', target: 'nav-/prediksi', d: 'Pilih komoditas dan horizon 7 atau 14 hari. Rentang keyakinan menunjukkan seberapa pasti perkiraannya.', href: '/prediksi', cta: 'Lihat prediksi' },
-    { t: 'Pantau skor wilayah', target: 'nav-/skor', d: 'Skor wilayah menunjukkan daerah yang pasokannya rawan, berguna untuk memilih sumber alternatif.', href: '/skor', cta: 'Buka skor' },
+    { t: 'Dengarkan lonceng', target: 'lonceng', d: 'Lonceng memberi tahu saat petani mengonfirmasi atau menolak pesananmu, disertai bunyi cring.' },
+    { t: 'Semua pesananmu', target: 'nav-/usaha/pesanan', d: 'Di Pesanan saya ada daftar lengkap: jumlah, total harga, status, dan tombol WhatsApp setelah pesananmu dikonfirmasi.', href: '/usaha/pesanan', cta: 'Buka Pesanan saya' },
+    { t: 'Bandingkan harga di peta', target: 'nav-/peta', d: 'Peta pangan menampilkan harga tiap lapak, plus harga termurah, rata-rata, dan termahal, supaya kamu tahu mana yang paling wajar.', href: '/peta', cta: 'Buka peta' },
+    { t: 'Cek harga yang pas', target: 'nav-/prediksi', d: 'Harga & prediksi menunjukkan perkiraan 7 atau 14 hari dan kisaran harga beli yang wajar.', href: '/prediksi', cta: 'Lihat prediksi' },
   ],
   pemerintah: [
     { t: 'Selamat datang, Pemerintah', d: 'Ini cara kerja PanganLens untuk memantau wilayah rawan dan pasokan. Buka lagi kapan saja lewat tombol "Cara kerja" di menu kiri.' },
-    { t: 'Peta wilayah prioritas', target: 'peta-prioritas', d: 'Warna tiap kecamatan menunjukkan skor ketahanan pangannya, makin merah makin rawan. Titik foto adalah lapak panen yang aktif.' },
-    { t: 'Lima kecamatan prioritas', target: 'prioritas', d: 'Daftar kecamatan dengan skor terendah beserta pilar yang paling lemah. Tekan satu untuk memperbesar petanya.' },
-    { t: 'Pantau lapak panen aktif', target: 'lapak-aktif', d: 'Angka lapak, volume, dan jumlah petani bertambah saat petani mengunggah panen. Kontak petani tidak ditampilkan kepada Pemerintah.' },
-    { t: 'Lihat rantai Petani ke Usaha', target: 'rantai', d: 'Berapa pesanan dari Pelaku Usaha, berapa yang dikonfirmasi Petani, dan berapa kg volumenya.' },
-    { t: 'Harga dan instrumen intervensi', target: 'program', d: 'Tiap komoditas ditandai Siaga, Pantau, atau Aman dari harga langsung Bapanas dibanding HAP, lengkap dengan instrumen yang disarankan.' },
-    { t: 'Telusuri skor ketahanan', target: 'aksi-utama', d: 'Pilih cakupan Jawa Barat atau kecamatan Indramayu, lalu tekan satu wilayah untuk melihat lima pilar penyusun skornya.', href: '/skor', cta: 'Buka skor' },
+    { t: 'Angka pasokan', target: 'kpi', d: 'Lapak aktif, volume, dan jumlah petani, serta pasokan per komoditas. Angkanya bertambah saat petani mengunggah panen.' },
+    { t: 'Peta wilayah prioritas', target: 'peta-prioritas', d: 'Warna kecamatan menunjukkan skor ketahanan pangannya. Titik foto adalah lapak panen aktif. Tekan satu kecamatan untuk melihat rinciannya.' },
+    { t: 'Lima kecamatan prioritas', target: 'prioritas', d: 'Kecamatan dengan skor terendah beserta pilar yang paling lemah. Tekan satu untuk memperbesar petanya.' },
+    { t: 'Langkah berikutnya', target: 'langkah', d: 'Untuk kecamatan yang dipilih, di sini ada jalur dari rawan sampai membaik: periksa pilar lemah, lakukan intervensi, hubungkan pasokan, lalu pantau skornya.' },
+    { t: 'Peta dan skor satu tempat', target: 'nav-/peta', d: 'Di Peta & skor kamu bisa berpindah antara lapak panen dan skor ketahanan, lengkap dengan harga tiap lapak.', href: '/peta', cta: 'Buka Peta & skor' },
+    { t: 'Telusuri skor lengkap', target: 'aksi-utama', d: 'Pilih cakupan Jawa Barat atau kecamatan Indramayu, lalu tekan satu wilayah untuk melihat lima pilar penyusun skornya.', href: '/skor', cta: 'Buka skor' },
+    { t: 'Pantau harga', target: 'nav-/prediksi', d: 'Harga & prediksi membantu menyiapkan operasi pasar lebih awal.', href: '/prediksi', cta: 'Lihat prediksi' },
   ],
 };
 
-const CARD_W = 420;
-const CARD_H = 250;
+const CARD_W = 440;
 const key = (r: Role) => `pl-cara-kerja-${r}`;
 
-/** Panduan langkah demi langkah per peran: sorot bagian layar, jelaskan fungsinya. Muncul otomatis saat pertama masuk, dan bisa dibuka lagi dari menu. */
+/** Panduan langkah demi langkah per peran: kartu di tengah layar, bagian yang dijelaskan disorot di tempatnya. Muncul otomatis saat pertama masuk, dan bisa dibuka lagi dari menu. */
 export function CaraKerja() {
   const { session } = useSession();
   const role = session?.role ?? null;
@@ -68,13 +71,18 @@ export function CaraKerja() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [klon, setKlon] = useState<{ html: string; bg: React.CSSProperties } | null>(null);
-  const [zoom, setZoom] = useState(false);
+  const [ch, setCh] = useState(300);
   const el = useRef<HTMLElement | null>(null);
   const card = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
 
   const langkah = role ? LANGKAH[role] : [];
   const step = langkah[i];
+
+  useEffect(() => {
+    opened.current = open;
+    tourState.set(open);
+  }, [open]);
 
   const tutup = useCallback(() => {
     setOpen(false);
@@ -98,7 +106,7 @@ export function CaraKerja() {
     return () => window.removeEventListener(CARA_KERJA_EVENT, on);
   }, [buka]);
 
-  /* otomatis sekali saat pertama kali masuk sebagai suatu peran, di beranda perannya */
+  /* otomatis sekali saat pertama kali masuk sebagai suatu peran, di beranda perannya; notifikasi menunggu sampai selesai */
   useEffect(() => {
     if (!role || path !== ROLE_HOME[role]) return;
     let done = '1';
@@ -106,71 +114,61 @@ export function CaraKerja() {
       done = localStorage.getItem(key(role)) ?? '';
     } catch {}
     if (done) return;
+    tourState.set(true);
     const t = setTimeout(() => {
       setI(0);
       setOpen(true);
-    }, 900);
-    return () => clearTimeout(t);
+    }, 700);
+    return () => {
+      clearTimeout(t);
+      if (!opened.current) tourState.set(false);
+    };
   }, [role, path]);
 
-  /* cari elemen yang disorot (menunggu sampai muncul), salin tampilannya untuk diperbesar di tengah layar */
+  /* cari bagian yang disorot (menunggu sampai muncul), geser ke dekat atas layar agar tidak tertutup kartu */
   useEffect(() => {
-    setZoom(false);
     if (!open || !step?.target) {
       el.current = null;
       setRect(null);
-      setKlon(null);
       return;
     }
     let tries = 0;
     let poll: ReturnType<typeof setInterval> | undefined;
     let raf = 0;
-    const ambil = () => {
-      const found = el.current;
-      if (!found) return;
-      setRect(found.getBoundingClientRect());
-    };
+    const ukur = () => el.current && setRect(el.current.getBoundingClientRect());
     const find = () => {
       const found = document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`);
       if (!found || found.getClientRects().length === 0) return false;
       el.current = found;
-      found.scrollIntoView({ block: 'center', behavior: 'auto' });
-      raf = requestAnimationFrame(() => {
-        ambil();
-        /* latar terdekat yang tidak transparan (mis. biru sidebar), supaya salinan tetap terbaca */
-        let bg: React.CSSProperties = {};
-        for (let n: HTMLElement | null = found; n; n = n.parentElement) {
-          const cs = getComputedStyle(n);
-          if (cs.backgroundImage !== 'none') {
-            bg = { backgroundImage: cs.backgroundImage, backgroundColor: cs.backgroundColor };
-            break;
-          }
-          if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') {
-            bg = { backgroundColor: cs.backgroundColor };
-            break;
-          }
-        }
-        setKlon({ html: found.outerHTML.replace(/\s(id|data-tour)="[^"]*"/g, ''), bg });
-        requestAnimationFrame(() => requestAnimationFrame(() => setZoom(true)));
-      });
+      found.scrollIntoView({ block: 'start', behavior: 'auto' });
+      if (!found.closest('aside')) window.scrollBy(0, -88);
+      raf = requestAnimationFrame(ukur);
       return true;
     };
     el.current = null;
     setRect(null);
-    setKlon(null);
     if (!find()) {
       poll = setInterval(() => {
         tries += 1;
         if (find() || tries > 15) clearInterval(poll);
       }, 150);
     }
-    window.addEventListener('resize', ambil);
+    window.addEventListener('resize', ukur);
     return () => {
       clearInterval(poll);
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', ambil);
+      window.removeEventListener('resize', ukur);
     };
   }, [open, step?.target, i, path]);
+
+  /* tinggi kartu diukur agar tidak pernah terpotong */
+  useLayoutEffect(() => {
+    if (!open || !card.current) return;
+    const ro = new ResizeObserver(() => card.current && setCh(card.current.offsetHeight));
+    ro.observe(card.current);
+    setCh(card.current.offsetHeight);
+    return () => ro.disconnect();
+  }, [open, i]);
 
   useEffect(() => {
     if (!open) return;
@@ -200,46 +198,34 @@ export function CaraKerja() {
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
   const cardW = Math.min(CARD_W, vw - 32);
 
-  /* tata letak: fitur disorot di tempatnya dengan zoom tipis, kartu penjelasan menempel di dekatnya */
-  const fokus = rect && klon;
-  let k = 1;
-  let cardPos: React.CSSProperties = { left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: cardW };
-  if (fokus) {
-    const cardH = vw < 640 ? 300 : CARD_H;
-    k = rect.width < 360 ? 1.3 : rect.width < 700 ? 1.1 : 1.03;
-    k = Math.max(1, Math.min(k, (vw - 32) / rect.width, (vh * 0.7) / rect.height));
-    const extraX = (rect.height * (k - 1)) / 2;
-    let top = rect.bottom + extraX + 16;
-    if (top + cardH > vh - 16) top = rect.top - extraX - 16 - cardH;
-    if (top < 16) top = vh - cardH - 16;
-    const left = Math.min(Math.max(rect.left + rect.width / 2 - cardW / 2, 16), vw - cardW - 16);
-    cardPos = { left, top, width: cardW };
+  /* kartu selalu di tengah; bila menutupi bagian yang disorot, turun/naik sedikit ke ruang kosong terdekat */
+  const tengah = Math.max(16, (vh - ch) / 2);
+  let top = tengah;
+  if (rect && rect.bottom > tengah - 12 && rect.top < tengah + ch + 12) {
+    if (rect.bottom + 16 + ch <= vh - 16) top = rect.bottom + 16;
+    else if (rect.top - 16 - ch >= 16) top = rect.top - 16 - ch;
+    else top = Math.max(16, vh - ch - 16);
   }
-  const cardStyle = cardPos;
+  const sorot = rect
+    ? { left: Math.max(6, rect.left - 8), top: Math.max(6, rect.top - 8), width: Math.min(vw - 12, rect.width + 16), height: Math.min(vh - 12, rect.height + 16) }
+    : null;
 
   return (
     <div className="fixed inset-0 z-[70]" role="presentation">
-      <div aria-hidden className="absolute inset-0 bg-[rgba(10,30,20,0.72)] backdrop-blur-[2px]" />
-      {fokus && (
-        <div
-          aria-hidden
-          // @ts-expect-error inert belum ada di tipe elemen bawaan
-          inert=""
-          className="pointer-events-none fixed overflow-hidden rounded-[22px] shadow-[0_30px_80px_rgba(0,0,0,0.5)] ring-4 ring-[#e6f08a]"
-          style={{
-            left: rect.left,
-            top: rect.top,
-            width: rect.width,
-            height: rect.height,
-            transformOrigin: '50% 50%',
-            transform: `scale(${zoom ? k : 1})`,
-            transition: 'transform 420ms cubic-bezier(.2,.8,.2,1)',
-            ...klon.bg,
-          }}
-          dangerouslySetInnerHTML={{ __html: klon.html }}
-        />
+      {sorot ? (
+        <div aria-hidden className="pointer-events-none fixed rounded-[24px] ring-4 ring-[#e6f08a] transition-all duration-300" style={{ ...sorot, boxShadow: '0 0 0 9999px rgba(10,30,20,0.66)' }} />
+      ) : (
+        <div aria-hidden className="absolute inset-0 bg-[rgba(10,30,20,0.66)]" />
       )}
-      <div ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="ck-judul" className="page-in fixed rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5" style={cardStyle}>
+      <div
+        ref={card}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ck-judul"
+        className="page-in fixed max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5 transition-[top] duration-300"
+        style={{ left: (vw - cardW) / 2, top, width: cardW }}
+      >
         <div className="flex items-start justify-between gap-3">
           <p className="text-[13.5px] font-extrabold text-daun-700">Cara kerja · {ROLE_LABEL[role]} · {i + 1} dari {langkah.length}</p>
           <button onClick={tutup} aria-label="Tutup panduan" className="-mr-2 -mt-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-sunken"><IconClose size={18} /></button>

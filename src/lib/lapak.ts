@@ -42,6 +42,8 @@ export interface Permintaan {
   jumlah: number;
   status: PermintaanStatus;
   createdAt: number;
+  /** data contoh, bukan dari pengguna */
+  simulasi?: boolean;
 }
 export const PERMINTAAN_LABEL: Record<PermintaanStatus, string> = { menunggu: 'Menunggu konfirmasi', diterima: 'Dikonfirmasi', ditolak: 'Ditolak' };
 
@@ -85,6 +87,8 @@ const SEED: { k: LapakKomoditas; kec: string; desa: string; jumlah: number; harg
 ];
 
 export const DEMO_OWNER = 'petani:Pak Darsono';
+export const DEMO_BUYER_NAME = 'Bu Rina (Warung & Katering)';
+export const DEMO_BUYER = `usaha:${DEMO_BUYER_NAME}`;
 
 /** Lapak contoh (SIMULASI), tanggal dihitung dari hari ini. Dua lapak milik akun demo Petani. */
 export function seedLapak(now: number): Lapak[] {
@@ -124,8 +128,33 @@ export function seedLapak(now: number): Lapak[] {
     kontak: FAKE_WA,
     simulasi: true,
   });
-  out.push(own('seed-own-1', 'beras-medium', 'Sliyeg', 'Sliyeg Kidul', 2000, 12800, 'tersedia', 1), own('seed-own-2', 'bawang-merah', 'Kandanghaur', 'Ilir', 600, 32000, 'terjual', 6));
+  out.push(
+    own('seed-own-1', 'beras-medium', 'Sliyeg', 'Sliyeg Kidul', 2000, 12800, 'tersedia', 1),
+    own('seed-own-2', 'bawang-merah', 'Kandanghaur', 'Ilir', 600, 32000, 'terjual', 6),
+    own('seed-own-3', 'cabai-rawit-merah', 'Sliyeg', 'Sliyeg Lor', 180, 61500, 'tersedia', 0),
+    own('seed-own-4', 'telur-ayam-ras', 'Kandanghaur', 'Ilir', 400, 25200, 'dipesan', 2),
+    own('seed-own-5', 'beras-medium', 'Sliyeg', 'Sliyeg Kidul', 1500, 12700, 'terjual', 9),
+    // sudah lewat masa berlaku 7 hari, jadi tampil kedaluwarsa
+    own('seed-own-6', 'bawang-merah', 'Losarang', 'Santing', 350, 31800, 'tersedia', 12),
+  );
   return out;
+}
+
+/** Pesanan contoh (SIMULASI) yang menyambung Pelaku Usaha demo dengan Petani demo, supaya kedua layar tidak kosong. */
+export function seedPermintaan(now: number): Permintaan[] {
+  const mk = (id: string, lapakId: string, k: LapakKomoditas, harga: number, petaniId: string, petaniNama: string, pembeliId: string, pembeliNama: string, jumlah: number, status: PermintaanStatus, jam: number): Permintaan => ({
+    id, lapakId, komoditas: k, harga, petaniId, petaniNama, pembeliId, pembeliNama, jumlah, status, createdAt: now - jam * 3_600_000, simulasi: true,
+  });
+  const P = [DEMO_OWNER, 'Pak Darsono'] as const;
+  return [
+    mk('req-seed-1', 'seed-own-1', 'beras-medium', 12800, ...P, DEMO_BUYER, DEMO_BUYER_NAME, 300, 'menunggu', 2),
+    mk('req-seed-2', 'seed-own-1', 'beras-medium', 12800, ...P, 'usaha:Katering Sari Rasa', 'Katering Sari Rasa', 500, 'menunggu', 5),
+    mk('req-seed-3', 'seed-own-3', 'cabai-rawit-merah', 61500, ...P, 'usaha:Warung Makan Bu Yati', 'Warung Makan Bu Yati', 60, 'menunggu', 1),
+    mk('req-seed-4', 'seed-own-4', 'telur-ayam-ras', 25200, ...P, DEMO_BUYER, DEMO_BUYER_NAME, 150, 'diterima', 20),
+    mk('req-seed-5', 'seed-own-2', 'bawang-merah', 32000, ...P, 'usaha:Depot Sambal Pak Joko', 'Depot Sambal Pak Joko', 600, 'diterima', 150),
+    mk('req-seed-6', 'seed-own-5', 'beras-medium', 12700, ...P, DEMO_BUYER, DEMO_BUYER_NAME, 400, 'diterima', 220),
+    mk('req-seed-7', 'seed-4', 'beras-medium', 12600, 'seed:Koperasi Tani Kroya', 'Koperasi Tani Kroya', DEMO_BUYER, DEMO_BUYER_NAME, 800, 'ditolak', 48),
+  ];
 }
 
 export function distanceLabel(km: number) {

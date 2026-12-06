@@ -95,7 +95,7 @@ export default function LapakForm() {
           <input inputMode="numeric" value={harga} onChange={(e) => setHarga(e.target.value.replace(/\D/g, ''))} placeholder={ref ? String(Math.round(ref / 100) * 100) : ''} required className={input} />
           {ref && (
             <span className="text-[12px] text-ink-3">
-              Acuan harga Jawa Barat {rp(ref)}/kg{' '}
+              Harga pas {rp(Math.round(ref * 0.97 / 100) * 100)}–{rp(Math.round(ref * 1.05 / 100) * 100)}/kg (acuan Jawa Barat {rp(ref)}){' '}
               <button type="button" onClick={() => setHarga(String(Math.round(ref / 100) * 100))} className="font-bold text-daun-700 hover:underline">
                 pakai
               </button>

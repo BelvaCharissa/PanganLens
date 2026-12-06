@@ -15,7 +15,7 @@ function useBulanIni() {
 }
 
 /** Kalender tanam dan panen: pilih bulan, lihat komoditas yang ditanam atau dipanen. Pola umum, bukan kalender resmi. */
-export function KalenderIsi() {
+export function KalenderIsi({ kompak = false }: { kompak?: boolean }) {
   const { month, tahun } = useBulanIni();
   const [sel, setSel] = useState(month);
   const status = KALENDER.map((t) => {
@@ -26,7 +26,7 @@ export function KalenderIsi() {
   return (
     <div>
       <p className="text-[14px] text-ink-3">Tahun {tahun} · pola umum Indramayu</p>
-      <div className="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className={`mt-3 grid gap-5 ${kompak ? '' : 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'}`}>
         <div role="radiogroup" aria-label="Pilih bulan" className="grid grid-cols-4 gap-2">
           {BULAN.map((b, i) => {
             const m = i + 1;

@@ -6,7 +6,8 @@ import { CommodityArt, artSrc } from '@/components/ui/CommodityArt';
 import { Segmented, Skeleton, Tag } from '@/components/ui/primitives';
 import { useCommodity, useUrlState } from '@/lib/hooks';
 import { pickForecast } from '@/lib/recommend';
-import { summary } from '@/lib/data';
+import { commodityBySlug, summary } from '@/lib/data';
+import { useSession } from '@/components/session/useSession';
 import { addDays, dShort, num, pct, rp } from '@/lib/format';
 import { KOMODITAS_COLOR } from '@/lib/lapak';
 import { DEMO_COMMODITIES, PILOT } from '@/lib/wilayah';
@@ -22,6 +23,9 @@ export default function ForecastView({ initial }: { initial: { c: string; p: num
   const name = DEMO_COMMODITIES.find((c) => c.slug === sel.c)?.name ?? sel.c;
   const color = KOMODITAS_COLOR[sel.c] ?? '#1d7a3c';
   const naik = pick ? pick.changePct > 0 : false;
+  const { session } = useSession();
+  const peran = session?.role ?? null;
+  const hap = commodityBySlug.get(sel.c)?.hap;
 
   return (
     <div className="mx-auto max-w-[1100px] px-5 py-8 lg:px-8">
@@ -80,6 +84,31 @@ export default function ForecastView({ initial }: { initial: { c: string; p: num
               </div>
             </div>
           </div>
+          {(() => {
+            const bulat = (v: number) => Math.round(v / 100) * 100;
+            const lo = bulat(Math.min(pick.base, pick.mid) * 0.98);
+            const hi = bulat(Math.max(pick.base, pick.mid) * 1.02);
+            const judul = peran === 'usaha' ? 'Harga beli yang wajar' : peran === 'pemerintah' ? 'Kisaran harga wajar' : 'Harga jual yang pas';
+            const saran =
+              peran === 'usaha'
+                ? naik
+                  ? `Harga diperkirakan naik, jadi beli di bawah ${rp(hi)}/kg sekarang lebih menguntungkan daripada menunggu.`
+                  : `Harga cenderung stabil atau turun, jadi tawar di sekitar ${rp(lo)}/kg dan jangan terburu-buru.`
+                : peran === 'pemerintah'
+                  ? `Harga di luar ${rp(lo)}–${rp(hi)}/kg dalam ${horizon} hari ke depan perlu dicermati untuk intervensi.`
+                  : naik
+                    ? `Harga diperkirakan naik, jadi pasang lapak di dekat ${rp(hi)}/kg. Menahan sebentar bisa lebih menguntungkan.`
+                    : `Harga cenderung turun, jadi pasang di sekitar ${rp(lo)}–${rp(bulat(pick.base))}/kg agar cepat laku.`;
+            return (
+              <div data-tour="harga-pas" className="mt-4 flex flex-wrap items-center gap-4 rounded-[28px] bg-daun-50 p-5 ring-1 ring-black/5">
+                <div className="min-w-[220px]">
+                  <p className="text-[13.5px] font-bold text-daun-700">{judul} · {horizon} hari ke depan</p>
+                  <p className="num mt-1 text-[30px] font-extrabold leading-none text-ink">{rp(lo)}–{rp(hi)}<span className="text-[14px] font-semibold text-ink-2">/kg</span></p>
+                </div>
+                <p className="min-w-[240px] flex-1 text-[15px] leading-relaxed text-ink-2">{saran}{hap ? ` Acuan HAP ${rp(hap.lo)}–${rp(hap.hi)}/kg.` : ''}</p>
+              </div>
+            );
+          })()}
           <div className="mt-4 rounded-[28px] bg-white p-5 shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
             <PriceChart detail={detail} provinceId={PILOT.provinceId} days={60} showAnomalies height={340} />
             <div className="mt-3">

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSession } from '@/components/session/useSession';
 import { artSrc } from '@/components/ui/CommodityArt';
 import { db, ownerIdFor, useDb } from '@/lib/store';
+import { useTourAktif } from '@/lib/tour-state';
 import { IconClose } from '@/components/ui/icons';
 import { useCommodity } from '@/lib/hooks';
 import { decide, pickForecast, type Decision } from '@/lib/recommend';
@@ -44,7 +45,7 @@ function useSinyal(slug: (typeof SLUGS)[number]): Item | null {
 
 /* ---------- bunyi "cring": dua nada tinggi pendek lewat Web Audio, tanpa berkas suara ---------- */
 let ctx: AudioContext | null = null;
-function playCring() {
+export function playCring() {
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx ??= new AC();
@@ -67,7 +68,7 @@ function playCring() {
   }
 }
 
-function BellIcon() {
+export function BellIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" />
@@ -92,6 +93,7 @@ export function NotifJual() {
   const [baru, setBaru] = useState(false);
   const [mute, setMute] = useState(false);
   const [seen, setSeen] = useState<string[] | null>(null);
+  const tourAktif = useTourAktif();
   const chimed = useRef(new Set<string>());
   const card = useRef<HTMLElement>(null);
 
@@ -115,6 +117,7 @@ export function NotifJual() {
 
   /* ada yang baru: buka dialog di tengah, bunyi cring (menunggu interaksi pertama bila peramban belum mengizinkan suara) */
   useEffect(() => {
+    if (tourAktif) return; // panduan Cara kerja dulu, baru notifikasi
     const fresh = unread.filter((k) => !chimed.current.has(k));
     if (fresh.length === 0) return;
     fresh.forEach((k) => chimed.current.add(k));
@@ -128,7 +131,7 @@ export function NotifJual() {
         window.addEventListener('keydown', go, { once: true });
       }
     }
-  }, [unread, mute]);
+  }, [unread, mute, tourAktif]);
 
   const markSeen = useCallback(() => {
     const all = Array.from(new Set([...(seen ?? []), ...keys]));

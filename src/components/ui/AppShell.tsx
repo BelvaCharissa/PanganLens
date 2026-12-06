@@ -29,7 +29,6 @@ const ROLE_ITEMS: Record<Role, Item[]> = {
   ],
   pemerintah: [
     { href: '/pemerintah', label: 'Beranda', icon: 'pemerintah' },
-    { href: '/skor', label: 'Skor ketahanan', icon: 'skor' },
   ],
 };
 const COMMON: Item[] = [
@@ -56,11 +55,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
   const router = useRouter();
   const { session, logout } = useSession();
   const role = session?.role ?? null;
-  const items = [...(role ? ROLE_ITEMS[role] : []), ...COMMON.filter((c) => !(role === 'pemerintah' && c.href === '/cuaca'))];
-  if (role === 'petani' || role === 'usaha') {
-    /* skor wilayah tetap bisa dilihat semua peran */
-  }
-  if (role === 'usaha') items.push({ href: '/skor', label: 'Skor wilayah', icon: 'skor' });
+  const items = [...(role ? ROLE_ITEMS[role] : []), ...COMMON.filter((c) => !(role === 'pemerintah' && c.href === '/cuaca')).map((c) => (role === 'pemerintah' && c.href === '/peta' ? { ...c, label: 'Peta & skor' } : c))];
   const on = (h: string) => (h === '/petani' || h === '/usaha' || h === '/pemerintah' ? path === h : path === h || path.startsWith(`${h}/`));
 
   return (

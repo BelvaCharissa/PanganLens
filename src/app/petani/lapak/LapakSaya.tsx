@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { CommodityArt } from '@/components/ui/CommodityArt';
 import { StatusPill, shortName, useNow } from '@/components/lapak/bits';
+import { HargaPas } from '@/components/lapak/HargaPas';
 import { useSession } from '@/components/session/useSession';
 import { IconPlus, IconTrash } from '@/components/ui/icons';
 import { Card, Skeleton, buttonClass } from '@/components/ui/primitives';
@@ -63,6 +64,7 @@ export default function LapakSaya() {
                       <p className="text-[13px] text-ink-3">
                         {l.desa}, {l.kecamatan} · panen {dLong(l.tanggalPanen)}
                       </p>
+                      {(st === 'tersedia' || st === 'dipesan') && <HargaPas slug={l.komoditas} harga={l.harga} className="mt-2 max-w-xl" />}
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">

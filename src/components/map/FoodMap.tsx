@@ -12,6 +12,9 @@ import { dLong, rp } from '@/lib/format';
 import { KOMODITAS_COLOR, distanceLabel, isActive, statusOf, type Lapak } from '@/lib/lapak';
 import { PELAKU, PELAKU_TIPE, type PelakuTipe } from '@/lib/pelaku';
 import { useDb } from '@/lib/store';
+import Link from 'next/link';
+import { BAND, bandOf } from '@/lib/score';
+import { bandColor, kecamatanAreas, scoreAll, weakest } from '@/lib/score-data';
 import { gmapsRute } from '@/lib/gmaps';
 import { KECAMATAN, LAPAK_COMMODITIES, distKm, kecByName } from '@/lib/wilayah';
 
@@ -30,6 +33,8 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
   const [base, setBase] = useState<BaseMap>('satelit');
   const [origin, setOrigin] = useState('Indramayu');
   const [sel, setSel] = useState<string | null>(null);
+  const [mode, setMode] = useState<'lapak' | 'skor'>('lapak');
+  const [selArea, setSelArea] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
   const o = kecByName.get(origin) ?? KECAMATAN[0];
 
@@ -60,10 +65,76 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
 
   const selLapak = lapak.find((x) => x.l.id === sel);
   const selPelaku = PELAKU.find((p) => p.id === sel);
-  const focus = selLapak?.k ? { lon: selLapak.k.lon, lat: selLapak.k.lat, zoom: 11.5 } : selPelaku ? { lon: selPelaku.lon, lat: selPelaku.lat, zoom: 12 } : null;
   const isUsaha = session?.role === 'usaha';
+  const isPem = session?.role === 'pemerintah';
+  const skorMode = isPem && mode === 'skor';
+
+  // skor ketahanan per kecamatan (hanya dipakai Pemerintah)
+  const skor = useMemo(() => scoreAll(kecamatanAreas()), []);
+  const skorFills = useMemo(() => Object.fromEntries(skor.map((a) => [a.name, bandColor(a.result.total)])), [skor]);
+  const skorLabels = useMemo(() => Object.fromEntries(skor.map((a) => [a.name, a.result.total == null ? a.name : `${a.name}\n${Math.round(a.result.total)}`])), [skor]);
+  const skorRank = useMemo(() => [...skor].filter((a) => a.result.total != null).sort((a, b) => (a.result.total as number) - (b.result.total as number)), [skor]);
+  const areaSel = skor.find((a) => a.name === selArea) ?? null;
+  const areaK = selArea ? kecByName.get(selArea) : null;
+
+  // perbandingan harga lapak sekitar: termurah, rata-rata, termahal per komoditas
+  const harga = useMemo(() => {
+    const m = new Map<string, number[]>();
+    lapak.forEach(({ l }) => m.set(l.komoditas, [...(m.get(l.komoditas) ?? []), l.harga]));
+    return [...m.entries()].map(([slug, hs]) => ({ slug, n: hs.length, min: Math.min(...hs), max: Math.max(...hs), avg: hs.reduce((a, b) => a + b, 0) / hs.length }));
+  }, [lapak]);
+  const focus = skorMode ? (areaK ? { lon: areaK.lon, lat: areaK.lat, zoom: 10.5 } : null) : selLapak?.k ? { lon: selLapak.k.lon, lat: selLapak.k.lat, zoom: 11.5 } : selPelaku ? { lon: selPelaku.lon, lat: selPelaku.lat, zoom: 12 } : null;
 
   const panel = (
+    <div className="space-y-4">
+      {isPem && <Segmented size="sm" label="Tampilan peta" value={mode} onChange={setMode} options={[{ value: 'lapak', label: 'Lapak panen' }, { value: 'skor', label: 'Skor ketahanan' }]} />}
+      {skorMode ? (
+    <div className="space-y-4">
+      <div>
+        <p className="text-[14px] font-bold text-sky-700">Peta & skor</p>
+        <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">Skor ketahanan kecamatan</h1>
+        <p className="mt-1 text-[13.5px] text-ink-2">Tekan kecamatan di peta atau di daftar untuk melihat langkah berikutnya.</p>
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-semibold text-ink-2" aria-label="Legenda skor">
+        {[...BAND].reverse().map((b) => (
+          <li key={b.key} className="flex items-center gap-1.5"><span className="h-3 w-5 rounded" style={{ background: b.color }} /> {b.label}</li>
+        ))}
+      </ul>
+      {areaSel && areaSel.result.total != null && (
+        <div className="rounded-2xl bg-white p-4 shadow-[0_8px_22px_rgba(16,35,63,0.1)] ring-1 ring-black/5">
+          <div className="flex items-center justify-between gap-2">
+            <b className="text-[17px] text-ink">{areaSel.name}</b>
+            <span className="num rounded-full px-3 py-1 text-[14px] font-extrabold" style={{ background: bandOf(areaSel.result.total).soft, color: bandOf(areaSel.result.total).ink }}>{Math.round(areaSel.result.total)} · {bandOf(areaSel.result.total).label}</span>
+          </div>
+          {(() => {
+            const w = weakest(areaSel);
+            return w ? (
+              <>
+                <p className="mt-2 text-[14px] text-ink-2">Pilar terlemah: <b className="text-ink">{w.pillar}</b></p>
+                <p className="mt-1 text-[14px] leading-relaxed text-ink-2"><b className="text-ink">Langkah berikutnya:</b> {w.advice}</p>
+              </>
+            ) : null;
+          })()}
+          <Link href={`/skor?k=${encodeURIComponent(areaSel.name)}`} className={buttonClass('primary', 'md', 'mt-3 w-full')}>Buka skor ketahanan lengkap</Link>
+        </div>
+      )}
+      <ol className="space-y-1.5">
+        {skorRank.map((a, n) => {
+          const b = bandOf(a.result.total as number);
+          const on = selArea === a.name;
+          return (
+            <li key={a.id}>
+              <button onClick={() => setSelArea(on ? null : a.name)} aria-pressed={on} className={`flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 py-1.5 text-left transition-colors ${on ? 'bg-daun-50 ring-2 ring-daun-700' : 'hover:bg-sunken'}`}>
+                <span className="num w-6 shrink-0 text-center text-[13px] font-bold text-ink-3">{n + 1}</span>
+                <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-ink">{a.name}</span>
+                <span className="num rounded-full px-2.5 py-0.5 text-[13px] font-extrabold" style={{ background: b.soft, color: b.ink }}>{Math.round(a.result.total as number)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+      ) : (
     <div className="space-y-4">
       <div>
         <p className="text-[14px] font-bold text-sky-600">{focusLapak ? 'Cari lapak panen' : 'Peta pangan'}</p>
@@ -76,6 +147,24 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
           <CommodityChip key={c.slug} slug={c.slug} label={c.short} selected={komod === c.slug} onSelect={() => setKomod(komod === c.slug ? null : c.slug)} />
         ))}
       </div>
+      {harga.length > 0 && (
+        <div data-tour="harga-sekitar" className="rounded-2xl bg-daun-50 p-3.5">
+          <p className="text-[13.5px] font-extrabold text-ink">Harga di lapak sekitar</p>
+          <ul className="mt-2 space-y-2">
+            {harga.map((h) => (
+              <li key={h.slug} className="flex items-center gap-2.5">
+                <KomoditasDot slug={h.slug} size={12} />
+                <span className="w-24 shrink-0 text-[13.5px] font-bold text-ink">{shortName(h.slug)}</span>
+                <span className="num min-w-0 flex-1 text-[13px] text-ink-2">
+                  <b className="text-low-ink">{rp(h.min)}</b> · rata-rata <b className="text-ink">{rp(Math.round(h.avg / 100) * 100)}</b> · <b className="text-high-ink">{rp(h.max)}</b>
+                </span>
+                <span className="num text-[12.5px] text-ink-3">{h.n} lapak</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[12.5px] text-ink-3">Termurah · rata-rata · termahal per kg, dari lapak yang tampil.</p>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[11.5px] font-semibold uppercase tracking-wider text-ink-3">Dari kecamatan</span>
@@ -119,12 +208,14 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
         </ul>
       )}
     </div>
+      )}
+    </div>
   );
 
   return (
     <main className="relative h-[calc(100dvh-var(--topbar,0px))] min-h-[640px] overflow-hidden">
       <div className="absolute inset-0">
-        <AreaMap scope="kecamatan" fills={TIPO_FILL} pins={pins} selectedPin={sel} onSelectPin={setSel} base={base} focus={focus} padding={{ left: 0 }} />
+        <AreaMap scope="kecamatan" fills={skorMode ? skorFills : TIPO_FILL} labels={skorMode ? skorLabels : undefined} pins={skorMode ? [] : pins} selectedPin={sel} onSelectPin={setSel} selectedArea={skorMode ? selArea : undefined} onSelectArea={skorMode ? setSelArea : undefined} base={base} focus={focus} padding={{ left: 0 }} />
       </div>
       <div className="absolute right-[60px] top-4 z-20">
         <div className="glass inline-flex items-center gap-1 rounded-full p-1 shadow-[var(--shadow-float)]">

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { PERMINTAAN_TAG } from '@/components/lapak/Ambil';
-import { WhatsAppButton, useNow } from '@/components/lapak/bits';
+import { SimBadge, WhatsAppButton, useNow } from '@/components/lapak/bits';
 import { useSession } from '@/components/session/useSession';
 import { artSrc } from '@/components/ui/CommodityArt';
 import { Segmented, Skeleton, buttonClass } from '@/components/ui/primitives';
@@ -78,7 +78,7 @@ export default function PesananView() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={artSrc(p.komoditas)} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[17px] font-extrabold text-ink">{demoName(p.komoditas)} dari {p.petaniNama}</p>
+                    <p className="text-[17px] font-extrabold text-ink">{demoName(p.komoditas)} dari {p.petaniNama} {p.simulasi && <SimBadge>Contoh</SimBadge>}</p>
                     <p className="text-[14.5px] text-ink-2">{lapak ? `${lapak.desa}, ${lapak.kecamatan}` : 'Lapak sudah tidak tersedia'} · dipesan {dLong(isoDate(p.createdAt))}</p>
                   </div>
                   <span className={`rounded-full px-3.5 py-1.5 text-[14px] font-extrabold ${PERMINTAAN_TAG[p.status]}`}>{PERMINTAAN_LABEL[p.status]}</span>
