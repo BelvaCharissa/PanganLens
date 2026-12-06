@@ -3,12 +3,13 @@
 import { useMemo, useState } from 'react';
 import AreaMap, { type BaseMap, type MapPin } from './AreaMap';
 import { CommodityArt, artSrc } from '@/components/ui/CommodityArt';
-import { KomoditasDot, StatusPill, shortName, useNow } from '@/components/lapak/bits';
+import { AmbilLapak } from '@/components/lapak/Ambil';
+import { CommodityChip, KomoditasDot, NO_CONTACT, StatusPill, WhatsAppButton, shortName, useNow } from '@/components/lapak/bits';
 import { useSession } from '@/components/session/useSession';
-import { IconLayers, IconWhatsapp } from '@/components/ui/icons';
+import { IconLayers } from '@/components/ui/icons';
 import { Segmented, Skeleton, buttonClass } from '@/components/ui/primitives';
 import { dLong, rp } from '@/lib/format';
-import { KOMODITAS_COLOR, distanceLabel, isActive, statusOf, waLink, type Lapak } from '@/lib/lapak';
+import { KOMODITAS_COLOR, distanceLabel, isActive, statusOf, type Lapak } from '@/lib/lapak';
 import { PELAKU, PELAKU_TIPE, type PelakuTipe } from '@/lib/pelaku';
 import { useDb } from '@/lib/store';
 import { gmapsRute } from '@/lib/gmaps';
@@ -70,14 +71,9 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
         <p className="mt-1 text-[13px] text-ink-3">Kabupaten Indramayu</p>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <button onClick={() => setKomod(null)} aria-pressed={!komod} className={`h-8 rounded-full px-3 text-[12.5px] font-bold ${!komod ? 'bg-daun-700 text-white' : 'bg-sunken text-ink-2'}`}>
-          Semua
-        </button>
+        <CommodityChip label="Semua" selected={!komod} onSelect={() => setKomod(null)} />
         {LAPAK_COMMODITIES.map((c) => (
-          <button key={c.slug} onClick={() => setKomod(komod === c.slug ? null : c.slug)} aria-pressed={komod === c.slug} className={`inline-flex h-9 items-center gap-1.5 rounded-full pl-1.5 pr-3 text-[12.5px] font-bold transition-transform hover:scale-105 ${komod === c.slug ? 'text-white shadow-md' : 'bg-white text-ink-2 ring-1 ring-black/5'}`} style={komod === c.slug ? { background: KOMODITAS_COLOR[c.slug] } : undefined}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={artSrc(c.slug)} alt="" className="h-5 w-5 rounded-full object-cover" /> {c.short}
-          </button>
+          <CommodityChip key={c.slug} slug={c.slug} label={c.short} selected={komod === c.slug} onSelect={() => setKomod(komod === c.slug ? null : c.slug)} />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -162,13 +158,14 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
                     <div className="rounded-xl bg-daun-50 p-2.5"><dt className="text-ink-3">Panen</dt><dd className="font-bold text-ink">{dLong(selLapak.l.tanggalPanen)}</dd></div>
                   </dl>
                   <a href={gmapsRute(o, kecByName.get(selLapak.l.kecamatan) ?? o)} target="_blank" rel="noreferrer" className={buttonClass('secondary', 'md', 'mt-3 w-full')}>Rute di Google Maps</a>
+                  {isUsaha && <AmbilLapak lapak={selLapak.l} className="mt-3" />}
                   {isUsaha && selLapak.l.kontak ? (
                     <div className="mt-3 flex gap-2">
                       <a href={`tel:+${selLapak.l.kontak.replace(/\D/g, '')}`} className={buttonClass('secondary', 'md', 'flex-1')}>Telepon +{selLapak.l.kontak.replace(/\D/g, '')}</a>
-                      <a href={waLink(selLapak.l, `Halo ${selLapak.l.ownerName}, saya tertarik dengan ${shortName(selLapak.l.komoditas)} ${selLapak.l.jumlah} kg di PanganLens.`)} target="_blank" rel="noreferrer" className={buttonClass('primary', 'md', 'flex-1')}><IconWhatsapp size={16} /> WhatsApp</a>
+                      <WhatsAppButton lapak={selLapak.l} className="flex-1" />
                     </div>
                   ) : (
-                    <p className="mt-3 rounded-xl bg-sunken p-2.5 text-[12.5px] text-ink-2">{isUsaha ? 'Petani ini belum mencantumkan kontak.' : 'Kontak hanya tampil untuk akun Pelaku Usaha.'}</p>
+                    <p className="mt-3 rounded-xl bg-sunken p-2.5 text-[13px] text-ink-2">{isUsaha ? NO_CONTACT : 'Kontak hanya tampil untuk akun Pelaku Usaha.'}</p>
                   )}
                 </div>
               </>
@@ -238,11 +235,9 @@ function LapakRow({ l, km, active, now, onPick, wa }: { l: Lapak; km: number; ac
       </button>
       {wa &&
         (l.kontak ? (
-          <a href={waLink(l, `Halo ${l.ownerName}, saya tertarik dengan ${shortName(l.komoditas)} ${l.jumlah} kg di PanganLens.`)} target="_blank" rel="noreferrer" className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-full bg-daun-700 px-4 text-[13px] font-bold text-white hover:bg-daun-800">
-            <IconWhatsapp size={16} /> Hubungi via WhatsApp
-          </a>
+          <WhatsAppButton lapak={l} className="mt-2.5" />
         ) : (
-          <p className="mt-2 text-[12px] text-ink-3">Pemilik belum membagikan kontak.</p>
+          <p className="mt-2 text-[13px] text-ink-2">{NO_CONTACT}</p>
         ))}
     </div>
   );

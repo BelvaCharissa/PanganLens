@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Prakiraan } from '@/components/cuaca/Prakiraan';
-import { JendelaList } from '@/components/cuaca/parts';
-import { Saatnya } from '@/components/petani/Saatnya';
+import { PembeliMasuk } from '@/components/petani/PembeliMasuk';
+import { WeatherIcon } from '@/components/cuaca/parts';
+import { saranHariIni } from '@/components/cuaca/HariIni';
+import { NotifJual } from '@/components/petani/NotifJual';
 import { CommodityArt } from '@/components/ui/CommodityArt';
 import { KomoditasDot, StatusPill, shortName, useNow } from '@/components/lapak/bits';
 import { DecisionCard } from '@/components/role/DecisionCard';
@@ -15,7 +17,6 @@ import { useCuaca } from '@/lib/hooks-extra';
 import { ownerIdFor, useDb } from '@/lib/store';
 import { statusOf } from '@/lib/lapak';
 import { KECAMATAN } from '@/lib/wilayah';
-import { jendelaTanam } from '@/lib/season';
 import { rp } from '@/lib/format';
 
 export default function PetaniHome() {
@@ -27,34 +28,43 @@ export default function PetaniHome() {
   const [pilih, setPilih] = useState<string | null>(null);
   const kec = pilih ?? home;
   const days = cuaca?.kec[kec];
-  const rain7 = days?.reduce((s, x) => s + x.rain, 0) ?? 0;
-  const month = Number(new Date().toLocaleString('en-US', { month: 'numeric', timeZone: 'Asia/Jakarta' }));
+  const hariIni = days ? saranHariIni(days[0]) : { judul: '', isi: '' };
   const mine = d && session?.name ? d.lapak.filter((l) => l.ownerId === ownerIdFor('petani', session.name!)) : [];
 
   return (
     <RoleHome
       role="petani"
-      aksi={[{ href: '/petani/lapak/baru', title: 'Unggah panen', desc: '', icon: 'lapak', primary: true }]}
+      aksi={[{ href: '/petani/lapak/baru', title: 'Unggah panen', desc: 'Pasang lapak untuk pembeli', icon: 'lapak', primary: true }]}
+      kanan={<NotifJual />}
     >
-      {days && <Saatnya days={days} />}
-      <DecisionCard role="petani" commodities={['bawang-merah', 'beras-medium', 'cabai-rawit-merah', 'telur-ayam-ras']} />
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHead title={`Cuaca ${kec}`} sub="7 hari dan per 2 jam" right={<select aria-label="Kecamatan" value={kec} onChange={(e) => setPilih(e.target.value)} className="h-9 rounded-full border border-line-strong bg-white px-3 text-[13px] font-semibold text-ink">{KECAMATAN.map((k) => <option key={k.id}>{k.name}</option>)}</select>} />
-          {!days || !cuaca ? (
-            <Skeleton className="h-[170px]" />
-          ) : (
-            <>
-              <Prakiraan days={days} kec={kec} />
-            </>
-          )}
-        </Card>
-        <Card className="lg:col-span-5">
-          <CardHead title="Jendela tanam" sub={`Hujan 7 hari ±${Math.round(rain7)} mm`} />
-          {days ? <JendelaList items={jendelaTanam(month, rain7)} /> : <Skeleton className="h-[170px]" />}
-        </Card>
+      <div data-tour="cuaca">
+        {!days || !cuaca ? (
+          <Skeleton className="h-[120px]" />
+        ) : (
+          <div className="flex flex-wrap items-center gap-4 rounded-[28px] bg-white p-5 shadow-[0_18px_44px_rgba(16,35,63,0.14)] ring-1 ring-black/5">
+            <WeatherIcon code={days[0].code} rain={days[0].rain} size={76} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13.5px] font-bold text-ink-3">
+                Hari ini, {kec} · {Math.round(days[0].tmin)}–{Math.round(days[0].tmax)}°C · hujan {days[0].rain >= 0.5 ? `${days[0].rain.toFixed(1).replace('.', ',')} mm` : '0 mm'} · angin {Math.round(days[0].wind)} km/jam
+              </p>
+              <h2 className="mt-0.5 text-[22px] font-extrabold leading-tight text-ink">{hariIni.judul}</h2>
+              <p className="mt-1 max-w-2xl text-[15px] leading-relaxed text-ink-2">{hariIni.isi}</p>
+            </div>
+            <select aria-label="Kecamatan" value={kec} onChange={(e) => setPilih(e.target.value)} className="h-11 rounded-full border border-line-strong bg-white px-4 text-[14px] font-semibold text-ink">
+              {KECAMATAN.map((k) => <option key={k.id}>{k.name}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
+      <PembeliMasuk />
+      <div data-tour="keputusan">
+        <DecisionCard role="petani" commodities={['bawang-merah', 'beras-medium', 'cabai-rawit-merah', 'telur-ayam-ras']} />
       </div>
       <Card>
+        <CardHead title={`Prakiraan cuaca ${kec}`} sub="7 hari dan per 2 jam" />
+        {!days || !cuaca ? <Skeleton className="h-[170px]" /> : <Prakiraan days={days} kec={kec} hideSaran />}
+      </Card>
+      <div data-tour="lapak-saya"><Card>
         <CardHead
           title="Lapak saya"
           sub=""
@@ -94,7 +104,7 @@ export default function PetaniHome() {
             ))}
           </ul>
         )}
-      </Card>
+      </Card></div>
     </RoleHome>
   );
 }

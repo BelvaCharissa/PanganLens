@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { DEMO_OWNER, seedLapak, type Lapak } from './lapak';
+import { DEMO_OWNER, seedLapak, type Lapak, type Permintaan } from './lapak';
 
 /**
  * Penyimpanan lokal-pertama (localStorage) untuk lapak panen dan akun buatan pengguna.
@@ -23,6 +23,8 @@ export interface LocalUser {
 export interface Db {
   v: 1;
   lapak: Lapak[];
+  /** permintaan ambil dari Pelaku Usaha; tidak ada pada data lama */
+  permintaan?: Permintaan[];
   users: LocalUser[];
   seededAt: number;
 }
@@ -111,11 +113,40 @@ export const db = {
     const d = ensure();
     persist({ ...d, lapak: d.lapak.filter((l) => l.id !== id) });
   },
+  /** Pelaku Usaha mengajukan untuk mengambil sebagian atau seluruh lapak. */
+  ambil(l: Lapak, pembeli: { id: string; nama: string }, jumlah: number) {
+    const d = ensure();
+    const p: Permintaan = {
+      id: `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      lapakId: l.id,
+      komoditas: l.komoditas,
+      harga: l.harga,
+      petaniId: l.ownerId,
+      petaniNama: l.ownerName,
+      pembeliId: pembeli.id,
+      pembeliNama: pembeli.nama,
+      jumlah,
+      status: 'menunggu',
+      createdAt: Date.now(),
+    };
+    persist({ ...d, permintaan: [p, ...(d.permintaan ?? [])] });
+  },
+  /** Petani menerima atau menolak; bila diterima, lapak ditandai dipesan. */
+  jawab(id: string, status: 'diterima' | 'ditolak') {
+    const d = ensure();
+    const p = (d.permintaan ?? []).find((x) => x.id === id);
+    if (!p) return;
+    persist({
+      ...d,
+      permintaan: (d.permintaan ?? []).map((x) => (x.id === id ? { ...x, status } : x)),
+      lapak: status === 'diterima' ? d.lapak.map((l) => (l.id === p.lapakId && l.status === 'tersedia' ? { ...l, status: 'dipesan' as const } : l)) : d.lapak,
+    });
+  },
   /** Kembalikan ke data awal demo (hanya akun admin/Pemerintah). Akun buatan pengguna dipertahankan. */
   resetDemo() {
     const d = ensure();
     const now = Date.now();
-    persist({ ...d, lapak: seedLapak(now), seededAt: now });
+    persist({ ...d, lapak: seedLapak(now), permintaan: [], seededAt: now });
   },
   addUser(u: LocalUser) {
     const d = ensure();

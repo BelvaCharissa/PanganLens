@@ -8,7 +8,7 @@ import SiteFooter from './SiteFooter';
 import { Logo } from './Logo';
 import { ArtIcon, type ArtIconName } from './ArtIcon';
 import { IconClose, IconMenu } from './icons';
-import { RoleSwitcher } from '@/components/session/RoleSwitcher';
+import { CARA_KERJA_EVENT, CaraKerja } from '@/components/role/CaraKerja';
 import { useSession } from '@/components/session/useSession';
 import { useTone } from '@/lib/weather-tone';
 import { ROLE_HOME, ROLE_LABEL, type Role } from '@/lib/session';
@@ -25,6 +25,7 @@ const ROLE_ITEMS: Record<Role, Item[]> = {
   ],
   usaha: [
     { href: '/usaha', label: 'Beranda', icon: 'usaha' },
+    { href: '/usaha/pesanan', label: 'Pesanan saya', icon: 'lapak' },
   ],
   pemerintah: [
     { href: '/pemerintah', label: 'Beranda', icon: 'pemerintah' },
@@ -59,7 +60,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
   if (role === 'petani' || role === 'usaha') {
     /* skor wilayah tetap bisa dilihat semua peran */
   }
-  if (role !== 'pemerintah') items.push({ href: '/skor', label: 'Skor wilayah', icon: 'skor' });
+  if (role === 'usaha') items.push({ href: '/skor', label: 'Skor wilayah', icon: 'skor' });
   const on = (h: string) => (h === '/petani' || h === '/usaha' || h === '/pemerintah' ? path === h : path === h || path.startsWith(`${h}/`));
 
   return (
@@ -79,6 +80,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
           <Link
             key={n.href}
             href={n.href}
+            data-tour={`nav-${n.href}`}
             onClick={onNav}
             aria-current={on(n.href) ? 'page' : undefined}
             className={`group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[14.5px] font-semibold transition-all ${on(n.href) ? 'bg-white text-ink shadow-[0_8px_20px_rgba(0,0,0,0.18)]' : 'text-white hover:translate-x-0.5 hover:bg-white/20'}`}
@@ -89,7 +91,16 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
         ))}
       </nav>
       <div className="space-y-2 p-4">
-        <RoleSwitcher layout="tabs" />
+        <button
+          onClick={() => {
+            onNav?.();
+            window.dispatchEvent(new Event(CARA_KERJA_EVENT));
+          }}
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-white/90 text-[14.5px] font-extrabold text-ink shadow-[0_8px_20px_rgba(0,0,0,0.15)] transition-colors hover:bg-white"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" /></svg>
+          Cara kerja
+        </button>
         <button
           onClick={async () => {
             await logout();
@@ -105,24 +116,34 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
   );
 }
 
+function SkipLink() {
+  return (
+    <a href="#konten" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-[15px] focus:font-bold focus:text-ink focus:shadow-lg">
+      Lewati ke konten utama
+    </a>
+  );
+}
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const tone = useTone();
   const isPublic = PUBLIC.includes(path);
-  if (AUTH.includes(path)) return <main className="flex-1">{children}</main>;
+  if (AUTH.includes(path)) return <main id="konten" tabIndex={-1} className="flex-1">{children}</main>;
 
   if (isPublic) {
     return (
       <>
+        <SkipLink />
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="konten" tabIndex={-1} className="flex-1">{children}</main>
         <SiteFooter />
       </>
     );
   }
   return (
     <div className="min-h-dvh lg:pl-[264px] max-lg:[--topbar:56px]">
+      <SkipLink />
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] overflow-hidden bg-gradient-to-b from-[#1584dc] via-[#35a2ee] to-[#8ed1f6] lg:block">
         <SkyArt />
         <div className="relative h-full"><Sidebar /></div>
@@ -142,7 +163,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </aside>
         </div>
       )}
-      <main className="app-main relative min-h-dvh" data-tone={tone}>
+      <CaraKerja />
+      <main id="konten" tabIndex={-1} className="app-main relative min-h-dvh outline-none" data-tone={tone}>
         <div className="app-glow pointer-events-none absolute inset-x-0 top-0 h-[460px]" aria-hidden />
         <div className="relative">{children}</div>
       </main>

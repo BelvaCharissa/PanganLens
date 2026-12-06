@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, KeyboardEvent, ReactNode } from 'react';
 import { RISK } from '@/lib/risk';
 import type { RiskLevel } from '@/lib/types';
 import { pct } from '@/lib/format';
@@ -11,7 +11,7 @@ import { IconDown, IconInfo, IconUp } from './icons';
 type Variant = 'primary' | 'padi' | 'secondary' | 'ghost' | 'onDark';
 type Size = 'sm' | 'md' | 'lg';
 const SIZE: Record<Size, string> = {
-  sm: 'h-9 px-3.5 text-sm gap-1.5',
+  sm: 'h-10 px-4 text-sm gap-1.5',
   md: 'h-11 px-5 text-[15px] gap-2',
   lg: 'h-13 px-7 text-base gap-2',
 };
@@ -45,11 +45,24 @@ export function CardHead({ title, sub, right }: { title: ReactNode; sub?: ReactN
     <div className="mb-4 flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h3 className="text-[17px] font-extrabold text-ink">{title}</h3>
-        {sub && <p className="mt-0.5 text-[13px] leading-snug text-ink-3">{sub}</p>}
+        {sub && <p className="mt-0.5 text-[14px] leading-snug text-ink-3">{sub}</p>}
       </div>
       {right}
     </div>
   );
+}
+
+/* ---------- Roving radio: panah kiri/kanan/atas/bawah memindahkan pilihan, hanya satu tab-stop ---------- */
+export function rovingKeys(e: KeyboardEvent<HTMLElement>) {
+  const k = e.key;
+  if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(k)) return;
+  const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]'));
+  const i = items.indexOf(document.activeElement as HTMLElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const n = k === 'Home' ? 0 : k === 'End' ? items.length - 1 : (i + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+  items[n].focus();
+  items[n].click();
 }
 
 /* ---------- Segmented ---------- */
@@ -67,7 +80,7 @@ export function Segmented<T extends string | number>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full border border-line bg-sunken p-1">
+    <div role="radiogroup" aria-label={label} onKeyDown={rovingKeys} className="inline-flex rounded-full border border-line bg-sunken p-1">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -75,8 +88,9 @@ export function Segmented<T extends string | number>({
             key={String(o.value)}
             role="radio"
             aria-checked={on}
+            tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
-            className={`rounded-full font-semibold transition-colors ${size === 'sm' ? 'h-7 px-3 text-[12.5px]' : 'h-8 px-3.5 text-[13px]'} ${
+            className={`rounded-full font-semibold transition-colors ${size === 'sm' ? 'h-9 px-3.5 text-[13px]' : 'h-10 px-4 text-[14px]'} ${
               on ? 'bg-card text-ink shadow-[0_1px_2px_rgba(16, 38, 26,0.12)]' : 'text-ink-3 hover:text-ink'
             }`}
           >
@@ -92,7 +106,7 @@ export function Segmented<T extends string | number>({
 export function Select({ label, className = '', children, ...rest }: ComponentProps<'select'> & { label: string }) {
   return (
     <label className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <span className="text-[11.5px] font-semibold uppercase tracking-wider text-ink-3">{label}</span>
+      <span className="text-[13px] font-semibold text-ink-2">{label}</span>
       <span className="relative">
         <select
           {...rest}
@@ -113,7 +127,7 @@ export function RiskBadge({ level, score, size = 'md' }: { level: RiskLevel; sco
   const r = RISK[level];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-bold ${size === 'sm' ? 'h-6 px-2.5 text-[11.5px]' : 'h-7 px-3 text-[12.5px]'}`}
+      className={`inline-flex items-center gap-1.5 rounded-full font-bold ${size === 'sm' ? 'h-7 px-2.5 text-[12.5px]' : 'h-8 px-3 text-[13px]'}`}
       style={{ background: r.soft, color: r.ink }}
     >
       <span className="h-2 w-2 rounded-full" style={{ background: r.color }} />

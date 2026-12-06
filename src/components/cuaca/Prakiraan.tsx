@@ -27,7 +27,7 @@ function slots(j: Jam | null, date: string) {
   return out;
 }
 
-export function Prakiraan({ days, kec }: { days: CuacaHari[]; kec: string }) {
+export function Prakiraan({ days, kec, hideSaran = false }: { days: CuacaHari[]; kec: string; hideSaran?: boolean }) {
   const [i, setI] = useState(0);
   const [jam, setJam] = useState<(Jam & { kec?: string }) | null>(null);
   useEffect(() => {
@@ -57,7 +57,7 @@ export function Prakiraan({ days, kec }: { days: CuacaHari[]; kec: string }) {
           </button>
         ))}
       </div>
-      <div key={d.date} className="page-in mt-4 flex items-center gap-4 rounded-[22px] bg-white p-4 shadow-[0_8px_22px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
+      {!hideSaran && <div key={d.date} className="page-in mt-4 flex items-center gap-4 rounded-[22px] bg-white p-4 shadow-[0_8px_22px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
         <WeatherIcon code={d.code} rain={d.rain} size={72} />
         <div className="min-w-0">
           <p className="text-[12.5px] font-bold text-ink-3">
@@ -66,7 +66,7 @@ export function Prakiraan({ days, kec }: { days: CuacaHari[]; kec: string }) {
           <h3 className="mt-0.5 text-[19px] font-extrabold leading-tight text-ink">{s.judul}</h3>
           <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{s.isi}</p>
         </div>
-      </div>
+      </div>}
       {per2.length > 0 && (
         <div className="mt-4">
           <p className="mb-2 text-[13px] font-extrabold text-ink">Per 2 jam · {nama}</p>

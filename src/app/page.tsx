@@ -24,6 +24,10 @@ export default function Home() {
         {[['14%', 70, 0], ['26%', 110, 45]].map(([t, d, dl]) => (
           <div key={String(t)} className="cloud pointer-events-none absolute left-0 h-9 w-36 rounded-full bg-white/60 blur-[3px]" style={{ top: t as string, ['--d' as string]: `${d}s`, ['--delay' as string]: `${-(dl as number)}s` }} />
         ))}
+        {/* kabut di belakang teks agar judul, tombol, dan angka terbaca */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_46%_at_50%_58%,rgba(238,246,238,0.55)_0%,rgba(238,246,238,0.34)_45%,rgba(238,246,238,0)_100%)]" />
+        <div aria-hidden className="cloud pointer-events-none absolute left-[8%] top-[52%] h-24 w-[46%] rounded-full bg-white/30 blur-[36px]" style={{ ['--d' as string]: '90s', ['--delay' as string]: '-20s' }} />
+        <div aria-hidden className="cloud pointer-events-none absolute left-[40%] top-[66%] h-28 w-[52%] rounded-full bg-white/28 blur-[44px]" style={{ ['--d' as string]: '120s', ['--delay' as string]: '-70s' }} />
         <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pt-[150px] text-center lg:px-8">
           <Reveal>
             <span className="bob mx-auto grid h-16 w-16 place-items-center rounded-full bg-white shadow-[0_10px_30px_rgba(16,35,63,0.2)]">
@@ -44,9 +48,6 @@ export default function Home() {
               <Link href="/masuk" className="inline-flex h-13 items-center rounded-full bg-white/80 px-7 text-base font-semibold text-[#12301f] shadow-[0_8px_22px_rgba(16,35,63,0.14)] backdrop-blur transition-transform hover:-translate-y-0.5">
                 Masuk
               </Link>
-              <Link href="/peta" className="inline-flex h-13 items-center rounded-full bg-white/80 px-7 text-base font-semibold text-[#12301f] shadow-[0_8px_22px_rgba(16,35,63,0.14)] backdrop-blur transition-transform hover:-translate-y-0.5">
-                Lihat peta Indramayu
-              </Link>
             </div>
           </Reveal>
           <Reveal delay={400}>
@@ -58,8 +59,8 @@ export default function Home() {
                 [31, 'kecamatan Indramayu'],
               ] as [number, string][]).map(([v, l]) => (
                 <div key={l}>
-                  <dd className="text-[32px] font-extrabold leading-none text-[#12301f]"><CountUp to={v} /></dd>
-                  <dt className="mt-1 text-[13px] font-semibold text-[#28483a]">{l}</dt>
+                  <dd className="text-[34px] font-extrabold leading-none text-daun-700 [text-shadow:0_1px_0_rgba(255,255,255,0.9),0_2px_14px_rgba(255,255,255,0.8)]"><CountUp to={v} /></dd>
+                  <dt className="mt-1 text-[14px] font-bold text-[#12301f] [text-shadow:0_1px_10px_rgba(255,255,255,0.9)]">{l}</dt>
                 </div>
               ))}
             </dl>
@@ -68,7 +69,7 @@ export default function Home() {
       </section>
 
       {/* 2. Fitur */}
-      <section className="bg-[linear-gradient(180deg,#f7f9ee_0%,#edf4e6_74%,#d9efc9_100%)]">
+      <section id="fitur" className="scroll-mt-16 bg-[linear-gradient(180deg,#f7f9ee_0%,#edf4e6_74%,#d9efc9_100%)]">
         <div className="mx-auto max-w-[1280px] px-5 pb-36 pt-12 lg:px-8">
           <Reveal>
             <h2 className="text-center text-[32px] text-[#12301f] sm:text-[40px]">Apa yang ada di PanganLens</h2>
@@ -133,7 +134,7 @@ export default function Home() {
       </section>
 
       {/* 3. Di bawah tanah: tiga peran */}
-      <section className="relative -mt-px overflow-hidden bg-[linear-gradient(180deg,#d9efc9_0%,#9a8a5a_9%,#4c2418_22%,#4c2418_78%,#2c2540_90%,#142447_100%)]">
+      <section id="peran" className="relative -mt-px scroll-mt-16 overflow-hidden bg-[linear-gradient(180deg,#d9efc9_0%,#9a8a5a_9%,#4c2418_22%,#4c2418_78%,#2c2540_90%,#142447_100%)]">
         {/* gambar tanah memudar di atas (ke rumput) dan di bawah (ke langit malam) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/art/l-akar.jpg" alt="" className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.5)_6%,black_16%,black_74%,rgba(0,0,0,0.45)_88%,transparent_100%)]" />
@@ -165,7 +166,7 @@ export default function Home() {
       </section>
 
       {/* 4. Ladang malam: komoditas */}
-      <section className="relative -mt-px overflow-hidden bg-[linear-gradient(180deg,#142447_0%,#1b3860_53%,#183c58_86%,#f6f5e9_100%)]">
+      <section id="komoditas" className="relative -mt-px scroll-mt-16 overflow-hidden bg-[linear-gradient(180deg,#142447_0%,#1b3860_53%,#183c58_86%,#f6f5e9_100%)]">
         <div className="absolute inset-x-0 bottom-0 h-[632px] [mask-image:linear-gradient(180deg,transparent_0%,black_30%)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/art/l-malam.jpg" alt="" className="h-full w-full object-cover object-bottom" />
@@ -206,7 +207,7 @@ export default function Home() {
       </section>
 
       {/* 5. Cara kerja + penutup */}
-      <section className="bg-[linear-gradient(180deg,#f6f5e9_0%,#f6f5e9_72%,#e7ebd9_100%)]">
+      <section id="cara-kerja" className="scroll-mt-16 bg-[linear-gradient(180deg,#f6f5e9_0%,#f6f5e9_72%,#e7ebd9_100%)]">
         <div className="mx-auto max-w-[1280px] px-5 pt-6 lg:px-8">
           <Reveal>
             <h2 className="text-center text-[32px] text-[#12301f] sm:text-[40px]">Dari data tersebar menjadi keputusan</h2>
@@ -221,7 +222,7 @@ export default function Home() {
                 <div className="lift h-full rounded-[24px] bg-white p-6 shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
                   <div className="flex items-center justify-between">
                     <ArtIcon name={x.icon} size={60} />
-                    <span className="num text-[28px] font-extrabold text-sunken">{x.n}</span>
+                    <span className="num grid h-11 w-11 place-items-center rounded-full bg-daun-700 text-[16px] font-extrabold text-white" aria-label={`Langkah ${x.n}`}>{x.n}</span>
                   </div>
                   <h3 className="mt-4 text-[18px] font-extrabold text-ink">{x.t}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{x.d}</p>
@@ -230,13 +231,17 @@ export default function Home() {
             ))}
           </ol>
         </div>
-        <div className="mx-auto max-w-[900px] px-5 pb-24 pt-20 text-center lg:px-8">
+        <div className="mx-auto max-w-[960px] px-5 pb-16 pt-12 lg:px-8">
           <Reveal>
-            <h2 className="text-[32px] text-[#12301f] sm:text-[40px]">Coba satu aksi, lihat tiga layar.</h2>
-            <p className="mt-3 text-[16px] text-[#455a4c]">Petani unggah panen, Pelaku Usaha melihatnya di peta, Pemerintah melihat dampaknya.</p>
-            <ButtonLink href="/masuk?demo=1" variant="padi" size="lg" className="mt-7">
-              Coba demo <IconArrowRight size={18} />
-            </ButtonLink>
+            <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#ffffff_0%,#edf4e6_55%,#d9efc9_100%)] px-6 py-9 text-center shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5 sm:px-10 sm:py-11">
+              <div className="relative z-10 mx-auto max-w-2xl">
+                <h2 className="text-[26px] font-extrabold leading-[1.12] text-[#12301f] sm:text-[32px]">Coba satu aksi, lihat tiga layar.</h2>
+                <p className="mx-auto mt-2.5 max-w-lg text-[15px] leading-relaxed text-[#455a4c]">Petani unggah panen, Pelaku Usaha melihatnya di peta, Pemerintah melihat dampaknya.</p>
+                <ButtonLink href="/masuk?demo=1" variant="padi" size="lg" className="mt-5">
+                  Coba demo <IconArrowRight size={18} />
+                </ButtonLink>
+              </div>
+            </div>
           </Reveal>
         </div>
       </section>

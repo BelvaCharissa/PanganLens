@@ -11,6 +11,7 @@ import { jendelaTanam } from '@/lib/season';
 import { KECAMATAN } from '@/lib/wilayah';
 import { IconRain } from '@/components/ui/icons';
 import { PeringatanBmkg } from '@/components/role/ProgramPanel';
+import { KalenderIsi } from '@/components/petani/Kalender';
 
 export default function CuacaView() {
   const cuaca = useCuaca();
@@ -71,6 +72,12 @@ export default function CuacaView() {
             <Card>
               <CardHead title="Jendela tanam" sub={`Berdasarkan bulan ini dan hujan 7 hari (±${Math.round(rain7)} mm)`} />
               <JendelaList items={jendela} />
+            </Card>
+          </div>
+          <div className="lg:col-span-12">
+            <Card>
+              <CardHead title="Kalender tanam dan panen" sub="Pilih bulan untuk melihat apa yang ditanam atau dipanen" />
+              <KalenderIsi />
             </Card>
           </div>
         </div>

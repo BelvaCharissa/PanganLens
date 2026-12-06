@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { CommodityArt, artSrc } from '@/components/ui/CommodityArt';
+import { CommodityArt } from '@/components/ui/CommodityArt';
+import { CommodityChip } from '@/components/lapak/bits';
 import { KOMODITAS_COLOR } from '@/lib/lapak';
 import { Spark } from '@/components/charts/Spark';
 import { IconArrowRight } from '@/components/ui/icons';
-import { Skeleton, Tag } from '@/components/ui/primitives';
+import { Skeleton, Tag, rovingKeys } from '@/components/ui/primitives';
 import { useCommodity } from '@/lib/hooks';
 import { decide, pickForecast, type RoleKey } from '@/lib/recommend';
 import { addDays, dShort, num, pct, rp } from '@/lib/format';
@@ -36,18 +37,13 @@ export function DecisionCard({ role, commodities = DEMO_COMMODITIES.map((c) => c
   return (
     <section aria-label="Keputusan hari ini" className="overflow-hidden rounded-[28px] bg-white shadow-[0_18px_44px_rgba(16,35,63,0.14)] ring-1 ring-black/5">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1 pt-4">
-        <p className="text-[13px] font-extrabold text-ink">
+        <p className="text-[14px] font-extrabold text-ink">
           Keputusan hari ini <span className="font-medium text-ink-3">· {PILOT.province}, {horizon} hari ke depan</span>
         </p>
-        <div role="radiogroup" aria-label="Komoditas" className="flex flex-wrap gap-1.5">
+        <div role="radiogroup" aria-label="Pilih komoditas" onKeyDown={rovingKeys} className="flex flex-wrap gap-2">
           {commodities.map((c) => {
             const on = c === slug;
-            return (
-              <button key={c} role="radio" aria-checked={on} onClick={() => setSlug(c)} className={`inline-flex h-9 items-center gap-1.5 rounded-full pl-1.5 pr-3 text-[12.5px] font-bold transition-all hover:scale-105 ${on ? 'text-white shadow-md' : 'bg-sunken text-ink-2'}`} style={on ? { background: KOMODITAS_COLOR[c] } : undefined}>
-                <CommodityThumb slug={c} />
-                {DEMO_COMMODITIES.find((x) => x.slug === c)?.short}
-              </button>
-            );
+            return <CommodityChip key={c} mode="radio" slug={c} label={DEMO_COMMODITIES.find((x) => x.slug === c)?.short ?? c} selected={on} onSelect={() => setSlug(c)} />;
           })}
         </div>
       </div>
@@ -57,41 +53,41 @@ export function DecisionCard({ role, commodities = DEMO_COMMODITIES.map((c) => c
           <Skeleton className="h-[200px]" />
         </div>
       ) : (
-        <div key={slug} className="page-in grid gap-5 p-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <div key={slug} aria-live="polite" className="page-in grid gap-5 p-5 lg:grid-cols-[280px_minmax(0,1fr)]">
           <div className="relative min-h-[220px] overflow-hidden rounded-[22px]">
             <CommodityArt slug={slug} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-              <p className="text-[13px] font-bold text-white/85">{cname} · {dShort(last)}</p>
+              <p className="text-[14px] font-bold text-white">{cname} · {dShort(last)}</p>
               <p className="num text-[30px] font-extrabold leading-none">{rp(pick.base)}<span className="text-[14px] font-semibold text-white/80">/kg</span></p>
             </div>
           </div>
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full px-3 py-1 text-[12.5px] font-extrabold text-white" style={{ background: tone.dot }}>{decision.action}</span>
+              <span className="inline-flex items-center rounded-full px-3.5 py-1.5 text-[14px] font-extrabold text-white" style={{ background: tone.dot }}>{decision.action}</span>
               {decision.confidence === 'rendah' && <Tag tone="padi">Keyakinan rendah</Tag>}
-              {pick.source === 'baseline' && <Tag tone="neutral">Memakai baseline</Tag>}
+              {pick.source === 'baseline' && <Tag tone="neutral">Perkiraan sederhana</Tag>}
             </div>
-            <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-ink">{decision.reason}</p>
+            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink">{decision.reason}</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div className="rounded-2xl p-3.5" style={{ background: `${color}1f` }}>
-                <p className="text-[12px] font-semibold text-ink-3">Prediksi {dShort(addDays(last, horizon))}</p>
+                <p className="text-[13px] font-semibold text-ink-2">Prediksi {dShort(addDays(last, horizon))}</p>
                 <p className="num text-[19px] font-extrabold text-ink">{rp(pick.mid)}</p>
-                <p className={`num text-[12.5px] font-bold ${tone.ink}`}>{pct(pick.changePct)}</p>
+                <p className={`num text-[13.5px] font-bold ${tone.ink}`}>{pct(pick.changePct)}</p>
               </div>
               <div className="rounded-2xl bg-sky-100 p-3.5">
-                <p className="text-[12px] font-semibold text-ink-3">Rentang 80%</p>
+                <p className="text-[13px] font-semibold text-ink-2">Kisaran harga</p>
                 <p className="num text-[19px] font-extrabold text-ink">{num(pick.lo80 / 1000, 1)}–{num(pick.hi80 / 1000, 1)} rb</p>
               </div>
               <div className="col-span-2 flex items-center justify-between gap-2 rounded-2xl bg-daun-50 p-3.5 sm:col-span-1">
                 <div>
-                  <p className="text-[12px] font-semibold text-ink-3">Tren 30 hari</p>
+                  <p className="text-[13px] font-semibold text-ink-2">Tren 30 hari</p>
                   <Spark values={s.prices.slice(-30)} width={110} height={34} color={pick.changePct > 0 ? '#e2562e' : '#13753a'} />
                 </div>
               </div>
             </div>
-            <Link href={`/prediksi?c=${slug}&p=${PILOT.provinceId}`} className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-bold text-daun-700 hover:gap-2">
+            <Link href={`/prediksi?c=${slug}&p=${PILOT.provinceId}`} className="mt-4 inline-flex min-h-11 items-center gap-1 text-[14.5px] font-bold text-daun-700 hover:gap-2">
               Lihat grafik <IconArrowRight size={14} />
             </Link>
           </div>
@@ -99,9 +95,4 @@ export function DecisionCard({ role, commodities = DEMO_COMMODITIES.map((c) => c
       )}
     </section>
   );
-}
-
-function CommodityThumb({ slug }: { slug: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={artSrc(slug)} alt="" className="h-6 w-6 rounded-full object-cover" />;
 }

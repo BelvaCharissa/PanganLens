@@ -27,6 +27,24 @@ export interface Lapak {
   simulasi?: boolean;
 }
 
+/** Pesanan Pelaku Usaha ke satu lapak; Petani yang mengonfirmasi. (Nama tipe tetap Permintaan di data.) */
+export type PermintaanStatus = 'menunggu' | 'diterima' | 'ditolak';
+export interface Permintaan {
+  id: string;
+  lapakId: string;
+  komoditas: LapakKomoditas;
+  harga: number;
+  petaniId: string;
+  petaniNama: string;
+  pembeliId: string;
+  pembeliNama: string;
+  /** kg yang ingin diambil */
+  jumlah: number;
+  status: PermintaanStatus;
+  createdAt: number;
+}
+export const PERMINTAAN_LABEL: Record<PermintaanStatus, string> = { menunggu: 'Menunggu konfirmasi', diterima: 'Dikonfirmasi', ditolak: 'Ditolak' };
+
 export const DAY = 86_400_000;
 export const MASA_BERLAKU_HARI = 7;
 
