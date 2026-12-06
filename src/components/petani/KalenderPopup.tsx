@@ -20,9 +20,9 @@ export function KalenderPopup() {
     <div data-tour="kalender" className="fixed bottom-4 right-4 z-40 max-lg:bottom-5 flex flex-col items-end gap-3">
       {open && (
         <section role="dialog" aria-label="Kalender tanam dan panen" className="page-in w-[min(calc(100vw-2rem),400px)] overflow-hidden rounded-[26px] bg-white shadow-[0_24px_60px_rgba(16,35,63,0.28)] ring-1 ring-black/10">
-          <header className="flex items-center justify-between gap-3 bg-daun-700 px-5 py-3.5 text-white">
-            <h2 className="text-[17px] font-extrabold">Kalender tanam dan panen</h2>
-            <button onClick={() => setOpen(false)} aria-label="Tutup kalender" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-white/15"><IconClose size={18} /></button>
+          <header className="flex items-center justify-between gap-3 border-b border-black/5 px-5 py-3">
+            <h2 className="text-[17px] font-extrabold text-[#12301f]">Kalender tanam dan panen</h2>
+            <button onClick={() => setOpen(false)} aria-label="Tutup kalender" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-sunken"><IconClose size={18} /></button>
           </header>
           <div className="max-h-[min(62dvh,520px)] overflow-y-auto p-4">
             <KalenderIsi kompak />

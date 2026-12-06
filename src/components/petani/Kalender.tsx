@@ -43,12 +43,12 @@ export function KalenderIsi({ kompak = false }: { kompak?: boolean }) {
                   e.preventDefault();
                   setSel(((sel - 1 + (e.key === 'ArrowRight' ? 1 : 11)) % 12) + 1);
                 }}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-2xl text-[14px] font-extrabold transition-colors ${on ? 'bg-daun-700 text-white' : 'bg-sunken text-ink hover:bg-daun-100'} ${m === month ? 'ring-2 ring-daun-700 ring-offset-2' : ''}`}
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-2xl text-[14px] font-extrabold transition-colors ${on ? 'bg-daun-100 text-daun-700 ring-2 ring-daun-700/50' : 'bg-sunken text-ink hover:bg-daun-50'} ${m === month && !on ? 'ring-1 ring-daun-700/60' : ''}`}
               >
                 {b}
                 <span className="flex gap-1" aria-hidden>
                   {status.map(({ t, tanam, panen }) => (
-                    <i key={t.slug} className="h-2 w-2 rounded-full" style={{ background: tanam.has(m) ? '#2f9be8' : panen.has(m) ? '#f5a623' : on ? 'rgba(255,255,255,0.35)' : 'rgba(16,35,63,0.15)' }} />
+                    <i key={t.slug} className="h-2 w-2 rounded-full" style={{ background: tanam.has(m) ? '#2f9be8' : panen.has(m) ? '#f5a623' : 'rgba(16,35,63,0.15)' }} />
                   ))}
                 </span>
               </button>
@@ -58,7 +58,7 @@ export function KalenderIsi({ kompak = false }: { kompak?: boolean }) {
 
         <div className="rounded-2xl bg-daun-50 p-4" aria-live="polite">
           <p className="text-[15.5px] font-extrabold text-ink">
-            {BULAN_PENUH[sel - 1]} {sel === month && <span className="ml-1 rounded-full bg-daun-700 px-2 py-0.5 text-[12px] font-extrabold text-white">Bulan ini</span>}
+            {BULAN_PENUH[sel - 1]} {sel === month && <span className="ml-1 rounded-full bg-daun-100 px-2 py-0.5 text-[12px] font-extrabold text-daun-700">Bulan ini</span>}
           </p>
           <ul className="mt-3 space-y-2.5">
             {status.map(({ t, tanam, panen }) => {
@@ -69,8 +69,8 @@ export function KalenderIsi({ kompak = false }: { kompak?: boolean }) {
                   <span className="block h-9 w-9 shrink-0 overflow-hidden rounded-full"><CommodityArt slug={t.slug} /></span>
                   <span className="min-w-0 flex-1 text-[15px] font-bold text-ink">{t.name}</span>
                   <span className="flex gap-1.5">
-                    {isT && <span className="rounded-full bg-[#2f9be8] px-3 py-1 text-[13px] font-extrabold text-white">Tanam</span>}
-                    {isP && <span className="rounded-full bg-[#f5a623] px-3 py-1 text-[13px] font-extrabold text-[#3d2600]">Panen</span>}
+                    {isT && <span className="rounded-full bg-sky-100 px-3 py-1 text-[13px] font-extrabold text-sky-800">Tanam</span>}
+                    {isP && <span className="rounded-full bg-[#fdf0c8] px-3 py-1 text-[13px] font-extrabold text-[#7a5a06]">Panen</span>}
                     {!isT && !isP && <span className="text-[14px] text-ink-3">Tidak ada kegiatan</span>}
                   </span>
                 </li>
