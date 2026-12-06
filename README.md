@@ -112,7 +112,7 @@ docs/             PRD, DATA, ARCHITECTURE, proposal singkat (PDF)
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · MapLibre GL · Recharts · Zod · scikit-learn · pandas · Vercel.
 
-Seluruh pustaka dipakai sesuai lisensi sumber terbukanya (MIT, BSD, atau Apache-2.0). Peta dasar memakai CARTO Positron dan citra Esri World Imagery, dengan atribusi yang tampil di peta. Data: Panel Harga Pangan Badan Pangan Nasional, Open-Meteo (CC BY 4.0), dan batas wilayah administratif. Logo dan ilustrasi di `public/brand` dan `public/art` adalah karya tim.
+Kode proyek ini berlisensi [MIT](LICENSE). Seluruh pustaka dipakai sesuai lisensi sumber terbukanya (MIT, BSD, atau Apache-2.0). Peta dasar memakai CARTO Positron dan citra Esri World Imagery, dengan atribusi yang tampil di peta. Data: Panel Harga Pangan Badan Pangan Nasional, Open-Meteo (CC BY 4.0), dan batas wilayah administratif. Logo dan ilustrasi di `public/brand` dan `public/art` adalah karya tim.
 
 ## Catatan
 
