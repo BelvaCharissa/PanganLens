@@ -72,7 +72,7 @@ export function PageHead({ eyebrow, title, sub, right }: { eyebrow: string; titl
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
-        <p className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-daun-600">{eyebrow}</p>
+        <p className="text-[14px] font-bold text-sky-600">{eyebrow}</p>
         <h1 className="mt-1.5 text-[30px] font-extrabold leading-tight text-ink sm:text-[34px]">{title}</h1>
         {sub && <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{sub}</p>}
       </div>

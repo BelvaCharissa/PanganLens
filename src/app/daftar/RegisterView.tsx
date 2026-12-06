@@ -52,7 +52,7 @@ export default function RegisterView() {
     <div className="min-h-dvh bg-[url('/art/hero.jpg')] bg-cover bg-bottom px-5 py-10 lg:py-14">
       <Link href="/" className="mx-auto mb-5 block max-w-[760px]"><Logo dark size={34} /></Link>
       <div className="mx-auto max-w-[760px] rounded-[28px] bg-white p-6 shadow-[0_24px_60px_rgba(8,40,90,0.3)] sm:p-8">
-        <p className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-daun-600">Daftar</p>
+        <p className="text-[14px] font-bold text-sky-600">Daftar</p>
         <h1 className="mt-1.5 text-[28px] font-extrabold leading-tight text-ink">Buat akun Petani atau Pelaku Usaha</h1>
         <form onSubmit={submit} className="mt-6 grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">

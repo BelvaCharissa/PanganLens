@@ -35,7 +35,7 @@ export function ButtonLink({ variant = 'primary', size = 'md', className = '', .
 /* ---------- Card ---------- */
 export function Card({ className = '', children, ...rest }: ComponentProps<'section'>) {
   return (
-    <section {...rest} className={`rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] ${className}`}>
+    <section {...rest} className={`rounded-[28px] bg-white p-5 shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5 ${className}`}>
       {children}
     </section>
   );
@@ -44,7 +44,7 @@ export function CardHead({ title, sub, right }: { title: ReactNode; sub?: ReactN
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h3 className="text-[15px] font-bold text-ink">{title}</h3>
+        <h3 className="text-[17px] font-extrabold text-ink">{title}</h3>
         {sub && <p className="mt-0.5 text-[13px] leading-snug text-ink-3">{sub}</p>}
       </div>
       {right}

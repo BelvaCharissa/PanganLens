@@ -48,7 +48,7 @@ ${Math.round(shown(a, pillar) as number)}`])), [areas, pillar]);
   const panel = (
     <div className="space-y-4">
       <div>
-        <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-daun-600">Skor ketahanan pangan</p>
+        <p className="text-[14px] font-bold text-sky-600">Skor ketahanan pangan</p>
         <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">{scope === 'jabar' ? '27 kabupaten/kota Jawa Barat' : '31 kecamatan Indramayu'}</h1>
         <div className="mt-2.5">
           <Segmented size="sm" label="Cakupan" value={scope} onChange={(v) => (setScope(v), setSel(null))} options={[{ value: 'jabar', label: 'Jawa Barat' }, { value: 'kecamatan', label: 'Kec. Indramayu' }]} />
@@ -138,7 +138,7 @@ function Detail({ s, onClose }: { s: Scored; onClose: () => void }) {
   const b = t == null ? null : bandOf(t);
   const weakList = PILLAR_KEYS.map((p) => [p, s.result.pillars[p].score] as const).filter((x): x is readonly [PillarKey, number] => x[1] != null && x[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, 2);
   return (
-    <section className="rounded-2xl border border-line bg-card p-4">
+    <section className="rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)] p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-[17px] font-extrabold text-ink">{s.name}</h2>

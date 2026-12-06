@@ -76,7 +76,7 @@ export default function PetaniHome() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {mine.slice(0, 3).map((l) => (
-              <li key={l.id} className="lift overflow-hidden rounded-[20px] border border-line bg-card">
+              <li key={l.id} className="lift overflow-hidden rounded-[20px] bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)]">
                 <div className="h-24"><CommodityArt slug={l.komoditas} /></div>
                 <div className="p-4">
                 <div className="flex items-center justify-between">

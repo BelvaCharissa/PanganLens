@@ -65,7 +65,7 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
   const panel = (
     <div className="space-y-4">
       <div>
-        <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-daun-600">{focusLapak ? 'Cari lapak panen' : 'Peta pangan'}</p>
+        <p className="text-[14px] font-bold text-sky-600">{focusLapak ? 'Cari lapak panen' : 'Peta pangan'}</p>
         <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">{d ? `${lapak.length} lapak tersedia` : 'Memuat…'}</h1>
         <p className="mt-1 text-[13px] text-ink-3">Kabupaten Indramayu</p>
       </div>

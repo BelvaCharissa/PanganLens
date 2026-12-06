@@ -71,7 +71,7 @@ export default function LapakForm() {
   return (
     <div className="mx-auto max-w-[820px] px-5 py-8 lg:px-8">
       <PageHead eyebrow="Lapak baru" title="Unggah lapak panen" sub="Isi sekali, langsung tampil di peta pembeli. Tidak ada pembayaran di aplikasi; kesepakatan dilakukan antar pihak." />
-      <form onSubmit={submit} className="mt-6 grid gap-5 rounded-[24px] border border-line bg-card p-6 shadow-[var(--shadow-card)] sm:grid-cols-2">
+      <form onSubmit={submit} className="mt-6 grid gap-5 rounded-[24px] bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)] p-6 shadow-[var(--shadow-card)] sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
           <span className={label}>Komoditas</span>
           <select value={k} onChange={(e) => setK(e.target.value as LapakKomoditas)} className={input}>

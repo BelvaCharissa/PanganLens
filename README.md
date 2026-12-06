@@ -1,10 +1,25 @@
 # PanganLens
 
-**Dari lahan sampai piring, data jadi keputusan.**
+<div align="center">
 
-PanganLens adalah aplikasi web *decision intelligence* untuk ketahanan pangan, dengan wilayah percontohan Kabupaten Indramayu. Tiga peran saling terhubung: Petani mengunggah lapak panen, Pelaku Usaha menemukannya di peta, Pemerintah melihat dampaknya.
+<img src="public/brand/logo-full.png" alt="PanganLens" height="84" />
 
-Live: https://panganlens.vercel.app · Subtema: Ekonomi & Kewirausahaan × Ketahanan Pangan
+### Dari lahan sampai piring, data jadi keputusan.
+
+Platform *decision intelligence* ketahanan pangan untuk Kabupaten Indramayu: <br/>Petani, Pelaku Usaha, dan Pemerintah dalam satu lingkaran keputusan.
+
+[![Live](https://img.shields.io/badge/live-panganlens.vercel.app-1f9d55?style=for-the-badge)](https://panganlens.vercel.app)
+![Next.js](https://img.shields.io/badge/Next.js_16-000?style=for-the-badge&logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?style=for-the-badge&logo=typescript&logoColor=fff)
+![Tailwind](https://img.shields.io/badge/Tailwind_4-0ea5e9?style=for-the-badge&logo=tailwindcss&logoColor=fff)
+
+<img src="public/art/l-ladang.jpg" alt="Ladang Indramayu" width="100%" />
+
+</div>
+
+Subtema: **Ekonomi & Kewirausahaan × Ketahanan Pangan**. Satu aksi, tiga layar: Petani mengunggah lapak panen, Pelaku Usaha menemukannya di peta, Pemerintah melihat dampaknya.
+
+**Isi:** [Fitur](#fitur) · [Peran dan demo](#peran-dan-demo) · [Data](#data) · [Menjalankan](#menjalankan) · [Teknologi](#teknologi)
 
 ## Fitur
 

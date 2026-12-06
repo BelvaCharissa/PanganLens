@@ -132,7 +132,7 @@ export default function Page() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-6 rounded-[20px] border border-line bg-card p-6 shadow-[var(--shadow-card)]">
+    <section className="mt-6 rounded-[20px] bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)] p-6 shadow-[var(--shadow-card)]">
       <h2 className="mb-3 text-[18px] font-extrabold text-ink">{title}</h2>
       {children}
     </section>

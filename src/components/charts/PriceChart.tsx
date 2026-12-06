@@ -86,7 +86,7 @@ export function PriceChart({
               if (!active || !payload?.length) return null;
               const r = payload[0].payload as Row;
               return (
-                <div className="rounded-xl border border-line bg-card px-3 py-2 text-[12.5px] shadow-[var(--shadow-float)]">
+                <div className="rounded-xl bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)] px-3 py-2 text-[12.5px] shadow-[var(--shadow-float)]">
                   <div className="mb-1 font-bold text-ink">{dShort(String(label))}{r.forecast != null && r.actual == null ? ' · prediksi' : ''}</div>
                   {r.actual != null && <Item color="#13753a" label="Provinsi" v={rp(r.actual)} />}
                   {r.national != null && <Item color="#9aa59c" label="Nasional" v={rp(r.national)} />}
