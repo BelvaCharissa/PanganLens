@@ -15,6 +15,7 @@ const STATUS_STYLE = { resmi: 'bg-low-soft text-low-ink', proksi: 'bg-mid-soft t
 export default function SkorView() {
   const sp = useSearchParams();
   const [scope, setScope] = useState<'jabar' | 'kecamatan'>(sp.get('s') === 'jabar' ? 'jabar' : 'kecamatan');
+  const [legenda, setLegenda] = useState(true);
   const [pillar, setPillar] = useState<PillarKey | 'total'>('total');
   const [sel, setSel] = useState<string | null>(sp.get('k'));
   const [base, setBase] = useState<BaseMap>('satelit');
@@ -110,9 +111,11 @@ ${Math.round(shown(a, pillar) as number)}`])), [areas, pillar]);
       <aside aria-label="Panel skor" className="glass absolute bottom-4 left-4 top-4 z-10 hidden w-[400px] overflow-y-auto rounded-[24px] p-4 shadow-[var(--shadow-float)] lg:block">
         {panel}
       </aside>
-      <div className="glass absolute bottom-4 right-4 z-10 hidden rounded-[16px] p-3 text-[12px] shadow-[var(--shadow-float)] lg:block">
-        <p className="mb-1.5 font-bold text-ink">Skor 0–100</p>
-        <ul className="space-y-1 text-ink-2">
+      <div className="glass absolute bottom-4 right-4 z-10 hidden rounded-[16px] text-[12px] shadow-[var(--shadow-float)] lg:block">
+        <button onClick={() => setLegenda(!legenda)} aria-expanded={legenda} className="flex min-h-10 w-full items-center justify-between gap-6 rounded-[16px] px-3 font-bold text-ink">
+          Skor 0–100 <span aria-hidden className="text-[14px] leading-none">{legenda ? '−' : '+'}</span>
+        </button>
+        {legenda && <ul className="space-y-1 px-3 pb-3 text-ink-2">
           {[...BAND].reverse().map((b) => (
             <li key={b.key} className="flex items-center gap-2">
               <span className="h-3 w-5 rounded" style={{ background: b.color }} /> {b.label} ({b.min === 0 ? '<40' : b.min === 80 ? '≥80' : `${b.min}–${b.min + 19}`})
@@ -121,7 +124,7 @@ ${Math.round(shown(a, pillar) as number)}`])), [areas, pillar]);
           <li className="flex items-center gap-2">
             <span className="h-3 w-5 rounded" style={{ background: '#cbd5c9' }} /> Data belum cukup
           </li>
-        </ul>
+        </ul>}
       </div>
       <div className="glass absolute inset-x-0 bottom-0 z-20 rounded-t-[24px] shadow-[var(--shadow-float)] lg:hidden">
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Tutup panel' : 'Buka panel'} className="flex w-full justify-center pb-1 pt-2.5">

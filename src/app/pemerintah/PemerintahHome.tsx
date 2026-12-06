@@ -39,6 +39,7 @@ export default function PemerintahHome() {
   const router = useRouter();
   const now = useNow();
   const [sel, setSel] = useState<string | null>(null);
+  const [legenda, setLegenda] = useState(true);
   const active = useMemo(() => (d ? d.lapak.filter((l) => isActive(l, now)) : null), [d, now]);
   const semua = useMemo(() => scoreAll(kecamatanAreas()), []);
   const prio = useMemo(
@@ -133,13 +134,15 @@ export default function PemerintahHome() {
             <div className="absolute inset-0">
               <AreaMap scope="kecamatan" fills={fills} labels={labels} selectedArea={sel} onSelectArea={(n) => n && router.push(`/pemerintah/peta-skor?k=${encodeURIComponent(n)}`)} pins={pins} base="satelit" focus={focus} />
             </div>
-            <div className="glass absolute bottom-3 left-3 rounded-2xl p-3 text-[13px] shadow-[var(--shadow-float)]">
-              <p className="mb-1.5 font-bold text-ink">Skor ketahanan</p>
-              <ul className="space-y-1 text-ink-2">
+            <div className="glass absolute bottom-3 left-3 rounded-2xl text-[13px] shadow-[var(--shadow-float)]">
+              <button onClick={() => setLegenda(!legenda)} aria-expanded={legenda} className="flex min-h-10 w-full items-center justify-between gap-6 rounded-2xl px-3 font-bold text-ink">
+                Skor ketahanan <span aria-hidden className="text-[14px] leading-none">{legenda ? '−' : '+'}</span>
+              </button>
+              {legenda && <ul className="space-y-1 px-3 pb-3 text-ink-2">
                 {[...BAND].reverse().map((b) => (
                   <li key={b.key} className="flex items-center gap-2"><span className="h-3 w-5 rounded" style={{ background: b.color }} /> {b.label}</li>
                 ))}
-              </ul>
+              </ul>}
             </div>
           </div>
 
