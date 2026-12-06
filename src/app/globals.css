@@ -396,6 +396,10 @@ input[type='range'].range::-moz-range-thumb {
 }
 
 /* penanda foto di peta */
+.ps-pin-wrap {
+  width: 46px;
+  height: 58px;
+}
 .ps-photo-pin {
   --c: #1d7a3c;
   position: relative;

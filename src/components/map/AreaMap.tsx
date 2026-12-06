@@ -226,17 +226,20 @@ export default function AreaMap({ scope, fills = {}, labels, selectedArea, onSel
         for (const p of list) {
           let v = markers.get(p.id);
           if (!v) {
+            const wrap = document.createElement('div');
+            wrap.className = 'ps-pin-wrap';
             const el = document.createElement('button');
             el.type = 'button';
             el.className = 'ps-photo-pin';
             el.setAttribute('aria-label', p.label);
+            wrap.appendChild(el);
             el.addEventListener('click', (e) => {
               e.stopPropagation();
               handlers.current.onSelectPin?.(p.id);
             });
             el.addEventListener('mouseenter', () => popup.setLngLat([p.lon, p.lat]).setHTML(`<b>${esc(p.label)}</b>${p.sub ? `<br><span>${esc(p.sub)}</span>` : ''}`).addTo(m));
             el.addEventListener('mouseleave', () => popup.remove());
-            v = { mk: new Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(m), el };
+            v = { mk: new Marker({ element: wrap, anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(m), el };
             markers.set(p.id, v);
           }
           v.el.style.setProperty('--c', p.color);

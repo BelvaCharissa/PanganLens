@@ -15,7 +15,7 @@ import { rp } from '@/lib/format';
 import { BAND, bandOf } from '@/lib/score';
 import { bandColor, kecamatanAreas, scoreAll, weakest } from '@/lib/score-data';
 import { db, useDb } from '@/lib/store';
-import { LAPAK_COMMODITIES, distKm, kecByName } from '@/lib/wilayah';
+import { LAPAK_COMMODITIES, distKm, kecByName, titikLapak } from '@/lib/wilayah';
 
 /** Angka yang berkedip sebentar tiap berubah, supaya dampak aksi Petani terlihat tanpa memuat ulang. */
 function Live({ value, className = '' }: { value: string; className?: string }) {
@@ -54,11 +54,11 @@ export default function PemerintahHome() {
   const labels = useMemo(() => Object.fromEntries(semua.map((a) => [a.name, prioNames.has(a.name) && a.result.total != null ? `${a.name}\n${Math.round(a.result.total)}` : a.name])), [semua, prioNames]);
   const pins: MapPin[] = useMemo(() => {
     const out: MapPin[] = [];
-    (active ?? []).forEach((l, i) => {
+    (active ?? []).forEach((l) => {
       const k = kecByName.get(l.kecamatan);
       if (!k) return;
-      const ang = (i * 2.4) % (Math.PI * 2);
-      out.push({ id: l.id, lon: k.lon + Math.cos(ang) * 0.012, lat: k.lat + Math.sin(ang) * 0.012, color: KOMODITAS_COLOR[l.komoditas], r: 9, img: artSrc(l.komoditas), label: `${shortName(l.komoditas)} · ${l.jumlah.toLocaleString('id-ID')} kg`, sub: `${rp(l.harga)}/kg · ${l.desa}, ${l.kecamatan}` });
+      const t = titikLapak(l.id, k);
+      out.push({ id: l.id, lon: t.lon, lat: t.lat, color: KOMODITAS_COLOR[l.komoditas], r: 9, img: artSrc(l.komoditas), label: `${shortName(l.komoditas)} · ${l.jumlah.toLocaleString('id-ID')} kg`, sub: `${rp(l.harga)}/kg · ${l.desa}, ${l.kecamatan}` });
     });
     return out;
   }, [active]);

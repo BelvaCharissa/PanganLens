@@ -58,6 +58,15 @@ export const KECAMATAN: Kecamatan[] = kecGeo.features
   .sort((a, b) => a.name.localeCompare(b.name, 'id'));
 export const kecByName = new Map(KECAMATAN.map((k) => [k.name, k]));
 
+/** Titik lapak di sekitar pusat kecamatannya; tetap sama untuk satu lapak (tidak bergeser saat filter berubah) dan dekat pusat agar tidak jatuh ke laut. */
+export function titikLapak(id: string, k: { lon: number; lat: number }) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  const a = ((h >>> 0) % 3600) / 3600 * Math.PI * 2;
+  const r = 0.003 + (((h >>> 12) % 100) / 100) * 0.006;
+  return { lon: k.lon + Math.cos(a) * r, lat: k.lat + Math.sin(a) * r };
+}
+
 /** Pembangkit acak deterministik (mulberry32) supaya data simulasi selalu sama. */
 export function rng(seed: string) {
   let h = 1779033703 ^ seed.length;

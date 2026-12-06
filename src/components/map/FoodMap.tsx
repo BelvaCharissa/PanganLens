@@ -17,7 +17,7 @@ import { useSearchParams } from 'next/navigation';
 import { BAND, bandOf } from '@/lib/score';
 import { bandColor, kecamatanAreas, scoreAll, weakest } from '@/lib/score-data';
 import { gmapsRute } from '@/lib/gmaps';
-import { KECAMATAN, LAPAK_COMMODITIES, distKm, kecByName } from '@/lib/wilayah';
+import { KECAMATAN, LAPAK_COMMODITIES, distKm, kecByName, titikLapak } from '@/lib/wilayah';
 
 /** Peta pangan Indramayu: lapak panen + pelaku pangan, dengan filter komoditas, jarak, dan harga. */
 const TIPO_COLOR = { sawah: '#d8e98c', pesisir: '#a6dcec', kota: '#f6cfa4', hutan: '#9fd9a8' } as const;
@@ -35,6 +35,7 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
   const [base, setBase] = useState<BaseMap>('satelit');
   const [origin, setOrigin] = useState('Indramayu');
   const [sel, setSel] = useState<string | null>(null);
+  const [legenda, setLegenda] = useState(false);
   const [selArea, setSelArea] = useState<string | null>(skorOnly ? awal : null);
   const [open, setOpen] = useState(true);
   const o = kecByName.get(origin) ?? KECAMATAN[0];
@@ -55,11 +56,10 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
     const out: MapPin[] = [];
     if (layers.pelaku) for (const p of PELAKU) out.push({ id: p.id, lon: p.lon, lat: p.lat, color: PELAKU_TIPE[p.tipe].color, r: 6, hollow: true, label: p.name, sub: `${PELAKU_TIPE[p.tipe].label} · ${p.kecamatan} · data simulasi` });
     if (layers.lapak)
-      lapak.forEach(({ l, k }, i) => {
+      lapak.forEach(({ l, k }) => {
         if (!k) return;
-        // sebar sedikit agar lapak satu kecamatan tidak bertumpuk
-        const a = (i * 2.4) % (Math.PI * 2);
-        out.push({ id: l.id, lon: k.lon + Math.cos(a) * 0.012, lat: k.lat + Math.sin(a) * 0.012, color: KOMODITAS_COLOR[l.komoditas], r: 9, img: artSrc(l.komoditas), label: `${shortName(l.komoditas)} · ${l.jumlah.toLocaleString('id-ID')} kg`, sub: `${rp(l.harga)}/kg · ${l.desa}, ${l.kecamatan}` });
+        const t = titikLapak(l.id, k);
+        out.push({ id: l.id, lon: t.lon, lat: t.lat, color: KOMODITAS_COLOR[l.komoditas], r: 9, img: artSrc(l.komoditas), label: `${shortName(l.komoditas)} · ${l.jumlah.toLocaleString('id-ID')} kg`, sub: `${rp(l.harga)}/kg · ${l.desa}, ${l.kecamatan}` });
       });
     return out;
   }, [layers, lapak]);
@@ -275,7 +275,11 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
           </div>
         </div>
       )}
-      <div className="glass absolute bottom-4 right-4 z-10 hidden rounded-[16px] p-3 text-[12px] shadow-[var(--shadow-float)] lg:block">
+      <div className="glass absolute bottom-4 right-4 z-10 hidden rounded-[16px] text-[12px] shadow-[var(--shadow-float)] lg:block">
+        <button onClick={() => setLegenda(!legenda)} aria-expanded={legenda} className="flex min-h-10 w-full items-center justify-between gap-6 rounded-[16px] px-3 font-bold text-ink">
+          Legenda <span aria-hidden className="text-[14px] leading-none">{legenda ? '−' : '+'}</span>
+        </button>
+        {legenda && <div className="max-h-[50dvh] overflow-y-auto px-3 pb-3">
         <p className="mb-1.5 font-bold text-ink">Wilayah</p>
         <ul className="mb-2.5 space-y-1 text-ink-2">
           {([['sawah', 'Sentra padi & sawah'], ['pesisir', 'Pesisir & tambak'], ['kota', 'Kawasan kota'], ['hutan', 'Hutan & perbukitan']] as const).map(([k, l]) => (
@@ -295,6 +299,7 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
             </li>
           ))}
         </ul>
+        </div>}
       </div>
       <div className="glass absolute inset-x-0 bottom-0 z-20 rounded-t-[24px] shadow-[var(--shadow-float)] lg:hidden">
         <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Tutup panel' : 'Buka panel'} className="flex w-full justify-center pb-1 pt-2.5">
