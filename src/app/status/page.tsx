@@ -5,7 +5,7 @@ import { dLong } from '@/lib/format';
 import { Tag } from '@/components/ui/primitives';
 import { PublicPage } from '@/components/ui/PublicPage';
 
-export const metadata: Metadata = { title: 'Status data' };
+export const metadata: Metadata = { title: 'Status Data' };
 
 export default function Page() {
   const rows = [
