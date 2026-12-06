@@ -12,6 +12,14 @@ export interface SessionInfo {
 let current: SessionInfo | undefined;
 let inflight: Promise<void> | null = null;
 const subs = new Set<() => void>();
+
+/** Setiap masuk atau keluar dianggap kunjungan baru: panduan Cara kerja dan notifikasi tampil lagi. */
+function kunjunganBaru() {
+  try {
+    Object.keys(sessionStorage).filter((k) => k.startsWith('pl-cara-kerja-')).forEach((k) => sessionStorage.removeItem(k));
+    ['pl-notif-seen', 'pl-notif-usaha-seen'].forEach((k) => localStorage.removeItem(k));
+  } catch {}
+}
 const emit = () => subs.forEach((s) => s());
 
 function load(force = false) {
@@ -45,6 +53,7 @@ export function useSession() {
     const res = await fetch('/api/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const data = (await res.json()) as SessionInfo & { message?: string };
     if (!res.ok) throw new Error(data.message ?? 'Gagal masuk.');
+    kunjunganBaru();
     current = { role: data.role, name: data.name, demo: data.demo };
     emit();
     return current;
@@ -52,6 +61,7 @@ export function useSession() {
 
   const logout = useCallback(async () => {
     await fetch('/api/session', { method: 'DELETE' });
+    kunjunganBaru();
     current = { role: null };
     emit();
   }, []);

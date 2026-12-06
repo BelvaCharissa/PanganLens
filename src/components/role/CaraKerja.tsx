@@ -87,7 +87,7 @@ export function CaraKerja() {
     setOpen(false);
     if (role) {
       try {
-        localStorage.setItem(key(role), '1');
+        sessionStorage.setItem(key(role), '1');
       } catch {}
     }
   }, [role]);
@@ -107,17 +107,21 @@ export function CaraKerja() {
 
   /* otomatis sekali saat pertama kali masuk sebagai suatu peran, di beranda perannya; notifikasi menunggu sampai selesai */
   useEffect(() => {
-    if (!role || path !== ROLE_HOME[role]) return;
+    if (!role) return;
     let done = '1';
     try {
-      done = localStorage.getItem(key(role)) ?? '';
+      done = sessionStorage.getItem(key(role)) ?? '';
     } catch {}
-    if (done) return;
+    if (path !== ROLE_HOME[role] || done) {
+      tourState.siapkan();
+      return;
+    }
     tourState.set(true);
+    tourState.siapkan();
     const t = setTimeout(() => {
       setI(0);
       setOpen(true);
-    }, 700);
+    }, 350);
     return () => {
       clearTimeout(t);
       if (!opened.current) tourState.set(false);

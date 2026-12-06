@@ -68,7 +68,7 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
         <div className="rounded-2xl bg-white/20 p-3 ring-1 ring-white/30 backdrop-blur-sm">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/80">Masuk sebagai</p>
           <p className="mt-0.5 truncate text-[15px] font-extrabold">{session?.name ?? (role ? ROLE_LABEL[role] : 'Memuat…')}</p>
-          {role && <p className="text-[12.5px] text-white/90">{ROLE_LABEL[role]}{session?.demo ? ' · akun demo' : ''}</p>}
+          {role && <p className="text-[12.5px] text-white/90">{ROLE_LABEL[role]}</p>}
         </div>
       </div>
       <nav aria-label="Menu aplikasi" className="mt-4 flex-1 space-y-1 overflow-y-auto px-3">

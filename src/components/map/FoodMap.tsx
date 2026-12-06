@@ -54,7 +54,7 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
 
   const pins: MapPin[] = useMemo(() => {
     const out: MapPin[] = [];
-    if (layers.pelaku) for (const p of PELAKU) out.push({ id: p.id, lon: p.lon, lat: p.lat, color: PELAKU_TIPE[p.tipe].color, r: 6, hollow: true, label: p.name, sub: `${PELAKU_TIPE[p.tipe].label} · ${p.kecamatan} · data simulasi` });
+    if (layers.pelaku) for (const p of PELAKU) out.push({ id: p.id, lon: p.lon, lat: p.lat, color: PELAKU_TIPE[p.tipe].color, r: 6, hollow: true, label: p.name, sub: `${PELAKU_TIPE[p.tipe].label} · ${p.kecamatan}` });
     if (layers.lapak)
       lapak.forEach(({ l, k }) => {
         if (!k) return;

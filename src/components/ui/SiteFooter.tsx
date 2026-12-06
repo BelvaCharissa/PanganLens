@@ -11,7 +11,7 @@ export default function SiteFooter() {
           <Link href="/status" className="hover:text-daun-700">Status data</Link>
           <a href="https://panelharga.badanpangan.go.id" target="_blank" rel="noreferrer" className="hover:text-daun-700">Sumber: Bapanas</a>
         </nav>
-        <p className="w-full text-[12.5px] text-ink-3">Alat bantu keputusan, bukan harga resmi. Data contoh berlabel simulasi.</p>
+        <p className="w-full text-[12.5px] text-ink-3">Alat bantu keputusan, bukan sumber harga resmi.</p>
       </div>
     </footer>
   );

@@ -125,8 +125,8 @@ export default function PemerintahHome() {
       <section aria-label="Peta wilayah prioritas dan lapak panen">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[19px] font-extrabold text-ink">Peta wilayah prioritas <span className="text-[14px] font-semibold text-ink-3">· lapak panen berubah saat Petani mengunggah</span></h2>
-          <button onClick={() => confirm('Kembalikan data lapak demo ke kondisi awal?') && db.resetDemo()} className={buttonClass('secondary', 'sm')}>
-            Reset data demo
+          <button onClick={() => confirm('Kembalikan data lapak ke kondisi awal?') && db.resetDemo()} className={buttonClass('secondary', 'sm')}>
+            Reset data
           </button>
         </div>
         <div className="grid gap-5 lg:grid-cols-12">

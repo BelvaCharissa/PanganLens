@@ -133,7 +133,7 @@ export default function LapakForm() {
         </div>
         <label className="flex items-start gap-3 sm:col-span-2">
           <input type="checkbox" checked={bagi} onChange={(e) => setBagi(e.target.checked)} className="mt-1 h-5 w-5 accent-[#13753a]" />
-          <span className="text-[13.5px] leading-relaxed text-ink-2">Bagikan tombol WhatsApp ke Pelaku Usaha. Kontak hanya dibagikan atas pilihanmu; Pemerintah tidak melihat kontak. (Pada demo ini nomor yang dipakai tiruan.)</span>
+          <span className="text-[13.5px] leading-relaxed text-ink-2">Bagikan tombol WhatsApp ke Pelaku Usaha. Kontak hanya dibagikan atas pilihanmu; Pemerintah tidak melihat kontak.</span>
         </label>
         {err && (
           <p role="alert" className="rounded-xl bg-high-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-high-ink sm:col-span-2">

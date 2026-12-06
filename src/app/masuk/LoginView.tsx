@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { PERSONA } from '@/components/auth/personas';
 import { useSession } from '@/components/session/useSession';
 import { Logo } from '@/components/ui/Logo';
-import { IconArrowRight, IconInfo } from '@/components/ui/icons';
+import { IconArrowRight } from '@/components/ui/icons';
 import { Button } from '@/components/ui/primitives';
 import { db, hashPassword } from '@/lib/store';
 import { ROLES, ROLE_HOME, safeNext, type Role } from '@/lib/session';
@@ -144,12 +144,6 @@ export default function LoginView() {
             </span>
           </div>
         </form>
-        <p className="mx-auto mt-5 flex max-w-[380px] items-start justify-center gap-2 text-center text-[12.5px] leading-relaxed text-ink-3">
-          <IconInfo size={15} className="mt-0.5 shrink-0" />
-          <span>
-            Akun demo: petani@, usaha@, pemerintah@pangansense.id, sandi demo123.
-          </span>
-        </p>
         </div>
       </section>
     </div>

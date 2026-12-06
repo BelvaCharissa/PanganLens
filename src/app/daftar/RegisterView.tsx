@@ -111,7 +111,7 @@ export default function RegisterView() {
         </form>
         <p className="mt-6 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink-3">
           <IconInfo size={15} className="mt-0.5 shrink-0" />
-          <span>Akun Pemerintah dibuat admin dan tidak bisa didaftarkan sendiri. Pada versi demo ini, akun yang kamu buat disimpan di perangkat ini; sandi disimpan dalam bentuk hash.</span>
+          <span>Akun Pemerintah dibuat admin dan tidak bisa didaftarkan sendiri. Akun yang kamu buat disimpan di perangkat ini; sandi disimpan dalam bentuk hash.</span>
         </p>
       </div>
     </div>
