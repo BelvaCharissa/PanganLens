@@ -114,11 +114,11 @@ export default function LoginView() {
             })}
           </div>
 
-          <div className="my-7 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-wider text-ink-3">
+          <div className="mx-auto my-7 flex max-w-[380px] items-center gap-3 text-[12px] font-semibold uppercase tracking-wider text-ink-3">
             <span className="h-px flex-1 bg-line" /> atau dengan email <span className="h-px flex-1 bg-line" />
           </div>
 
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form onSubmit={submit} className="mx-auto flex w-full max-w-[380px] flex-col gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="text-[12.5px] font-semibold text-ink-2">Email</span>
             <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" placeholder="petani@pangansense.id" className="h-11 rounded-xl border border-line-strong bg-card px-3.5 text-[15px] focus:border-daun-600" />
@@ -132,8 +132,8 @@ export default function LoginView() {
               {err}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={busy !== null}>
+          <div className="flex flex-col items-center gap-3">
+            <Button type="submit" disabled={busy !== null} className="w-full">
               {busy === 'form' ? 'Memeriksa…' : 'Masuk'}
             </Button>
             <span className="text-[13.5px] text-ink-3">
@@ -144,7 +144,7 @@ export default function LoginView() {
             </span>
           </div>
         </form>
-        <p className="mt-5 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink-3">
+        <p className="mx-auto mt-5 flex max-w-[380px] items-start justify-center gap-2 text-center text-[12.5px] leading-relaxed text-ink-3">
           <IconInfo size={15} className="mt-0.5 shrink-0" />
           <span>
             Akun demo: petani@, usaha@, pemerintah@pangansense.id, sandi demo123.

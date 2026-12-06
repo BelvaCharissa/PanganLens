@@ -36,10 +36,10 @@ export const PILLARS: Record<PillarKey, { label: string; asp: string; blurb: str
 export const PILLAR_KEYS = Object.keys(PILLARS) as PillarKey[];
 
 export const BAND = [
-  { key: 'prioritas', label: 'Prioritas intervensi', min: 0, color: '#d7402b', soft: '#fbe4df', ink: '#a3291a' },
-  { key: 'waspada', label: 'Waspada', min: 40, color: '#e39b0b', soft: '#fcf1d6', ink: '#87570a' },
-  { key: 'cukup', label: 'Cukup', min: 60, color: '#7cb342', soft: '#e9f3d9', ink: '#3f6b12' },
-  { key: 'tahan', label: 'Tahan', min: 80, color: '#13753a', soft: '#d9efe0', ink: '#0a4a24' },
+  { key: 'prioritas', label: 'Prioritas intervensi', min: 0, color: '#e0372b', soft: '#fde3e0', ink: '#a3241b' },
+  { key: 'waspada', label: 'Waspada', min: 40, color: '#f5a623', soft: '#fdf0d0', ink: '#8a5a06' },
+  { key: 'cukup', label: 'Cukup', min: 60, color: '#2f9be8', soft: '#dff0fc', ink: '#17608f' },
+  { key: 'tahan', label: 'Tahan', min: 80, color: '#1f9d55', soft: '#d9f2e2', ink: '#0f6a37' },
 ] as const;
 export type BandKey = (typeof BAND)[number]['key'];
 export const bandOf = (score: number) => [...BAND].reverse().find((b) => score >= b.min) ?? BAND[0];

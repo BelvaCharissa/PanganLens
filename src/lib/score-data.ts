@@ -135,6 +135,29 @@ const ADVICE: Record<PillarKey, string> = {
   merata: 'Perbaiki akses dan distribusi: pasar murah keliling, titik kumpul hasil panen, jalur angkut.',
   terjangkau: 'Pantau harga dan siapkan operasi pasar atau bantuan pangan bila harga prediksi melampaui acuan.',
 };
+export const LANGKAH: Record<PillarKey, { t: string; who: string }[]> = {
+  cukup: [
+    { t: 'Data stok desa dan cadangan pangan dikumpulkan bulan ini', who: 'Dinas Pangan' },
+    { t: 'Buka titik serap panen lewat lapak panen dan koperasi', who: 'Dinas Pertanian' },
+    { t: 'Siapkan cadangan pangan pemerintah daerah (CPPD) kecamatan', who: 'Kecamatan' },
+  ],
+  aman: [
+    { t: 'Uji sampel pangan di pasar dan warung', who: 'Dinas Kesehatan / BPOM' },
+    { t: 'Edukasi keamanan pangan untuk pedagang dan PKK', who: 'Puskesmas' },
+  ],
+  bergizi: [
+    { t: 'Gerakan konsumsi pangan B2SA dan kebun gizi desa', who: 'TP-PKK / Dinas Pangan' },
+    { t: 'Tambah sasaran PMT untuk balita dan ibu hamil', who: 'Puskesmas' },
+  ],
+  merata: [
+    { t: 'Jadwalkan pasar murah keliling ke desa terjauh', who: 'Dinas Perdagangan' },
+    { t: 'Perbaiki jalur angkut dan titik kumpul hasil panen', who: 'Dinas PU / Desa' },
+  ],
+  terjangkau: [
+    { t: 'Pantau harga mingguan, siapkan operasi pasar bila melewati HAP', who: 'TPID' },
+    { t: 'Salurkan bantuan pangan atau SPHP ke kelompok rentan', who: 'Bulog / Dinsos' },
+  ],
+};
 export function weakest(s: Scored): { pillar: PillarKey; score: number; advice: string } | null {
   let best: { pillar: PillarKey; score: number } | null = null;
   for (const k of PILLAR_KEYS) {

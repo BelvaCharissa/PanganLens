@@ -11,6 +11,7 @@ import { dLong, rp } from '@/lib/format';
 import { KOMODITAS_COLOR, distanceLabel, isActive, statusOf, waLink, type Lapak } from '@/lib/lapak';
 import { PELAKU, PELAKU_TIPE, type PelakuTipe } from '@/lib/pelaku';
 import { useDb } from '@/lib/store';
+import { gmapsRute } from '@/lib/gmaps';
 import { KECAMATAN, LAPAK_COMMODITIES, distKm, kecByName } from '@/lib/wilayah';
 
 /** Peta pangan Indramayu: lapak panen + pelaku pangan, dengan filter komoditas, jarak, dan harga. */
@@ -25,7 +26,7 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
   const [komod, setKomod] = useState<string | null>(null);
   const [maxKm, setMaxKm] = useState(60);
   const [sort, setSort] = useState<'jarak' | 'harga'>('jarak');
-  const [base, setBase] = useState<BaseMap>('peta');
+  const [base, setBase] = useState<BaseMap>('satelit');
   const [origin, setOrigin] = useState('Indramayu');
   const [sel, setSel] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
@@ -160,6 +161,7 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
                     <div className="rounded-xl bg-sky-100 p-2.5"><dt className="text-ink-3">Petani</dt><dd className="font-bold text-ink">{selLapak.l.ownerName}</dd></div>
                     <div className="rounded-xl bg-daun-50 p-2.5"><dt className="text-ink-3">Panen</dt><dd className="font-bold text-ink">{dLong(selLapak.l.tanggalPanen)}</dd></div>
                   </dl>
+                  <a href={gmapsRute(o, kecByName.get(selLapak.l.kecamatan) ?? o)} target="_blank" rel="noreferrer" className={buttonClass('secondary', 'md', 'mt-3 w-full')}>Rute di Google Maps</a>
                   {isUsaha && selLapak.l.kontak ? (
                     <div className="mt-3 flex gap-2">
                       <a href={`tel:+${selLapak.l.kontak.replace(/\D/g, '')}`} className={buttonClass('secondary', 'md', 'flex-1')}>Telepon +{selLapak.l.kontak.replace(/\D/g, '')}</a>
@@ -179,6 +181,7 @@ export default function FoodMap({ focusLapak = false }: { focusLapak?: boolean }
                 </div>
                 <p className="text-[13px] text-ink-3">{PELAKU_TIPE[selPelaku.tipe].label} · {selPelaku.kecamatan}</p>
                 <p className="mt-2 text-[13px] font-semibold text-ink-2">{distanceLabel(distKm([o.lon, o.lat], [selPelaku.lon, selPelaku.lat]))} dari {origin}</p>
+                <a href={gmapsRute(o, selPelaku)} target="_blank" rel="noreferrer" className={buttonClass('secondary', 'md', 'mt-3 w-full')}>Rute di Google Maps</a>
               </div>
             )}
           </div>

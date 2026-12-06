@@ -3,11 +3,11 @@
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import AreaMap, { type BaseMap } from '@/components/map/AreaMap';
-import { SimBadge } from '@/components/lapak/bits';
 import { IconLayers } from '@/components/ui/icons';
 import { Segmented } from '@/components/ui/primitives';
 import { BAND, PILLARS, PILLAR_KEYS, bandOf, type PillarKey } from '@/lib/score';
-import { INDICATORS, bandColor, kabupatenAreas, kecamatanAreas, scoreAll, shown, weakest, type Scored } from '@/lib/score-data';
+import { gmapsUrl } from '@/lib/gmaps';
+import { INDICATORS, LANGKAH, bandColor, kabupatenAreas, kecamatanAreas, scoreAll, shown, type Scored } from '@/lib/score-data';
 import { kecByName } from '@/lib/wilayah';
 
 const STATUS_STYLE = { resmi: 'bg-low-soft text-low-ink', proksi: 'bg-mid-soft text-mid-ink', simulasi: 'bg-padi-soft text-padi-deep' } as const;
@@ -17,7 +17,7 @@ export default function SkorView() {
   const [scope, setScope] = useState<'jabar' | 'kecamatan'>(sp.get('s') === 'jabar' ? 'jabar' : 'kecamatan');
   const [pillar, setPillar] = useState<PillarKey | 'total'>('total');
   const [sel, setSel] = useState<string | null>(sp.get('k'));
-  const [base, setBase] = useState<BaseMap>('peta');
+  const [base, setBase] = useState<BaseMap>('satelit');
   const [open, setOpen] = useState(true);
 
   const areas = useMemo(() => scoreAll(scope === 'jabar' ? kabupatenAreas() : kecamatanAreas()), [scope]);
@@ -136,7 +136,7 @@ ${Math.round(shown(a, pillar) as number)}`])), [areas, pillar]);
 function Detail({ s, onClose }: { s: Scored; onClose: () => void }) {
   const t = s.result.total;
   const b = t == null ? null : bandOf(t);
-  const w = weakest(s);
+  const weakList = PILLAR_KEYS.map((p) => [p, s.result.pillars[p].score] as const).filter((x): x is readonly [PillarKey, number] => x[1] != null && x[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, 2);
   return (
     <section className="rounded-2xl border border-line bg-card p-4">
       <div className="flex items-start justify-between gap-2">
@@ -191,13 +191,30 @@ function Detail({ s, onClose }: { s: Scored; onClose: () => void }) {
           );
         })}
       </div>
-      {w && (
-        <p className="mt-3 rounded-xl bg-padi-soft p-3 text-[12.5px] leading-relaxed text-padi-deep">
-          <b>Saran intervensi (berbasis aturan):</b> pilar terlemah {PILLARS[w.pillar].label.toLowerCase()} ({Math.round(w.score)}). {w.advice}
-        </p>
+      {weakList.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-sky-100 p-3.5">
+          <p className="text-[13.5px] font-extrabold text-ink">Langkah berikutnya</p>
+          <p className="text-[12px] text-ink-2">Dari pilar terlemah, urut prioritas. Saran berbasis aturan, bukan keputusan resmi.</p>
+          <ol className="mt-2.5 space-y-2">
+            {weakList.flatMap(([p, sc]) =>
+              LANGKAH[p].slice(0, weakList.length > 1 ? 2 : 3).map((l) => (
+                <li key={p + l.t} className="flex items-start gap-2.5 rounded-xl bg-white p-2.5 text-[12.5px] leading-snug shadow-[0_2px_8px_rgba(16,35,63,0.06)]">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10.5px] font-extrabold text-white" style={{ background: bandColor(sc) }}>{Math.round(sc)}</span>
+                  <span className="min-w-0">
+                    <b className="text-ink">{l.t}</b>
+                    <span className="block text-ink-3">{PILLARS[p].label} · {l.who}</span>
+                  </span>
+                </li>
+              )),
+            )}
+          </ol>
+        </div>
       )}
+      <a href={gmapsUrl(s.name, s.level)} target="_blank" rel="noreferrer" className="mt-3 flex h-10 items-center justify-center rounded-full bg-white text-[13px] font-bold text-sky-600 ring-1 ring-sky-600/30 hover:bg-sky-100">
+        Buka di Google Maps
+      </a>
       <div className="mt-2 flex items-center justify-between">
-        <SimBadge>Sebagian simulasi</SimBadge>
+        <span />
         <button onClick={onClose} className="text-[12.5px] font-bold text-daun-700 hover:underline">
           Tutup
         </button>

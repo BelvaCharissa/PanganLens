@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { Prakiraan } from '@/components/cuaca/Prakiraan';
 import { JendelaList } from '@/components/cuaca/parts';
+import { Saatnya } from '@/components/petani/Saatnya';
 import { CommodityArt } from '@/components/ui/CommodityArt';
 import { KomoditasDot, StatusPill, shortName, useNow } from '@/components/lapak/bits';
 import { DecisionCard } from '@/components/role/DecisionCard';
@@ -35,6 +36,7 @@ export default function PetaniHome() {
       role="petani"
       aksi={[{ href: '/petani/lapak/baru', title: 'Unggah panen', desc: '', icon: 'lapak', primary: true }]}
     >
+      {days && <Saatnya days={days} />}
       <DecisionCard role="petani" commodities={['bawang-merah', 'beras-medium', 'cabai-rawit-merah', 'telur-ayam-ras']} />
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">

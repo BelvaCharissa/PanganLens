@@ -5,7 +5,6 @@ import { CommodityArt } from '@/components/ui/CommodityArt';
 import { CountUp, Reveal } from '@/components/ui/Motion';
 import { summary, commodityBySlug } from '@/lib/data';
 import { pct, rp } from '@/lib/format';
-import { IconChart, IconSpark, IconTruck } from '@/components/ui/icons';
 import { ButtonLink } from '@/components/ui/primitives';
 import { IconArrowRight } from '@/components/ui/icons';
 
@@ -214,14 +213,14 @@ export default function Home() {
           </Reveal>
           <ol className="mt-8 grid gap-4 md:grid-cols-3">
             {[
-              { n: '01', t: 'Data Intelligence', d: `Harga harian konsumen dan produsen Bapanas (${summary.rows.toLocaleString('id-ID')} baris) digabung dengan curah hujan, lalu dibersihkan dan diselaraskan.`, icon: <IconChart /> },
-              { n: '02', t: 'Predictive Intelligence', d: 'Model memprediksi harga 7 sampai 14 hari dengan rentang keyakinan, diuji terbuka terhadap baseline. Lonjakan tidak wajar ditandai otomatis.', icon: <IconSpark /> },
-              { n: '03', t: 'Action Intelligence', d: 'Skor risiko per wilayah, faktor penyebabnya, pemasok alternatif setelah ongkos angkut, dan tindakan per peran.', icon: <IconTruck /> },
+              { n: '01', t: 'Data Intelligence', d: `Harga harian konsumen dan produsen Bapanas (${summary.rows.toLocaleString('id-ID')} baris) digabung dengan curah hujan, lalu dibersihkan dan diselaraskan.`, icon: 'peta' as const },
+              { n: '02', t: 'Predictive Intelligence', d: 'Model memprediksi harga 7 sampai 14 hari dengan rentang keyakinan, diuji terbuka terhadap baseline. Lonjakan tidak wajar ditandai otomatis.', icon: 'harga' as const },
+              { n: '03', t: 'Action Intelligence', d: 'Skor risiko per wilayah, faktor penyebabnya, pemasok alternatif setelah ongkos angkut, dan tindakan per peran.', icon: 'skor' as const },
             ].map((x, i) => (
               <Reveal as="li" key={x.n} delay={i * 100}>
                 <div className="lift h-full rounded-[24px] bg-white p-6 shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-daun-50 text-daun-700">{x.icon}</span>
+                    <ArtIcon name={x.icon} size={60} />
                     <span className="num text-[28px] font-extrabold text-sunken">{x.n}</span>
                   </div>
                   <h3 className="mt-4 text-[18px] font-extrabold text-ink">{x.t}</h3>
