@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import LapakForm from './LapakForm';
 
-export const metadata: Metadata = { title: 'Unggah Lapak' };
+export const metadata: Metadata = { title: 'Unggah' };
 export default function Page() {
   return <LapakForm />;
 }
