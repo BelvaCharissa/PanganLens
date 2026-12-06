@@ -1,0 +1,134 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import { DEMO_OWNER, seedLapak, type Lapak } from './lapak';
+
+/**
+ * Penyimpanan lokal-pertama (localStorage) untuk lapak panen dan akun buatan pengguna.
+ * Satu perangkat = satu basis data; tab lain ikut diperbarui lewat event "storage", sehingga
+ * lapak yang diunggah Petani langsung tampil di layar Pelaku Usaha dan Pemerintah.
+ * Seluruh akses lewat berkas ini agar mudah diganti ke basis data server (lihat supabase/schema.sql).
+ */
+export interface LocalUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'petani' | 'usaha';
+  kecamatan: string;
+  komoditas: string[];
+  salt: string;
+  hash: string;
+  createdAt: number;
+}
+export interface Db {
+  v: 1;
+  lapak: Lapak[];
+  users: LocalUser[];
+  seededAt: number;
+}
+
+const KEY = 'pangansense.db.v1';
+let state: Db | null = null;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function read(): Db {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw) as Db;
+      if (d?.v === 1 && Array.isArray(d.lapak)) return d;
+    }
+  } catch {
+    /* data rusak: mulai dari data contoh */
+  }
+  const now = Date.now();
+  return { v: 1, lapak: seedLapak(now), users: [], seededAt: now };
+}
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function persist(next: Db) {
+  state = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // kuota penuh (biasanya karena foto): simpan tanpa foto lapak buatan pengguna
+    const slim: Db = { ...next, lapak: next.lapak.map((l) => (l.simulasi ? l : { ...l, foto: undefined })) };
+    try {
+      localStorage.setItem(KEY, JSON.stringify(slim));
+      state = slim;
+    } catch {
+      /* tetap di memori untuk sesi ini */
+    }
+  }
+  emit();
+}
+
+function ensure(): Db {
+  if (!loaded) {
+    state = read();
+    loaded = true;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      /* abaikan */
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (e) => {
+        if (e.key === KEY) {
+          state = read();
+          emit();
+        }
+      });
+    }
+  }
+  return state!;
+}
+
+const subscribe = (cb: () => void) => {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+};
+
+/** null di server dan saat hidrasi; data nyata setelah terpasang di klien. */
+export function useDb(): Db | null {
+  return useSyncExternalStore(subscribe, ensure, () => null);
+}
+
+export const db = {
+  addLapak(l: Lapak) {
+    const d = ensure();
+    persist({ ...d, lapak: [l, ...d.lapak] });
+  },
+  updateLapak(id: string, patch: Partial<Lapak>) {
+    const d = ensure();
+    persist({ ...d, lapak: d.lapak.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
+  },
+  removeLapak(id: string) {
+    const d = ensure();
+    persist({ ...d, lapak: d.lapak.filter((l) => l.id !== id) });
+  },
+  /** Kembalikan ke data awal demo (hanya akun admin/Pemerintah). Akun buatan pengguna dipertahankan. */
+  resetDemo() {
+    const d = ensure();
+    const now = Date.now();
+    persist({ ...d, lapak: seedLapak(now), seededAt: now });
+  },
+  addUser(u: LocalUser) {
+    const d = ensure();
+    persist({ ...d, users: [...d.users, u] });
+  },
+  findUser(email: string) {
+    return ensure().users.find((u) => u.email === email.trim().toLowerCase());
+  },
+};
+
+export async function hashPassword(password: string, salt: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${password}`));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export const ownerIdFor = (role: string, name: string) => (name === 'Pak Darsono' && role === 'petani' ? DEMO_OWNER : `${role}:${name}`);

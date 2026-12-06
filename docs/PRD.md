@@ -247,4 +247,3 @@ Logo resmi: bulir padi emas, daun dan sawah hijau, batang grafik naik di dalam l
 
 - Data harga milik Badan Pangan Nasional (Panel Harga Pangan), dipakai untuk tujuan riset/edukasi dengan atribusi.
 - Data cuaca: Open-Meteo (CC BY 4.0), reanalisis ERA5 Copernicus.
-- Pengembangan dibantu AI coding assistant (Claude Code); dicantumkan di README.

@@ -1,287 +1,246 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { summary, provName } from '@/lib/data';
-import { dLong, pct, rp } from '@/lib/format';
-import { RISK } from '@/lib/risk';
-import { Spark } from '@/components/charts/Spark';
-import { PriceBoard } from '@/components/PriceBoard';
+import { ArtIcon } from '@/components/ui/ArtIcon';
+import { CommodityArt } from '@/components/ui/CommodityArt';
+import { CountUp, Reveal } from '@/components/ui/Motion';
+import { summary, commodityBySlug } from '@/lib/data';
+import { pct, rp } from '@/lib/format';
+import { IconChart, IconSpark, IconTruck } from '@/components/ui/icons';
 import { ButtonLink } from '@/components/ui/primitives';
-import { IconArrowRight, IconBasket, IconChart, IconChat, IconMap, IconSpark, IconTruck } from '@/components/ui/icons';
+import { IconArrowRight } from '@/components/ui/icons';
 
-const cname = (slug: string) => summary.commodities.find((c) => c.slug === slug)?.name ?? slug;
-
+/**
+ * Landing: satu latar menyambung dari atas ke bawah (sesuai desain Figma):
+ * ladang pagi, kabut, rumput, tanah dan akar, langit malam, ladang malam, lalu halaman cerita.
+ */
 export default function Home() {
-  const risk = summary.risk;
-  const high = risk.filter((r) => r.level === 'tinggi');
-  const top = [...risk].sort((a, b) => b.score - a.score)[0];
-  const biggestRise = [...risk].sort((a, b) => b.f7 - a.f7)[0];
-  const biggestDisp = [...summary.commodities]
-    .map((c) => {
-      const rows = risk.filter((r) => r.c === c.slug);
-      const min = rows.reduce((a, b) => (b.last < a.last ? b : a), rows[0]);
-      const max = rows.reduce((a, b) => (b.last > a.last ? b : a), rows[0]);
-      return { c, min, max, gap: max && min ? (max.last / min.last - 1) * 100 : 0 };
-    })
-    .sort((a, b) => b.gap - a.gap)[0];
-
-  const highlights = [
-    top && {
-      tag: 'Risiko tertinggi',
-      color: RISK.tinggi.color,
-      title: `${cname(top.c)} di ${provName(top.p)}`,
-      body: `Skor ${top.score}/100 · ${rp(top.last)}/kg · prediksi 7 hari ${pct(top.f7)}`,
-      href: `/peta?c=${top.c}&p=${top.p}`,
-    },
-    biggestRise && {
-      tag: 'Prediksi naik terbesar',
-      color: '#e2562e',
-      title: `${cname(biggestRise.c)} di ${provName(biggestRise.p)}`,
-      body: `Diprediksi ${pct(biggestRise.f7)} dalam 7 hari dari ${rp(biggestRise.last)}/kg`,
-      href: `/prediksi?c=${biggestRise.c}&p=${biggestRise.p}`,
-    },
-    biggestDisp?.min && {
-      tag: 'Disparitas terbesar',
-      color: '#f5b21b',
-      title: `${biggestDisp.c.name}: selisih ${pct(biggestDisp.gap, 0, false)}`,
-      body: `${provName(biggestDisp.max.p)} ${rp(biggestDisp.max.last)} vs ${provName(biggestDisp.min.p)} ${rp(biggestDisp.min.last)}`,
-      href: `/distribusi?c=${biggestDisp.c.slug}&p=${biggestDisp.max.p}`,
-    },
-  ].filter(Boolean) as { tag: string; color: string; title: string; body: string; href: string }[];
-
   return (
     <>
-      {/* HERO */}
-      <section className="grad-hero relative overflow-hidden text-white">
-        <div className="dots absolute inset-0 opacity-60" aria-hidden />
-        <div className="relative mx-auto grid max-w-[1280px] gap-10 px-5 pb-16 pt-14 lg:grid-cols-12 lg:px-8 lg:pb-20 lg:pt-20">
-          <div className="lg:col-span-7">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[12.5px] font-semibold text-white/85">
-              <span className="h-2 w-2 rounded-full bg-padi" /> AI-Powered Food Security Intelligence
-            </p>
-            <h1 className="mt-5 text-[40px] font-extrabold leading-[1.05] tracking-tight sm:text-[54px]">
-              Tahu harga pangan <span className="text-padi">akan naik</span>, di mana, dan apa yang harus dilakukan.
-            </h1>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/80">
-              PanganLens mengubah data harga harian Bapanas dari {summary.provinces.length} provinsi menjadi prediksi 14 hari, peta risiko, rekomendasi pemasok, dan
-              penjelasan AI, supaya pemerintah daerah, UMKM, distributor, dan petani bertindak sebelum harga melonjak.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/peta" variant="padi" size="lg">
-                Lihat peta risiko <IconArrowRight size={18} />
+      {/* 1. Hero: di atas ladang */}
+      <section className="relative -mt-[64px] h-[780px] overflow-hidden bg-[#f7f9ee]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/l-ladang.jpg" alt="" className="kenburns absolute left-0 top-0 h-[810px] w-full object-cover object-bottom" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(221,241,243,0.94)_0%,rgba(221,241,243,0.6)_36%,rgba(221,241,243,0)_66%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-[260px] bg-[linear-gradient(180deg,rgba(247,249,238,0)_0%,rgba(247,249,238,0.08)_25%,rgba(247,249,238,0.3)_50%,rgba(247,249,238,0.65)_75%,#f7f9ee_100%)]" />
+        {[['14%', 70, 0], ['26%', 110, 45]].map(([t, d, dl]) => (
+          <div key={String(t)} className="cloud pointer-events-none absolute left-0 h-9 w-36 rounded-full bg-white/60 blur-[3px]" style={{ top: t as string, ['--d' as string]: `${d}s`, ['--delay' as string]: `${-(dl as number)}s` }} />
+        ))}
+        <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pt-[150px] text-center lg:px-8">
+          <Reveal>
+            <span className="bob mx-auto grid h-16 w-16 place-items-center rounded-full bg-white shadow-[0_10px_30px_rgba(16,35,63,0.2)]">
+              <Image src="/brand/mark.png" alt="" width={44} height={44} priority />
+            </span>
+          </Reveal>
+          <Reveal delay={100}>
+            <h1 className="mx-auto mt-6 max-w-3xl text-[40px] font-extrabold leading-[1.06] text-[#12301f] sm:text-[58px]">Dari lahan sampai piring, data jadi keputusan.</h1>
+          </Reveal>
+          <Reveal delay={200}>
+            <p className="mx-auto mt-4 max-w-xl text-[17px] font-semibold leading-relaxed text-[#1c3a2a]">PanganLens menghubungkan Petani, Pelaku Usaha, dan Pemerintah di Indramayu: prediksi harga yang jujur soal akurasinya, peta lapak panen, dan skor ketahanan pangan yang bisa ditelusuri.</p>
+          </Reveal>
+          <Reveal delay={300}>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <ButtonLink href="/masuk?demo=1" variant="padi" size="lg">
+                Coba demo <IconArrowRight size={18} />
               </ButtonLink>
-              <ButtonLink href="/asisten" variant="onDark" size="lg">
-                Tanya asisten AI
-              </ButtonLink>
+              <Link href="/masuk" className="inline-flex h-13 items-center rounded-full bg-white/80 px-7 text-base font-semibold text-[#12301f] shadow-[0_8px_22px_rgba(16,35,63,0.14)] backdrop-blur transition-transform hover:-translate-y-0.5">
+                Masuk
+              </Link>
+              <Link href="/peta" className="inline-flex h-13 items-center rounded-full bg-white/80 px-7 text-base font-semibold text-[#12301f] shadow-[0_8px_22px_rgba(16,35,63,0.14)] backdrop-blur transition-transform hover:-translate-y-0.5">
+                Lihat peta Indramayu
+              </Link>
             </div>
-            <dl className="mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-              {[
+          </Reveal>
+          <Reveal delay={400}>
+            <dl className="mt-8 grid grid-cols-2 gap-x-10 gap-y-3 sm:grid-cols-4">
+              {([
                 [summary.commodities.length, 'komoditas strategis'],
                 [summary.provinces.length, 'provinsi dipantau'],
                 [summary.days, 'hari data harian'],
-                [high.length, 'titik risiko tinggi'],
-              ].map(([v, l]) => (
-                <div key={String(l)}>
-                  <dt className="sr-only">{l}</dt>
-                  <dd className="num text-[30px] font-extrabold leading-none">{v}</dd>
-                  <dd className="mt-1.5 text-[13px] text-white/70">{l}</dd>
+                [31, 'kecamatan Indramayu'],
+              ] as [number, string][]).map(([v, l]) => (
+                <div key={l}>
+                  <dd className="text-[32px] font-extrabold leading-none text-[#12301f]"><CountUp to={v} /></dd>
+                  <dt className="mt-1 text-[13px] font-semibold text-[#28483a]">{l}</dt>
                 </div>
               ))}
             </dl>
-          </div>
+          </Reveal>
+        </div>
+      </section>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-[24px] border border-white/12 bg-white/[0.06] p-5 backdrop-blur">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-[15px] font-bold">Sorotan hari ini</h2>
-                <span className="text-[12px] text-white/60">data s.d. {dLong(summary.dataEnd)}</span>
-              </div>
-              <ul className="space-y-3">
-                {highlights.map((h) => (
-                  <li key={h.tag}>
-                    <Link href={h.href} className="group block rounded-2xl bg-white p-4 text-ink transition-transform hover:-translate-y-0.5">
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-wider" style={{ color: h.color === '#f5b21b' ? '#a76f00' : h.color }}>
-                        <span className="h-2 w-2 rounded-full" style={{ background: h.color }} />
-                        {h.tag}
-                      </span>
-                      <p className="mt-1 text-[16px] font-extrabold leading-snug">{h.title}</p>
-                      <p className="num mt-0.5 text-[13px] text-ink-2">{h.body}</p>
-                      <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-bold text-daun-700 group-hover:gap-2">
-                        Lihat analisis <IconArrowRight size={14} />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      {/* 2. Fitur */}
+      <section className="bg-[linear-gradient(180deg,#f7f9ee_0%,#edf4e6_74%,#d9efc9_100%)]">
+        <div className="mx-auto max-w-[1280px] px-5 pb-36 pt-12 lg:px-8">
+          <Reveal>
+            <h2 className="text-center text-[32px] text-[#12301f] sm:text-[40px]">Apa yang ada di PanganLens</h2>
+          </Reveal>
+          <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
+            {([
+              ['harga', 'Harga & prediksi', 'Kapan jual, kapan beli.'],
+              ['cuaca', 'Cuaca & tanam', 'Prakiraan 7 hari per kecamatan.'],
+              ['peta', 'Peta pangan', 'Lapak dan pelaku di sekitarmu.'],
+              ['lapak', 'Lapak panen', 'Unggah hasil panen sendiri.'],
+              ['skor', 'Skor ketahanan', 'Wilayah mana yang perlu dibantu.'],
+            ] as const).map(([icon, t, d], i) => (
+              <Reveal key={icon} delay={i * 80}>
+                <div className="lift flex h-full flex-col items-center rounded-[26px] bg-white/85 p-5 text-center shadow-[0_12px_30px_rgba(40,80,40,0.12)] ring-1 ring-white backdrop-blur">
+                  <ArtIcon name={icon} size={84} className="bob" />
+                  <h3 className="mt-4 text-[16px] font-extrabold text-[#12301f]">{t}</h3>
+                  <p className="mt-1 text-[13.5px] leading-snug text-[#455a4c]">{d}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* PAPAN HARGA */}
-      <section className="mx-auto max-w-[1280px] px-5 pt-14 lg:px-8">
-        <SectionHead eyebrow="Harga pokok hari ini" title="Papan harga realtime" sub="Harga rata-rata hari ini dibanding kemarin, langsung dari Panel Harga Pangan Bapanas. Pilih provinsi untuk melihat harga daerahmu." />
-        <div className="rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)]">
-          <PriceBoard compact />
-        </div>
-      </section>
-
-      {/* KOMODITAS */}
-      <section className="mx-auto max-w-[1280px] px-5 pt-16 lg:px-8">
-        <SectionHead
-          eyebrow="Pantauan nasional"
-          title="11 komoditas, satu pandangan"
-          sub="Rata-rata nasional 60 hari terakhir, prediksi 7 hari dari model, dan jumlah provinsi berisiko tinggi."
-        />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {summary.commodities.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/dasbor?c=${c.slug}`}
-              className="group rounded-[20px] border border-line bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-daun-600"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-[15px] font-bold text-ink">{c.name}</h3>
-                {c.high > 0 ? (
-                  <span className="rounded-full bg-high-soft px-2 py-0.5 text-[11px] font-bold text-high-ink">{c.high} tinggi</span>
-                ) : c.medium > 0 ? (
-                  <span className="rounded-full bg-mid-soft px-2 py-0.5 text-[11px] font-bold text-mid-ink">{c.medium} sedang</span>
-                ) : (
-                  <span className="rounded-full bg-low-soft px-2 py-0.5 text-[11px] font-bold text-low-ink">aman</span>
-                )}
-              </div>
-              <div className="mt-2 flex items-end justify-between gap-2">
-                <div>
-                  <div className="num text-[22px] font-extrabold leading-tight text-ink">{rp(c.national)}</div>
-                  <div className="num text-[12.5px] text-ink-3">
-                    30 hari <b className={c.nationalD30 > 0 ? 'text-high-ink' : 'text-low-ink'}>{pct(c.nationalD30)}</b> · prediksi{' '}
-                    <b className={(c.nationalF7 ?? 0) > 0 ? 'text-high-ink' : 'text-low-ink'}>{pct(c.nationalF7)}</b>
+      {/* 2b. Satu aksi, tiga layar */}
+      <section className="bg-[#d9efc9]">
+        <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 pb-40 pt-4 lg:grid-cols-12 lg:px-8">
+          <div className="relative h-[430px] lg:col-span-7">
+            {[
+              { slug: 'bawang-merah', t: 'Bawang merah', loc: 'Kandanghaur, Indramayu', price: 'Rp31.500', pct: 72, kg: '1,8 ton', cls: 'left-0 top-24 -rotate-6', delay: 0 },
+              { slug: 'beras-medium', t: 'Beras medium', loc: 'Kroya, Indramayu', price: 'Rp12.600', pct: 52, kg: '5 ton', cls: 'left-[28%] top-0 rotate-3', delay: 150 },
+              { slug: 'cabai-rawit-merah', t: 'Cabai rawit', loc: 'Gantar, Indramayu', price: 'Rp61.000', pct: 88, kg: '320 kg', cls: 'left-[34%] top-[190px] -rotate-2', delay: 300 },
+            ].map((c) => (
+              <Reveal key={c.t} delay={c.delay} className={`absolute w-[270px] sm:w-[300px] ${c.cls}`}>
+                <div className="lift rounded-[22px] bg-white p-3.5 shadow-[0_18px_40px_rgba(16,35,63,0.18)]">
+                  <div className="relative h-[110px] overflow-hidden rounded-[16px]"><CommodityArt slug={c.slug} /></div>
+                  <p className="mt-3 text-[17px] font-extrabold text-ink">{c.t}</p>
+                  <p className="text-[12.5px] text-ink-3">{c.loc}</p>
+                  <div className="mt-3 flex items-center justify-between text-[12.5px]">
+                    <span className="text-ink-3">Harga per kg</span>
+                    <b className="num text-daun-700">{c.price}</b>
+                  </div>
+                  <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-sunken">
+                    <div className="bar-grow h-full rounded-full" style={{ width: `${c.pct}%`, background: 'linear-gradient(90deg,#3a9a2c,#c9d93f)' }} />
+                  </div>
+                  <div className="mt-1.5 flex justify-between text-[12px] text-ink-3">
+                    <span>Stok tersedia</span>
+                    <b className="num text-daun-700">{c.kg}</b>
                   </div>
                 </div>
-                <Spark values={c.spark} width={92} height={34} color={c.nationalD30 > 0 ? '#e2562e' : '#13753a'} />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* CARA KERJA */}
-      <section className="mx-auto max-w-[1280px] px-5 pt-20 lg:px-8">
-        <SectionHead eyebrow="Cara kerja" title="Dari data tersebar menjadi keputusan" sub="Tiga lapis kecerdasan yang saling menyambung." />
-        <ol className="grid gap-4 md:grid-cols-3">
-          {[
-            {
-              n: '01',
-              t: 'Data Intelligence',
-              d: `Harga harian konsumen & produsen dari Panel Harga Pangan Bapanas (${summary.rows.toLocaleString('id-ID')} baris) digabung dengan curah hujan harian per provinsi, lalu dibersihkan dan diselaraskan.`,
-              icon: <IconChart />,
-            },
-            {
-              n: '02',
-              t: 'Predictive Intelligence',
-              d: 'Model gradient boosting memprediksi harga 1–14 hari dengan rentang keyakinan 80%, diuji terbuka terhadap baseline naif. Lonjakan tidak wajar ditandai otomatis.',
-              icon: <IconSpark />,
-            },
-            {
-              n: '03',
-              t: 'Action Intelligence',
-              d: 'Skor risiko 0–100 per wilayah, faktor penyebabnya, pemasok alternatif setelah ongkos angkut, dan tindakan per peran, dijelaskan oleh asisten AI.',
-              icon: <IconTruck />,
-            },
-          ].map((s) => (
-            <li key={s.n} className="rounded-[20px] border border-line bg-card p-6 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-daun-50 text-daun-700">{s.icon}</span>
-                <span className="num text-[28px] font-extrabold text-sunken">{s.n}</span>
-              </div>
-              <h3 className="mt-4 text-[18px] font-extrabold text-ink">{s.t}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{s.d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* PEMBEDA */}
-      <section className="mx-auto max-w-[1280px] px-5 pt-20 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <SectionHead eyebrow="Bukan sekadar dasbor" title="Platform pemantauan menampilkan. PanganLens memutuskan." />
-            <p className="-mt-4 text-[15px] leading-relaxed text-ink-2">
-              Panel harga pemerintah sudah ada dan sangat berharga. PanganLens berdiri di atasnya sebagai lapisan keputusan: memprediksi, menjelaskan, dan merekomendasikan.
-            </p>
+              </Reveal>
+            ))}
           </div>
-          <div className="overflow-hidden rounded-[20px] border border-line bg-card shadow-[var(--shadow-card)] lg:col-span-8">
-            <table className="w-full text-[14.5px]">
-              <thead>
-                <tr className="bg-sunken text-left">
-                  <th className="px-5 py-3 font-semibold text-ink-3">Platform pemantauan biasa</th>
-                  <th className="px-5 py-3 font-bold text-daun-700">PanganLens</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  ['Menampilkan harga hari ini', 'Memprediksi harga 14 hari ke depan + rentang keyakinan'],
-                  ['Menampilkan data per wilayah', 'Memberi skor risiko 0–100 dan faktor penyebabnya'],
-                  ['Menampilkan grafik', 'Menandai lonjakan tidak wajar dan menjelaskan polanya'],
-                  ['Menampilkan informasi', 'Merekomendasikan tindakan per peran dan pemasok alternatif'],
-                  ['Satu sumber data', 'Menggabungkan harga konsumen, produsen, dan curah hujan'],
-                ].map(([a, b]) => (
-                  <tr key={a} className="border-t border-line">
-                    <td className="px-5 py-3.5 text-ink-3">{a}</td>
-                    <td className="px-5 py-3.5 font-semibold text-ink">{b}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* PERSONA */}
-      <section className="mx-auto max-w-[1280px] px-5 pt-20 lg:px-8">
-        <SectionHead eyebrow="Untuk siapa" title="Satu data, empat keputusan berbeda" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { t: 'Pemerintah daerah', d: 'Peringatan dini untuk rapat TPID, operasi pasar, dan kerja sama antardaerah.', href: '/peta', cta: 'Buka peta risiko', icon: <IconMap /> },
-            { t: 'UMKM kuliner', d: 'Proyeksi biaya belanja bahan baku minggu depan dan kapan sebaiknya stok.', href: '/simulasi', cta: 'Simulasi belanja', icon: <IconBasket /> },
-            { t: 'Distributor', d: 'Provinsi pemasok termurah setelah ongkos angkut dan lintas laut.', href: '/distribusi', cta: 'Cari pemasok', icon: <IconTruck /> },
-            { t: 'Petani', d: 'Harga produsen vs konsumen dan arah harga untuk menentukan waktu jual.', href: '/dasbor', cta: 'Lihat rantai pasok', icon: <IconChart /> },
-          ].map((p) => (
-            <Link key={p.t} href={p.href} className="group rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] hover:border-daun-600">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-padi-soft text-padi-deep">{p.icon}</span>
-              <h3 className="mt-4 text-[16px] font-extrabold text-ink">{p.t}</h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{p.d}</p>
-              <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-daun-700 group-hover:gap-2">
-                {p.cta} <IconArrowRight size={14} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="mx-auto max-w-[1280px] px-5 pt-20 lg:px-8">
-        <div className="grad-hero relative overflow-hidden rounded-[28px] px-6 py-12 text-white sm:px-12">
-          <div className="dots absolute inset-0 opacity-50" aria-hidden />
-          <div className="relative flex flex-wrap items-center justify-between gap-6">
-            <div className="max-w-xl">
-              <h2 className="text-[28px] font-extrabold leading-tight sm:text-[34px]">Tanyakan apa saja tentang harga pangan.</h2>
-              <p className="mt-2 text-[15.5px] text-white/80">“Kenapa harga cabai di Jawa Barat naik?” “Pemasok bawang termurah untuk DKI?” Jawaban selalu disertai angka dari data.</p>
-            </div>
-            <ButtonLink href="/asisten" variant="padi" size="lg">
-              <IconChat size={18} /> Buka asisten AI
+          <Reveal className="lg:col-span-5">
+            <h2 className="text-[32px] leading-tight text-[#12301f] sm:text-[40px]">Satu aksi, tiga layar</h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-[#2f4a3a]">Petani mengunggah lapak panen, Pelaku Usaha langsung melihatnya di peta, Pemerintah melihat dampaknya di dasbor. Bukan tiga aplikasi, satu lingkaran keputusan.</p>
+            <ButtonLink href="/masuk?demo=1" variant="padi" size="lg" className="mt-7">
+              Masuk sebagai peran <IconArrowRight size={18} />
             </ButtonLink>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 3. Di bawah tanah: tiga peran */}
+      <section className="relative -mt-px overflow-hidden bg-[linear-gradient(180deg,#d9efc9_0%,#9a8a5a_9%,#4c2418_22%,#4c2418_78%,#2c2540_90%,#142447_100%)]">
+        {/* gambar tanah memudar di atas (ke rumput) dan di bawah (ke langit malam) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/l-akar.jpg" alt="" className="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.5)_6%,black_16%,black_74%,rgba(0,0,0,0.45)_88%,transparent_100%)]" />
+        <div className="absolute inset-x-0 top-[120px] bottom-[160px] bg-[linear-gradient(180deg,rgba(50,25,15,0)_0%,rgba(50,25,15,0.38)_22%,rgba(50,25,15,0.57)_73%,rgba(50,25,15,0.12)_100%)]" />
+        <div className="relative mx-auto max-w-[1280px] px-5 pb-52 pt-40 lg:px-8">
+          <Reveal>
+            <h2 className="text-center text-[34px] text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.45)] sm:text-[42px]">Tumbuh dari tiga akar</h2>
+            <p className="mx-auto mt-2 max-w-xl text-center text-[15.5px] text-white/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.5)]">Wilayah percontohan Kabupaten Indramayu, 31 kecamatan, lima komoditas.</p>
+          </Reveal>
+          <ol className="mt-10 grid gap-5 md:grid-cols-3">
+            {([
+              ['petani', 'Petani', 'Keputusan hari ini, cuaca desa, jendela tanam, lalu unggah lapak panen dengan satu formulir.'],
+              ['usaha', 'Pelaku Usaha', 'Lapak yang baru diunggah muncul di peta, lengkap dengan filter jarak, harga, dan tombol WhatsApp.'],
+              ['pemerintah', 'Pemerintah', 'Lapak aktif dan volume bertambah langsung, skor 5 pilar yang bisa dibongkar, serta saran intervensi.'],
+            ] as const).map(([icon, t, d], i) => (
+              <Reveal as="li" key={t} delay={i * 120}>
+                <Link href="/masuk?demo=1" className="lift group block h-full rounded-[26px] bg-white/80 p-6 shadow-[0_18px_40px_rgba(0,0,0,0.3)] ring-1 ring-white/70 backdrop-blur-md">
+                  <ArtIcon name={icon} size={72} />
+                  <h3 className="mt-5 text-[19px] font-extrabold text-[#12301f]">{t}</h3>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#35503f]">{d}</p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-[13.5px] font-bold text-daun-700 group-hover:gap-2">
+                    Coba <IconArrowRight size={14} />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 4. Ladang malam: komoditas */}
+      <section className="relative -mt-px overflow-hidden bg-[linear-gradient(180deg,#142447_0%,#1b3860_53%,#183c58_86%,#f6f5e9_100%)]">
+        <div className="absolute inset-x-0 bottom-0 h-[632px] [mask-image:linear-gradient(180deg,transparent_0%,black_30%)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/art/l-malam.jpg" alt="" className="h-full w-full object-cover object-bottom" />
+          <div className="absolute inset-0 bg-[rgba(14,50,104,0.66)]" />
+        </div>
+        <div className="absolute inset-x-0 top-0 h-[534px] bg-[linear-gradient(180deg,#182d52_0%,rgba(24,45,82,0.98)_20%,rgba(23,52,93,0.65)_47%,rgba(25,58,99,0.14)_76%,rgba(25,58,99,0)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-[300px] bg-[linear-gradient(180deg,rgba(246,245,233,0)_0%,rgba(246,245,233,0.05)_25%,rgba(246,245,233,0.25)_50%,rgba(246,245,233,0.65)_78%,#f6f5e9_100%)]" />
+        <div className="relative mx-auto max-w-[1280px] px-5 pb-[260px] pt-20 lg:px-8">
+          <Reveal>
+            <h2 className="text-center text-[32px] text-white sm:text-[40px]">Lima komoditas, dipantau tiap hari</h2>
+            <p className="mx-auto mt-2 max-w-xl text-center text-[15px] text-white/80">Rata-rata nasional terbaru dan perubahan 30 hari, dari Panel Harga Pangan Bapanas.</p>
+          </Reveal>
+          <div className="mt-9 grid grid-cols-2 gap-4 md:grid-cols-5">
+            {([
+              ['beras-medium', 'Beras', '#e0a31b'],
+              ['cabai-rawit-merah', 'Cabai rawit', '#e0372b'],
+              ['bawang-merah', 'Bawang merah', '#a23b8f'],
+              ['telur-ayam-ras', 'Telur ayam', '#f08a3a'],
+              ['minyakita', 'Minyak goreng', '#d9a800'],
+            ] as const).map(([slug, name, c], i) => (
+              <Reveal key={slug} delay={i * 90}>
+                <Link href="/masuk?demo=1" className="lift group relative block aspect-[3/4] overflow-hidden rounded-[26px] ring-1 ring-white/30" style={{ boxShadow: `0 16px 36px ${c}66` }}>
+                  <CommodityArt slug={slug} className="transition-transform duration-700 group-hover:scale-110" />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-14 text-white">
+                    <span className="block text-[16px] font-extrabold">{name}</span>
+                    {commodityBySlug.get(slug) && (
+                      <span className="num block text-[12.5px] font-semibold text-white/90">
+                        {rp(commodityBySlug.get(slug)!.national)} · 30 hari {pct(commodityBySlug.get(slug)!.nationalD30)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="absolute left-3 top-3 h-3 w-3 rounded-full ring-4 ring-white/70" style={{ background: c }} />
+                </Link>
+              </Reveal>
+            ))}
           </div>
+        </div>
+      </section>
+
+      {/* 5. Cara kerja + penutup */}
+      <section className="bg-[linear-gradient(180deg,#f6f5e9_0%,#f6f5e9_72%,#e7ebd9_100%)]">
+        <div className="mx-auto max-w-[1280px] px-5 pt-6 lg:px-8">
+          <Reveal>
+            <h2 className="text-center text-[32px] text-[#12301f] sm:text-[40px]">Dari data tersebar menjadi keputusan</h2>
+          </Reveal>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              { n: '01', t: 'Data Intelligence', d: `Harga harian konsumen dan produsen Bapanas (${summary.rows.toLocaleString('id-ID')} baris) digabung dengan curah hujan, lalu dibersihkan dan diselaraskan.`, icon: <IconChart /> },
+              { n: '02', t: 'Predictive Intelligence', d: 'Model memprediksi harga 7 sampai 14 hari dengan rentang keyakinan, diuji terbuka terhadap baseline. Lonjakan tidak wajar ditandai otomatis.', icon: <IconSpark /> },
+              { n: '03', t: 'Action Intelligence', d: 'Skor risiko per wilayah, faktor penyebabnya, pemasok alternatif setelah ongkos angkut, dan tindakan per peran.', icon: <IconTruck /> },
+            ].map((x, i) => (
+              <Reveal as="li" key={x.n} delay={i * 100}>
+                <div className="lift h-full rounded-[24px] bg-white p-6 shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-daun-50 text-daun-700">{x.icon}</span>
+                    <span className="num text-[28px] font-extrabold text-sunken">{x.n}</span>
+                  </div>
+                  <h3 className="mt-4 text-[18px] font-extrabold text-ink">{x.t}</h3>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{x.d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+        <div className="mx-auto max-w-[900px] px-5 pb-24 pt-20 text-center lg:px-8">
+          <Reveal>
+            <h2 className="text-[32px] text-[#12301f] sm:text-[40px]">Coba satu aksi, lihat tiga layar.</h2>
+            <p className="mt-3 text-[16px] text-[#455a4c]">Petani unggah panen, Pelaku Usaha melihatnya di peta, Pemerintah melihat dampaknya.</p>
+            <ButtonLink href="/masuk?demo=1" variant="padi" size="lg" className="mt-7">
+              Coba demo <IconArrowRight size={18} />
+            </ButtonLink>
+          </Reveal>
         </div>
       </section>
     </>
-  );
-}
-
-function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
-  return (
-    <div className="mb-6 max-w-3xl">
-      <p className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-daun-600">{eyebrow}</p>
-      <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight text-ink sm:text-[32px]">{title}</h2>
-      {sub && <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{sub}</p>}
-    </div>
   );
 }

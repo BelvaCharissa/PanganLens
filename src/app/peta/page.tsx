@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { readSelection, type SP } from '@/lib/params';
-import RiskMapView from './RiskMapView';
+import FoodMap from '@/components/map/FoodMap';
 
-export const metadata: Metadata = { title: 'Peta risiko pangan' };
-
-export default async function Page({ searchParams }: { searchParams: SP }) {
-  return <RiskMapView initial={await readSelection(searchParams)} />;
+export const metadata: Metadata = { title: 'Peta pangan Indramayu', description: 'Lapak panen dan pelaku pangan (pasar, UMKM, koperasi, toko tani, bank pangan) di Kabupaten Indramayu.' };
+export default function Page() {
+  return <FoodMap />;
 }

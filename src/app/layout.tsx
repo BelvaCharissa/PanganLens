@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import { Suspense } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import SiteHeader from '@/components/ui/SiteHeader';
-import SiteFooter from '@/components/ui/SiteFooter';
+import AppShell from '@/components/ui/AppShell';
 import './globals.css';
 
 // Satu keluarga huruf untuk semua teks (Plus Jakarta Sans, Tokotype); angka memakai tabular-nums.
 const jakarta = Plus_Jakarta_Sans({ variable: '--font-jakarta', subsets: ['latin'], display: 'swap' });
+
 
 export const metadata: Metadata = {
   title: {
@@ -15,20 +15,18 @@ export const metadata: Metadata = {
     template: '%s · PanganLens',
   },
   description:
-    'Prediksi harga pangan 7–14 hari, peta risiko 38 provinsi, rekomendasi pemasok, dan asisten AI berbasis data harian Panel Harga Pangan Bapanas.',
+    'Prediksi harga, peta lapak panen, dan skor ketahanan pangan untuk Petani, Pelaku Usaha, dan Pemerintah di Indramayu.',
 };
 
-export const viewport: Viewport = { themeColor: '#0a3d22' };
+export const viewport: Viewport = { themeColor: '#1c93ea' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<div className="h-16 border-b border-line" />}>
-          <SiteHeader />
+        <Suspense fallback={null}>
+          <AppShell>{children}</AppShell>
         </Suspense>
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
       </body>
     </html>
   );

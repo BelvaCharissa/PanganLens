@@ -14,23 +14,23 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #f7f8f2;
+  --color-paper: #edf6f9;
   --color-card: #ffffff;
-  --color-sunken: #eef2e6;
-  --color-line: rgba(16, 38, 26, 0.1);
-  --color-line-strong: rgba(16, 38, 26, 0.2);
-  --color-ink: #10261a;
-  --color-ink-2: #3b5245;
-  --color-ink-3: #63766a;
+  --color-sunken: #e1eff6;
+  --color-line: rgba(60, 40, 30, 0.1);
+  --color-line-strong: rgba(60, 40, 30, 0.2);
+  --color-ink: #10233f;
+  --color-ink-2: #39485f;
+  --color-ink-3: #66728a;
 
-  --color-daun-950: #052616;
-  --color-daun-900: #0a3d22;
-  --color-daun-800: #0e5a30;
-  --color-daun-700: #13753a;
-  --color-daun-600: #2e9e2a;
+  --color-daun-950: #0b3a20;
+  --color-daun-900: #104a29;
+  --color-daun-800: #176133;
+  --color-daun-700: #1d7a3c;
+  --color-daun-600: #3a9a2c;
   --color-daun-100: rgba(46, 158, 42, 0.12);
-  --color-daun-50: #edf6e8;
-  --color-limau: #8fd11a;
+  --color-daun-50: #eef6e3;
+  --color-limau: #a8cf3a;
 
   --color-padi: #f5b21b;
   --color-padi-deep: #a86d00;
@@ -47,6 +47,15 @@
   --color-high: #d7402b;
   --color-high-soft: #fbe4df;
   --color-high-ink: #a3291a;
+
+  --color-sky-600: #1272cc;
+  --color-sky-500: #1c93ea;
+  --color-sky-300: #7cc8f5;
+  --color-sky-100: #e3f3fd;
+  --color-barn: #b8403a;
+  --color-soil: #7a3f39;
+  --color-coral: #ec6a3a;
+  --font-serif: var(--font-sans);
 
   --radius-xs: 6px;
   --radius-sm: 8px;
@@ -77,6 +86,12 @@ h3 {
   text-wrap: balance;
   letter-spacing: -0.02em;
 }
+/* judul besar memakai serif ala referensi Farmvest; h3 ke bawah tetap sans */
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
 p {
   text-wrap: pretty;
 }
@@ -91,15 +106,25 @@ table {
   outline-offset: 2px;
 }
 
+/* satu gradien utama untuk semua tombol aksi: hijau daun ke kuning-limau, sesuai palet logo */
 .grad-padi {
-  background-image: linear-gradient(135deg, #ffd56a 0%, #f5b21b 55%, #ec9a0c 100%);
-  color: #2a1c00;
+  background-image: linear-gradient(100deg, #1d7a3c 0%, #4aa52e 55%, #9cc93a 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(29, 122, 60, 0.35);
 }
 .grad-hero {
   background-image:
-    radial-gradient(110% 80% at 100% 0%, rgba(245, 178, 27, 0.22) 0%, rgba(245, 178, 27, 0) 55%),
-    radial-gradient(80% 70% at 0% 100%, rgba(143, 209, 26, 0.2) 0%, rgba(143, 209, 26, 0) 60%),
-    linear-gradient(160deg, #0a3d22 0%, #052616 60%, #0e5a30 100%);
+    radial-gradient(80% 60% at 85% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #1272cc 0%, #1c93ea 60%, #44aef0 100%);
+}
+.grad-sky {
+  background-image: linear-gradient(180deg, #1584dc 0%, #35a2ee 38%, #8ed1f6 72%, #d7effc 100%);
+}
+.grad-soil {
+  background-color: #7a3f39;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.16) 2px, transparent 2.5px), radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 2px);
+  background-size: 46px 46px, 31px 31px;
+  background-position: 0 0, 14px 18px;
 }
 .grad-soft {
   background-image:
@@ -206,4 +231,263 @@ input[type='range'].range::-moz-range-thumb {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* panel kaca terang di atas peta (pola ApiRimba: kaca, blur, bayangan lembut) */
+.glass {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(16, 38, 26, 0.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+.glass-dark {
+  background: rgba(6, 38, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+}
+.ps-popup .maplibregl-popup-content {
+  color: var(--color-ink);
+}
+@keyframes flash-pop {
+  0% {
+    background-color: rgba(245, 178, 27, 0.35);
+    transform: scale(1.02);
+  }
+  100% {
+    background-color: transparent;
+    transform: none;
+  }
+}
+.flash-pop {
+  animation: flash-pop 900ms ease-out;
+}
+
+/* ---------- gerak ---------- */
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+@keyframes tractor-drive {
+  0% {
+    transform: translate(0, 0);
+  }
+  48% {
+    transform: translate(300px, 26px) scale(1.12);
+  }
+  50% {
+    transform: translate(300px, 26px) scale(-1.12, 1.12);
+  }
+  98% {
+    transform: translate(0, 0) scale(-1, 1);
+  }
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.cloud {
+  animation: cloud-drift var(--d, 80s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+.tractor {
+  animation: tractor-drive 22s ease-in-out infinite;
+}
+.sway {
+  transform-origin: 50% 100%;
+  animation: sway var(--d, 4s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.bob {
+  animation: bob var(--d, 6s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bar-grow {
+  transform-origin: left center;
+  animation: grow-x 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.tilt-card {
+  transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 400ms;
+}
+.tilt-card:hover {
+  transform: rotate(0deg) translateY(-8px) scale(1.02) !important;
+  box-shadow: var(--shadow-float);
+}
+.page-in {
+  animation: rise 420ms ease-out both;
+}
+.lift {
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 160ms;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-float);
+}
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  animation: ring 1.8s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* penanda foto di peta */
+.ps-photo-pin {
+  --c: #1d7a3c;
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  background: var(--img) center / cover, var(--c);
+  box-shadow: 0 0 0 3px var(--c), 0 8px 18px rgba(10, 30, 50, 0.35);
+  cursor: pointer;
+  animation: pin-pop 520ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  transition: transform 220ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.ps-photo-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 12px;
+  height: 12px;
+  background: var(--c);
+  border-right: 3px solid #fff;
+  border-bottom: 3px solid #fff;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 0 0 4px 0;
+  z-index: -1;
+}
+.ps-photo-pin:hover {
+  transform: translateY(-4px) scale(1.14);
+}
+.ps-photo-pin.is-sel {
+  transform: translateY(-6px) scale(1.3);
+  z-index: 5;
+}
+.ps-photo-pin.is-sel::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 999px;
+  border: 3px solid var(--c);
+  animation: ring 1.6s ease-out infinite;
+}
+@keyframes pin-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.3);
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07) translateY(-1%);
+  }
+}
+.kenburns {
+  animation: kenburns 22s ease-in-out infinite alternate;
+}
+
+/* teks hero: bayangan berlapis supaya terbaca di atas ilustrasi tanpa mengubah warna teks maupun latar */
+.hero-text {
+  text-shadow: 0 1px 2px rgba(6, 40, 90, 0.55), 0 4px 18px rgba(6, 40, 90, 0.5), 0 0 40px rgba(6, 40, 90, 0.35);
+}
+.hero-scrim {
+  background: radial-gradient(60% 55% at 50% 42%, rgba(8, 50, 110, 0.38) 0%, rgba(8, 50, 110, 0.16) 55%, transparent 80%);
+}
+
+/* latar dashboard: biru kabut #EDF6F9 dengan cahaya tipis di sekitar judul yang mengikuti cuaca */
+@property --glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0);
+}
+.app-main {
+  background-color: #edf6f9;
+  --glow: rgba(190, 220, 235, 0.55);
+  transition: --glow 700ms ease;
+}
+.app-main[data-tone='cerah'] {
+  --glow: rgba(255, 233, 186, 0.75);
+}
+.app-main[data-tone='berawan'] {
+  --glow: rgba(205, 222, 236, 0.75);
+}
+.app-main[data-tone='hujan'] {
+  --glow: rgba(160, 196, 224, 0.65);
+}
+.app-main[data-tone='lebat'] {
+  --glow: rgba(139, 166, 203, 0.6);
+}
+.app-glow {
+  background: radial-gradient(900px 420px at 28% 0%, var(--glow), transparent 72%);
 }

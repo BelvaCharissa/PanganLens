@@ -16,7 +16,7 @@ const SIZE: Record<Size, string> = {
   lg: 'h-13 px-7 text-base gap-2',
 };
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-daun-700 text-white hover:bg-daun-800',
+  primary: 'grad-padi hover:-translate-y-px hover:brightness-105',
   padi: 'grad-padi hover:brightness-105',
   secondary: 'bg-card text-ink border border-line-strong hover:bg-sunken',
   ghost: 'text-ink-2 hover:bg-daun-100 hover:text-ink',
@@ -35,7 +35,7 @@ export function ButtonLink({ variant = 'primary', size = 'md', className = '', .
 /* ---------- Card ---------- */
 export function Card({ className = '', children, ...rest }: ComponentProps<'section'>) {
   return (
-    <section {...rest} className={`rounded-[20px] border border-line bg-card p-5 shadow-[var(--shadow-card)] ${className}`}>
+    <section {...rest} className={`rounded-[24px] border border-line bg-card p-5 shadow-[var(--shadow-card)] ${className}`}>
       {children}
     </section>
   );

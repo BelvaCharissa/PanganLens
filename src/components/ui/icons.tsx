@@ -8,7 +8,7 @@ const base = (size = 20, rest: SVGProps<SVGSVGElement>) => ({
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.8,
+  strokeWidth: 2,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   'aria-hidden': true,
@@ -117,3 +117,92 @@ export const IconLeaf = ({ size, ...r }: P) => (
     <path d="M5 19c3-4 6-6 10-8" />
   </svg>
 );
+
+export const IconChevron = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
+export const IconPin = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </svg>
+);
+export const IconPlus = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+export const IconCheck = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+export const IconLayers = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M12 4l9 5-9 5-9-5 9-5z" />
+    <path d="M3 14l9 5 9-5" />
+  </svg>
+);
+export const IconWhatsapp = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 18.8L4 20z" />
+    <path d="M9.2 9.2c.3 2 2.3 4 4.4 4.6l1.1-1.2-1.7-.9-.7.6c-.8-.4-1.5-1.1-1.9-1.9l.6-.7-.8-1.7-1 1.2z" />
+  </svg>
+);
+export const IconUser = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <circle cx="12" cy="8" r="3.5" />
+    <path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5" />
+  </svg>
+);
+export const IconTrash = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+  </svg>
+);
+export const IconCamera = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M4 8h3l1.5-2h7L17 8h3v11H4z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </svg>
+);
+export const IconWheat = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M12 21V9M12 9c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4zM12 9c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4zM12 14c-2.5 0-4-1.6-4-4M12 14c2.5 0 4-1.6 4-4" />
+  </svg>
+);
+export const IconShield = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M12 3l7 3v5.5c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6l7-3z" />
+    <path d="M9 12l2.2 2.2L15.5 10" />
+  </svg>
+);
+export const IconPlay = ({ size, ...r }: P) => (
+  <svg {...base(size, r)}>
+    <path d="M8 5l11 7-11 7V5z" />
+  </svg>
+);
+
+/**
+ * Lencana ikon bulat bergaya referensi Farmvest: lingkaran putih lembut dengan ikon dua nada
+ * (hijau daun dan emas) di dalamnya. Dipakai di semua kartu, menu, dan langkah.
+ */
+const BADGE = {
+  daun: 'text-daun-700 bg-white',
+  padi: 'text-[#c98a0c] bg-white',
+  sky: 'text-sky-600 bg-white',
+  coral: 'text-coral bg-white',
+  onDark: 'text-white bg-white/15',
+} as const;
+export function IconBadge({ children, tone = 'daun', size = 44, className = '' }: { children: React.ReactNode; tone?: keyof typeof BADGE; size?: number; className?: string }) {
+  return (
+    <span
+      className={`inline-grid shrink-0 place-items-center rounded-full ring-1 ring-black/5 ${tone === 'onDark' ? '' : 'shadow-[0_6px_16px_rgba(16,35,63,0.14),inset_0_-3px_0_rgba(0,0,0,0.04)]'} ${BADGE[tone]} ${className}`}
+      style={{ width: size, height: size }}
+    >
+      {children}
+    </span>
+  );
+}
