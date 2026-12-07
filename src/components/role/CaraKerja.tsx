@@ -24,38 +24,38 @@ interface Langkah {
 
 const LANGKAH: Record<Role, Langkah[]> = {
   petani: [
-    { t: 'Selamat datang, Petani', d: 'Ini cara kerja PanganLens untukmu, langkah demi langkah. Buka lagi kapan saja lewat tombol "Cara kerja" di menu kiri.' },
-    { t: 'Cek cuaca di lokasimu', target: 'cuaca', d: 'Bagian paling atas memberi tahu apakah hari ini aman ke sawah, sesuai lokasimu sekarang. Kalau tertulis hujan petir, tunda kerja di lahan terbuka.' },
-    { t: 'Pintasan harian', target: 'kpi', d: 'Tiga kartu ini merangkum lapakmu, pesanan masuk, dan harga. Tekan salah satunya untuk langsung ke bagian itu.' },
-    { t: 'Pesanan masuk', target: 'pembeli', d: 'Pelaku Usaha yang memesan lapakmu muncul di sini, lengkap dengan jumlah dan total harga. Tekan Konfirmasi atau Tolak.' },
-    { t: 'Dengarkan lonceng', target: 'lonceng', d: 'Lonceng memberi tahu saat ada pesanan baru dan saat komoditasmu bisa dijual, disertai bunyi cring. Bunyinya bisa dimatikan di dalamnya.' },
-    { t: 'Baca keputusan hari ini', target: 'keputusan', d: 'Pilih komoditas, lalu baca sarannya: jual lebih awal, tahan, atau jual bertahap, lengkap dengan alasan dan kisaran harga.' },
-    { t: 'Lapak panenmu', target: 'lapak-saya', d: 'Semua lapakmu ada di sini beserta statusnya: tersedia, dipesan, terjual, atau kedaluwarsa. Tiap lapak diberi tahu apakah harganya sudah pas.' },
-    { t: 'Unggah panen', target: 'aksi-utama', d: 'Tekan tombol ini untuk memasang lapak supaya Pelaku Usaha bisa memesannya. Isi komoditas, tanggal panen, jumlah, harga per kg, kecamatan, desa, dan foto.', href: '/petani/lapak/baru', cta: 'Unggah panen' },
-    { t: 'Kalender tanam dan panen', target: 'kalender', d: 'Tombol ini selalu ikut di layar saat kamu menggulir. Tekan untuk melihat bulan tanam dan panen tiap komoditas.' },
-    { t: 'Cuaca dan jendela tanam', target: 'nav-/cuaca', d: 'Buka Cuaca & tanam untuk prakiraan 7 hari, jendela tanam, dan kalender 12 bulan.', href: '/cuaca', cta: 'Buka Cuaca & tanam' },
-    { t: 'Lihat harga petani lain', target: 'nav-/peta', d: 'Peta pangan menunjukkan lapak petani lain beserta harganya, jadi kamu tahu harga lapakmu tinggi atau rendah.', href: '/peta', cta: 'Buka peta' },
+    { t: 'Selamat datang, Petani', d: 'Panduan singkat ini menjelaskan isi beranda satu per satu. Tekan Lanjut untuk pindah. Kotak ini bisa digeser kalau menutupi tulisan. Buka lagi kapan saja lewat tombol "Cara kerja" di menu kiri.' },
+    { t: 'Cuaca hari ini', target: 'cuaca', d: 'Di sini ada saran apakah hari ini aman untuk ke sawah, sesuai lokasimu. Contoh: kalau ada hujan petir, jangan bekerja di lahan terbuka dulu.' },
+    { t: 'Ringkasan harian', target: 'kpi', d: 'Kartu-kartu ini merangkum: berapa hasil panenmu yang sedang dijual, pesanan yang perlu kamu jawab, harga cabai hari ini, dan cuaca. Tekan kartunya untuk melihat detail.' },
+    { t: 'Pesanan dari pembeli', target: 'pembeli', d: 'Kalau ada Pelaku Usaha (warung, katering, toko) yang ingin membeli hasil panenmu, pesanannya muncul di sini. Tekan "Terima pesanan" kalau setuju, atau "Tolak" lalu pilih alasannya supaya pembeli tahu.' },
+    { t: 'Tombol lonceng', target: 'lonceng', d: 'Lonceng berbunyi dan memberi tanda merah saat ada pesanan baru, atau saat harga sedang bagus untuk menjual. Suaranya bisa dimatikan dari dalam lonceng.' },
+    { t: 'Kapan sebaiknya menjual?', target: 'keputusan', d: 'Pilih komoditasmu. Kotak ini memberi saran: jual sekarang, jual sedikit-sedikit, atau tahan dulu, beserta alasannya dan perkiraan harga minggu depan.' },
+    { t: 'Hasil panen saya', target: 'lapak-saya', d: 'Semua hasil panen yang kamu jual ada di sini. Warna kartunya berbeda per status: Tersedia (belum ada yang pesan), Dipesan (sudah ada pembeli, tekan "Sudah terjual" setelah dibayar), Terjual, atau Kedaluwarsa (lewat 7 hari).' },
+    { t: 'Jual hasil panen baru', target: 'aksi-utama', d: 'Tekan tombol ini untuk menjual hasil panen. Isi jenis panen, jumlah kg, harga per kg, lokasi, dan foto. Setelah itu pembeli bisa melihat dan memesannya.', href: '/petani/lapak/baru', cta: 'Unggah hasil panen' },
+    { t: 'Kalender tanam', target: 'kalender', d: 'Tombol hijau di pojok kanan bawah ini selalu ada. Tekan untuk melihat bulan apa waktunya menanam dan memanen tiap komoditas.' },
+    { t: 'Cuaca seminggu', target: 'nav-/cuaca', d: 'Menu Cuaca & tanam berisi prakiraan cuaca 7 hari dan saran waktu tanam.', href: '/cuaca', cta: 'Buka Cuaca & tanam' },
+    { t: 'Harga jual petani lain', target: 'nav-/peta', d: 'Menu Peta pangan menunjukkan hasil panen petani lain beserta harganya. Dari situ kamu tahu harga jualmu terlalu mahal atau terlalu murah.', href: '/peta', cta: 'Buka peta' },
   ],
   usaha: [
-    { t: 'Selamat datang, Pelaku Usaha', d: 'Ini cara kerja PanganLens untuk belanja stok yang lebih hemat. Buka lagi lewat tombol "Cara kerja" di menu kiri.' },
-    { t: 'Pintasan harian', target: 'kpi', d: 'Tiga kartu ini merangkum pesananmu, lapak yang tersedia, dan harga. Tekan salah satunya untuk langsung ke bagian itu.' },
-    { t: 'Baca keputusan hari ini', target: 'keputusan', d: 'Kartu ini menyarankan "Beli stok sekarang", "Tunggu", atau "Beli seperlunya" berdasarkan prediksi harga 7 hari, beserta alasannya.' },
-    { t: 'Pesan lapak petani', target: 'lapak-terbaru', d: 'Lapak yang baru diunggah petani muncul di sini. Tekan "Pesan lapak ini", isi berapa kg, lalu kirim. Petani akan mengonfirmasi atau menolak.' },
-    { t: 'Pantau pesananmu', target: 'permintaan', d: 'Pesanan terbarumu ada di sini beserta statusnya: menunggu konfirmasi, dikonfirmasi, atau ditolak.' },
-    { t: 'Dengarkan lonceng', target: 'lonceng', d: 'Lonceng memberi tahu saat petani mengonfirmasi atau menolak pesananmu, disertai bunyi cring.' },
-    { t: 'Semua pesananmu', target: 'nav-/usaha/pesanan', d: 'Di Pesanan saya ada daftar lengkap: jumlah, total harga, status, dan tombol WhatsApp setelah pesananmu dikonfirmasi.', href: '/usaha/pesanan', cta: 'Buka Pesanan saya' },
-    { t: 'Bandingkan harga di peta', target: 'nav-/peta', d: 'Peta pangan menampilkan harga tiap lapak, plus harga termurah, rata-rata, dan termahal, supaya kamu tahu mana yang paling wajar.', href: '/peta', cta: 'Buka peta' },
-    { t: 'Cek harga yang pas', target: 'nav-/prediksi', d: 'Harga & prediksi menunjukkan perkiraan 7 atau 14 hari dan kisaran harga beli yang wajar.', href: '/prediksi', cta: 'Lihat prediksi' },
+    { t: 'Selamat datang, Pelaku Usaha', d: 'Di PanganLens kamu bisa membeli hasil panen langsung dari petani Indramayu. Tekan Lanjut untuk pindah. Kotak ini bisa digeser kalau menutupi tulisan.' },
+    { t: 'Ringkasan harian', target: 'kpi', d: 'Kartu-kartu ini merangkum pesananmu yang menunggu jawaban petani, pesanan yang sudah diterima, stok panen yang bisa dibeli, dan harga cabai hari ini. Tekan kartunya untuk melihat detail.' },
+    { t: 'Kapan sebaiknya membeli?', target: 'keputusan', d: 'Pilih komoditas. Kotak ini memberi saran: beli stok sekarang, beli seperlunya, atau tunda beli karena harga akan turun, beserta alasannya.' },
+    { t: 'Pesanan saya', target: 'permintaan', d: 'Pesanan terbarumu ada di sini beserta statusnya: menunggu jawaban petani, diterima, atau ditolak. Kalau ditolak, alasannya dari petani ikut tampil.' },
+    { t: 'Beli dari petani', target: 'lapak-terbaru', d: 'Hasil panen yang baru diunggah petani muncul di sini. Tekan "Pesan panen ini", isi berapa kg, lalu kirim. Petani akan menerima atau menolak pesananmu.' },
+    { t: 'Tombol lonceng', target: 'lonceng', d: 'Lonceng memberi tahu saat petani menerima atau menolak pesananmu.' },
+    { t: 'Semua pesanan', target: 'nav-/usaha/pesanan', d: 'Menu Pesanan saya berisi semua pesananmu. Setelah petani menerima, ada tombol WhatsApp untuk mengatur waktu pengambilan barang dengan petani.', href: '/usaha/pesanan', cta: 'Buka Pesanan saya' },
+    { t: 'Cari stok di peta', target: 'nav-/peta', d: 'Menu Peta pangan menampilkan semua hasil panen petani beserta harga dan jaraknya darimu, jadi kamu bisa memilih yang paling murah atau paling dekat.', href: '/peta', cta: 'Buka peta' },
+    { t: 'Harga beli yang wajar', target: 'nav-/prediksi', d: 'Menu Harga beli menunjukkan perkiraan harga minggu depan dan batas harga yang wajar untuk kamu tawar.', href: '/prediksi', cta: 'Lihat harga' },
   ],
   pemerintah: [
-    { t: 'Selamat datang, Pemerintah', d: 'Ini cara kerja PanganLens untuk memantau wilayah rawan dan pasokan. Buka lagi kapan saja lewat tombol "Cara kerja" di menu kiri.' },
-    { t: 'Angka pasokan', target: 'kpi', d: 'Lapak aktif, volume, dan jumlah petani, serta pasokan per komoditas. Angkanya bertambah saat petani mengunggah panen.' },
-    { t: 'Peta wilayah prioritas', target: 'peta-prioritas', d: 'Warna kecamatan menunjukkan skor ketahanan pangannya. Titik foto adalah lapak panen aktif. Tekan satu kecamatan untuk melihat rinciannya.' },
-    { t: 'Lima kecamatan prioritas', target: 'prioritas', d: 'Kecamatan dengan skor terendah beserta pilar yang paling lemah. Tekan satu untuk memperbesar petanya.' },
-    { t: 'Langkah berikutnya', target: 'langkah', d: 'Untuk kecamatan yang dipilih, di sini ada jalur dari rawan sampai membaik: periksa pilar lemah, lakukan intervensi, hubungkan pasokan, lalu pantau skornya.' },
-    { t: 'Peta dan skor satu tempat', target: 'nav-/pemerintah/peta-skor', d: 'Peta & skor menampilkan skor ketahanan tiap kecamatan beserta langkah berikutnya. Peta pangan terpisah, untuk melihat lapak dan harganya.', href: '/pemerintah/peta-skor', cta: 'Buka Peta & skor' },
-    { t: 'Telusuri skor lengkap', target: 'aksi-utama', d: 'Pilih cakupan Jawa Barat atau kecamatan Indramayu, lalu tekan satu wilayah untuk melihat lima pilar penyusun skornya.', href: '/skor', cta: 'Buka skor' },
-    { t: 'Pantau harga', target: 'nav-/prediksi', d: 'Harga & prediksi membantu menyiapkan operasi pasar lebih awal.', href: '/prediksi', cta: 'Lihat prediksi' },
+    { t: 'Selamat datang, Pemerintah', d: 'PanganLens membantu memantau pasokan pangan dan wilayah yang rawan di Indramayu. Tekan Lanjut untuk pindah. Kotak ini bisa digeser kalau menutupi tulisan.' },
+    { t: 'Angka pasokan', target: 'kpi', d: 'Berapa stok panen yang sedang dijual petani, total beratnya, dan jumlah petaninya. Tekan satu komoditas (misalnya Beras) untuk membuka ringkasan penjualannya per bulan dan per kecamatan.' },
+    { t: 'Peta wilayah prioritas', target: 'peta-prioritas', d: 'Warna tiap kecamatan menunjukkan skor ketahanan pangannya (0-100): oranye paling rawan, hijau tua paling aman. Gambar bulat adalah stok panen petani. Tekan satu kecamatan untuk melihat penjelasannya.' },
+    { t: 'Kecamatan prioritas', target: 'prioritas', d: 'Lima kecamatan dengan skor terendah, artinya paling perlu dibantu lebih dulu. Tekan salah satunya untuk melihat kenapa skornya rendah.' },
+    { t: 'Rencana perbaikan', target: 'langkah', d: 'Untuk kecamatan yang dipilih, ada empat langkah: cari aspek yang paling lemah, jalankan program bantuan, sambungkan dengan stok panen terdekat, lalu pantau skornya.' },
+    { t: 'Peta & skor', target: 'nav-/pemerintah/peta-skor', d: 'Menu Peta & skor menampilkan skor semua kecamatan dalam satu peta.', href: '/pemerintah/peta-skor', cta: 'Buka Peta & skor' },
+    { t: 'Rincian skor', target: 'aksi-utama', d: 'Pilih wilayah untuk melihat lima aspek penyusun skornya, misalnya cukup tidaknya pangan dan terjangkau tidaknya harga.', href: '/skor', cta: 'Buka skor' },
+    { t: 'Pantau harga pangan', target: 'nav-/prediksi', d: 'Menu Pantau harga menunjukkan komoditas yang harganya melewati batas harga pemerintah (HAP) atau diperkirakan melonjak, supaya operasi pasar bisa disiapkan lebih awal.', href: '/prediksi', cta: 'Pantau harga' },
   ],
 };
 
@@ -71,12 +71,20 @@ export function CaraKerja() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const [drag, setDrag] = useState({ x: 0, y: 0 });
+  const [geser, setGeser] = useState(false);
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const el = useRef<HTMLElement | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
 
   const langkah = role ? LANGKAH[role] : [];
   const step = langkah[i];
+
+  /* langkah baru: kotak kembali ke posisi otomatisnya */
+  useEffect(() => {
+    setDrag({ x: 0, y: 0 });
+  }, [i]);
 
   useEffect(() => {
     opened.current = open;
@@ -216,6 +224,9 @@ export function CaraKerja() {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
 
+  // kotak panduan diletakkan di sisi layar yang tidak tertutup bagian yang disorot
+  const posisi: 'atas' | 'bawah' | 'tengah' = !rect ? 'tengah' : rect.top + rect.height / 2 > vh / 2 ? 'atas' : 'bawah';
+
   const sorot = rect
     ? { left: Math.max(6, rect.left - 8), top: Math.max(6, rect.top - 8), width: Math.min(vw - 12, rect.width + 16), height: Math.min(vh - 12, rect.height + 16) }
     : null;
@@ -227,18 +238,37 @@ export function CaraKerja() {
       ) : (
         <div aria-hidden className="absolute inset-0 bg-[rgba(10,30,20,0.66)]" />
       )}
-      <div className="pointer-events-none fixed inset-0 grid place-items-center p-4">
+      <div className={`pointer-events-none fixed inset-0 flex justify-center p-4 ${posisi === 'atas' ? 'items-start pt-6' : posisi === 'bawah' ? 'items-end pb-6' : 'items-center'}`}>
       <div
         ref={card}
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest('button, a')) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          dragRef.current = { sx: e.clientX, sy: e.clientY, ox: drag.x, oy: drag.y };
+          setGeser(true);
+        }}
+        onPointerMove={(e) => {
+          if (!dragRef.current) return;
+          setDrag({
+            x: dragRef.current.ox + (e.clientX - dragRef.current.sx),
+            y: dragRef.current.oy + (e.clientY - dragRef.current.sy),
+          });
+        }}
+        onPointerUp={() => { dragRef.current = null; setGeser(false); }}
+        onPointerCancel={() => { dragRef.current = null; setGeser(false); }}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ck-judul"
-        className="page-in pointer-events-auto max-h-[calc(100dvh-32px)] w-full overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5"
-        style={{ maxWidth: CARD_W }}
+        className="page-in pointer-events-auto max-h-[calc(100dvh-32px)] w-full cursor-grab touch-none select-none overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5 active:cursor-grabbing"
+        style={{ maxWidth: CARD_W, transform: `translate(${drag.x}px, ${drag.y}px)`, transition: geser ? 'none' : 'transform 200ms ease' }}
+        title="Tahan dan geser kotak ini kalau menutupi bagian yang dijelaskan"
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[13.5px] font-extrabold text-daun-700">Cara kerja · {ROLE_LABEL[role]} · {i + 1} dari {langkah.length}</p>
+          <p className="flex items-center gap-2 text-[13.5px] font-extrabold text-daun-700">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><circle cx="8" cy="6" r="1.8" /><circle cx="16" cy="6" r="1.8" /><circle cx="8" cy="12" r="1.8" /><circle cx="16" cy="12" r="1.8" /><circle cx="8" cy="18" r="1.8" /><circle cx="16" cy="18" r="1.8" /></svg>
+            Langkah {i + 1} dari {langkah.length} · {ROLE_LABEL[role]}
+          </p>
           <button onClick={tutup} aria-label="Tutup panduan" className="-mr-2 -mt-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-sunken"><IconClose size={18} /></button>
         </div>
         <h2 id="ck-judul" className="mt-1 text-[20px] font-extrabold leading-snug text-[#12301f]">{step.t}</h2>

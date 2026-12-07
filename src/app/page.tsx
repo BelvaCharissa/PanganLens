@@ -26,8 +26,7 @@ export default function Home() {
         ))}
         {/* kabut di belakang teks agar judul, tombol, dan angka terbaca */}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_46%_at_50%_58%,rgba(238,246,238,0.55)_0%,rgba(238,246,238,0.34)_45%,rgba(238,246,238,0)_100%)]" />
-        <div aria-hidden className="cloud pointer-events-none absolute left-[8%] top-[52%] h-24 w-[46%] rounded-full bg-white/30 blur-[36px]" style={{ ['--d' as string]: '90s', ['--delay' as string]: '-20s' }} />
-        <div aria-hidden className="cloud pointer-events-none absolute left-[40%] top-[66%] h-28 w-[52%] rounded-full bg-white/28 blur-[44px]" style={{ ['--d' as string]: '120s', ['--delay' as string]: '-70s' }} />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[50%] h-[34%] bg-[radial-gradient(ellipse_60%_50%_at_45%_50%,rgba(255,255,255,0.32)_0%,rgba(255,255,255,0)_100%)]" />
         <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pt-[150px] text-center lg:px-8">
           <Reveal>
             <span className="bob mx-auto grid h-16 w-16 place-items-center rounded-full bg-white shadow-[0_10px_30px_rgba(16,35,63,0.2)]">
@@ -38,14 +37,14 @@ export default function Home() {
             <h1 className="mx-auto mt-6 max-w-3xl text-[40px] font-extrabold leading-[1.06] text-[#12301f] sm:text-[58px]">Dari lahan sampai piring, data jadi keputusan.</h1>
           </Reveal>
           <Reveal delay={200}>
-            <p className="mx-auto mt-4 max-w-xl text-[17px] font-semibold leading-relaxed text-[#1c3a2a]">PanganLens menghubungkan Petani, Pelaku Usaha, dan Pemerintah di Indramayu: prediksi harga yang jujur soal akurasinya, peta lapak panen, dan skor ketahanan pangan yang bisa ditelusuri.</p>
+            <p className="mx-auto mt-4 max-w-xl text-[17px] font-semibold leading-relaxed text-[#1c3a2a]">PanganLens menghubungkan Petani, Pelaku Usaha, dan Pemerintah di Indramayu: prediksi harga yang jujur soal akurasinya, peta stok panen petani, dan skor ketahanan pangan yang bisa ditelusuri.</p>
           </Reveal>
           <Reveal delay={300}>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <ButtonLink href="/masuk?demo=1" variant="padi" size="lg">
                 Coba demo <IconArrowRight size={18} />
               </ButtonLink>
-              <Link href="/masuk" className="inline-flex h-13 items-center rounded-full bg-white/80 px-7 text-base font-semibold text-[#12301f] shadow-[0_8px_22px_rgba(16,35,63,0.14)] backdrop-blur transition-transform hover:-translate-y-0.5">
+              <Link href="/masuk" className="inline-flex h-13 items-center rounded-full bg-white/90 px-7 text-base font-semibold text-[#12301f] shadow-[0_8px_22px_rgba(16,35,63,0.14)] transition-transform duration-300 hover:-translate-y-0.5">
                 Masuk
               </Link>
             </div>
@@ -78,12 +77,12 @@ export default function Home() {
             {([
               ['harga', 'Harga & prediksi', 'Kapan jual, kapan beli.'],
               ['cuaca', 'Cuaca & tanam', 'Prakiraan 7 hari per kecamatan.'],
-              ['peta', 'Peta pangan', 'Lapak dan pelaku di sekitarmu.'],
-              ['lapak', 'Lapak panen', 'Unggah hasil panen sendiri.'],
+              ['peta', 'Peta pangan', 'Stok panen dan pelaku pangan terdekat.'],
+              ['lapak', 'Jual hasil panen', 'Unggah hasil panen sendiri.'],
               ['skor', 'Skor ketahanan', 'Wilayah mana yang perlu dibantu.'],
             ] as const).map(([icon, t, d], i) => (
               <Reveal key={icon} delay={i * 80}>
-                <div className="lift flex h-full flex-col items-center rounded-[26px] bg-white/85 p-5 text-center shadow-[0_12px_30px_rgba(40,80,40,0.12)] ring-1 ring-white backdrop-blur">
+                <div className="lift flex h-full flex-col items-center rounded-[26px] bg-white/95 p-5 text-center shadow-[0_12px_30px_rgba(40,80,40,0.12)] ring-1 ring-white">
                   <ArtIcon name={icon} size={84} className="bob" />
                   <h3 className="mt-4 text-[16px] font-extrabold text-[#12301f]">{t}</h3>
                   <p className="mt-1 text-[13.5px] leading-snug text-[#455a4c]">{d}</p>
@@ -125,7 +124,7 @@ export default function Home() {
           </div>
           <Reveal className="lg:col-span-5">
             <h2 className="text-[32px] leading-tight text-[#12301f] sm:text-[40px]">Satu aksi, tiga layar</h2>
-            <p className="mt-3 text-[16px] leading-relaxed text-[#2f4a3a]">Petani mengunggah lapak panen, Pelaku Usaha langsung melihatnya di peta, Pemerintah melihat dampaknya di dasbor. Bukan tiga aplikasi, satu lingkaran keputusan.</p>
+            <p className="mt-3 text-[16px] leading-relaxed text-[#2f4a3a]">Petani mengunggah hasil panennya, Pelaku Usaha langsung melihatnya di peta, Pemerintah melihat dampaknya di dasbor. Bukan tiga aplikasi, satu lingkaran keputusan.</p>
             <ButtonLink href="/masuk?demo=1" variant="padi" size="lg" className="mt-7">
               Masuk sebagai peran <IconArrowRight size={18} />
             </ButtonLink>
@@ -146,12 +145,12 @@ export default function Home() {
           </Reveal>
           <ol className="mt-10 grid gap-5 md:grid-cols-3">
             {([
-              ['petani', 'Petani', 'Keputusan hari ini, cuaca desa, jendela tanam, lalu unggah lapak panen dengan satu formulir.'],
-              ['usaha', 'Pelaku Usaha', 'Lapak yang baru diunggah muncul di peta, lengkap dengan filter jarak, harga, dan tombol WhatsApp.'],
-              ['pemerintah', 'Pemerintah', 'Lapak aktif dan volume bertambah langsung, skor 5 pilar yang bisa dibongkar, serta saran intervensi.'],
+              ['petani', 'Petani', 'Keputusan hari ini, cuaca desa, jendela tanam, lalu unggah hasil panen untuk dijual dengan satu formulir.'],
+              ['usaha', 'Pelaku Usaha', 'Hasil panen yang baru diunggah petani muncul di peta, lengkap dengan jarak, harga, dan tombol pesan.'],
+              ['pemerintah', 'Pemerintah', 'Stok panen dan volume pasokan bertambah langsung, skor 5 pilar yang bisa dibongkar, serta saran intervensi.'],
             ] as const).map(([icon, t, d], i) => (
               <Reveal as="li" key={t} delay={i * 120}>
-                <Link href="/masuk?demo=1" className="lift group block h-full rounded-[26px] bg-white/80 p-6 shadow-[0_18px_40px_rgba(0,0,0,0.3)] ring-1 ring-white/70 backdrop-blur-md">
+                <Link href="/masuk?demo=1" className="lift group block h-full rounded-[26px] bg-white/92 p-6 shadow-[0_18px_40px_rgba(0,0,0,0.3)] ring-1 ring-white/70">
                   <ArtIcon name={icon} size={72} />
                   <h3 className="mt-5 text-[19px] font-extrabold text-[#12301f]">{t}</h3>
                   <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#35503f]">{d}</p>

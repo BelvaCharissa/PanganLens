@@ -17,6 +17,8 @@ import { useSearchParams } from 'next/navigation';
 import { BAND, bandOf } from '@/lib/score';
 import { bandColor, kecamatanAreas, scoreAll, weakest } from '@/lib/score-data';
 import { gmapsRute } from '@/lib/gmaps';
+import { BAND_ARTI, PILAR_AWAM } from '@/lib/score-explain';
+import { BackButton } from '@/components/ui/BackButton';
 import { KECAMATAN, LAPAK_COMMODITIES, distKm, kecByName, titikLapak } from '@/lib/wilayah';
 
 /** Peta pangan Indramayu: lapak panen + pelaku pangan, dengan filter komoditas, jarak, dan harga. */
@@ -33,7 +35,10 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
   const [maxKm, setMaxKm] = useState(60);
   const [sort, setSort] = useState<'jarak' | 'harga'>('jarak');
   const [base, setBase] = useState<BaseMap>('satelit');
-  const [origin, setOrigin] = useState('Indramayu');
+  // lokasi asal = kecamatan tempat pengguna berada (dari akunnya), dipakai untuk menghitung jarak
+  const kecAkun = d?.users.find((u) => u.name === session?.name)?.kecamatan ?? (session?.role === 'petani' ? 'Sliyeg' : session?.role === 'usaha' ? 'Indramayu' : null);
+  const [originPilih, setOrigin] = useState<string | null>(null);
+  const origin = originPilih ?? (kecAkun && kecByName.has(kecAkun) ? kecAkun : 'Indramayu');
   const [sel, setSel] = useState<string | null>(null);
   const [legenda, setLegenda] = useState(false);
   const [selArea, setSelArea] = useState<string | null>(skorOnly ? awal : null);
@@ -61,8 +66,9 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
         const t = titikLapak(l.id, k);
         out.push({ id: l.id, lon: t.lon, lat: t.lat, color: KOMODITAS_COLOR[l.komoditas], r: 9, img: artSrc(l.komoditas), label: `${shortName(l.komoditas)} · ${l.jumlah.toLocaleString('id-ID')} kg`, sub: `${rp(l.harga)}/kg · ${l.desa}, ${l.kecamatan}` });
       });
+    if (!skorOnly && session?.role !== 'pemerintah') out.push({ id: 'asal', lon: o.lon, lat: o.lat, color: '#1c93ea', r: 8, label: 'Kamu di sini', sub: `Kecamatan ${origin}` });
     return out;
-  }, [layers, lapak]);
+  }, [layers, lapak, o, origin, skorOnly, session?.role]);
 
   const selLapak = lapak.find((x) => x.l.id === sel);
   const selPelaku = PELAKU.find((p) => p.id === sel);
@@ -84,20 +90,21 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
     lapak.forEach(({ l }) => m.set(l.komoditas, [...(m.get(l.komoditas) ?? []), l.harga]));
     return [...m.entries()].map(([slug, hs]) => ({ slug, n: hs.length, min: Math.min(...hs), max: Math.max(...hs), avg: hs.reduce((a, b) => a + b, 0) / hs.length }));
   }, [lapak]);
-  const focus = skorMode ? (areaK ? { lon: areaK.lon, lat: areaK.lat, zoom: 10.5 } : null) : selLapak?.k ? { lon: selLapak.k.lon, lat: selLapak.k.lat, zoom: 11.5 } : selPelaku ? { lon: selPelaku.lon, lat: selPelaku.lat, zoom: 12 } : null;
+  const focus = skorMode ? (areaK ? { lon: areaK.lon, lat: areaK.lat, zoom: 10.5 } : null) : selLapak?.k ? { lon: selLapak.k.lon, lat: selLapak.k.lat, zoom: 11.5 } : selPelaku ? { lon: selPelaku.lon, lat: selPelaku.lat, zoom: 12 } : originPilih ? { lon: o.lon, lat: o.lat, zoom: 10.6 } : null;
 
   const panel = (
     <div className="space-y-4">
       {skorMode ? (
     <div className="space-y-4">
+      <BackButton fallback="/pemerintah" />
       <div>
         <p className="text-[14px] font-bold text-sky-700">Peta & skor</p>
-        <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">Skor ketahanan kecamatan</h1>
-        <p className="mt-1 text-[13.5px] text-ink-2">Tekan kecamatan di peta atau di daftar untuk melihat langkah berikutnya.</p>
+        <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">Skor ketahanan pangan tiap kecamatan</h1>
+        <p className="mt-1 text-[13.5px] text-ink-2">Skor 0–100: makin rendah, makin perlu dibantu. Tekan kecamatan di peta atau di daftar untuk melihat penjelasan dan langkah berikutnya.</p>
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-semibold text-ink-2" aria-label="Legenda skor">
+      <ul className="space-y-1 text-[13px] text-ink-2" aria-label="Arti warna">
         {[...BAND].reverse().map((b) => (
-          <li key={b.key} className="flex items-center gap-1.5"><span className="h-3 w-5 rounded" style={{ background: b.color }} /> {b.label}</li>
+          <li key={b.key} className="flex items-center gap-2"><span className="h-3 w-5 shrink-0 rounded" style={{ background: b.color }} /> <b className="text-ink">{b.label}</b> {BAND_ARTI[b.key]}</li>
         ))}
       </ul>
       {areaSel && areaSel.result.total != null && (
@@ -110,12 +117,12 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
             const w = weakest(areaSel);
             return w ? (
               <>
-                <p className="mt-2 text-[14px] text-ink-2">Pilar terlemah: <b className="text-ink">{w.pillar}</b></p>
+                <p className="mt-2 text-[14px] text-ink-2">Aspek paling lemah: <b className="text-ink">{PILAR_AWAM[w.pillar].nama}</b> (skor {Math.round(w.score)}), yaitu {PILAR_AWAM[w.pillar].arti}.</p>
                 <p className="mt-1 text-[14px] leading-relaxed text-ink-2"><b className="text-ink">Langkah berikutnya:</b> {w.advice}</p>
               </>
             ) : null;
           })()}
-          <Link href={`/skor?k=${encodeURIComponent(areaSel.name)}`} className={buttonClass('primary', 'md', 'mt-3 w-full')}>Buka skor ketahanan lengkap</Link>
+          <Link href={`/skor?k=${encodeURIComponent(areaSel.name)}`} className={buttonClass('primary', 'md', 'mt-3 w-full')}>Lihat rincian skor lengkap</Link>
         </div>
       )}
       <ol className="space-y-1.5">
@@ -137,9 +144,10 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
       ) : (
     <div className="space-y-4">
       <div>
-        <p className="text-[14px] font-bold text-sky-600">{focusLapak ? 'Cari lapak panen' : 'Peta pangan'}</p>
-        <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">{d ? `${lapak.length} lapak tersedia` : 'Memuat…'}</h1>
-        <p className="mt-1 text-[13px] text-ink-3">Kabupaten Indramayu</p>
+        {session?.role && <BackButton fallback={`/${session.role}`} className="mb-3" />}
+        <p className="text-[14px] font-bold text-sky-600">{focusLapak ? 'Cari stok panen' : 'Peta pangan'}</p>
+        <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">{d ? `${lapak.length} hasil panen dijual petani` : 'Memuat…'}</h1>
+        <p className="mt-1 text-[13px] text-ink-3">Kabupaten Indramayu. Tekan gambar bulat di peta untuk melihat detailnya.</p>
       </div>
       <div className="flex flex-wrap gap-1.5">
         <CommodityChip label="Semua" selected={!komod} onSelect={() => setKomod(null)} />
@@ -148,56 +156,70 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
         ))}
       </div>
       {harga.length > 0 && (
-        <div data-tour="harga-sekitar" className="rounded-2xl bg-daun-50 p-3.5">
-          <p className="text-[13.5px] font-extrabold text-ink">Harga di lapak sekitar</p>
-          <ul className="mt-2 space-y-2">
-            {harga.map((h) => (
-              <li key={h.slug} className="flex items-center gap-2.5">
-                <KomoditasDot slug={h.slug} size={12} />
-                <span className="w-24 shrink-0 text-[13.5px] font-bold text-ink">{shortName(h.slug)}</span>
-                <span className="num min-w-0 flex-1 text-[13px] text-ink-2">
-                  <b className="text-low-ink">{rp(h.min)}</b> · rata-rata <b className="text-ink">{rp(Math.round(h.avg / 100) * 100)}</b> · <b className="text-high-ink">{rp(h.max)}</b>
-                </span>
-                <span className="num text-[12.5px] text-ink-3">{h.n} lapak</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[12.5px] text-ink-3">Termurah · rata-rata · termahal per kg, dari lapak yang tampil.</p>
+        <div data-tour="harga-sekitar" className="rounded-2xl bg-white p-3.5 ring-1 ring-black/5">
+          <p className="text-[14px] font-extrabold text-ink">{session?.role === 'usaha' ? 'Harga jual petani di peta ini' : 'Harga jual petani lain di peta ini'}</p>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-ink-3">
+            {session?.role === 'petani' ? 'Bandingkan dengan harga jualmu sendiri. ' : session?.role === 'usaha' ? 'Pakai sebagai patokan saat menawar. ' : ''}Harga per kg, dari {lapak.length} hasil panen yang tampil.
+          </p>
+          <div className="mt-2.5 overflow-hidden rounded-xl ring-1 ring-black/5">
+            <div className="grid grid-cols-[1fr_repeat(3,minmax(0,0.9fr))] bg-sunken px-2.5 py-1.5 text-[11.5px] font-bold text-ink-2">
+              <span>Komoditas</span>
+              <span className="text-right text-low-ink">Termurah</span>
+              <span className="text-right">Rata-rata</span>
+              <span className="text-right text-high-ink">Termahal</span>
+            </div>
+            <ul className="divide-y divide-black/5">
+              {harga.map((h) => (
+                <li key={h.slug} className="grid grid-cols-[1fr_repeat(3,minmax(0,0.9fr))] items-center px-2.5 py-2">
+                  <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold text-ink">
+                    <KomoditasDot slug={h.slug} size={10} /> <span className="truncate">{shortName(h.slug)}</span>
+                  </span>
+                  <span className="num text-right text-[12.5px] font-bold text-low-ink">{rp(h.min)}</span>
+                  <span className="num text-right text-[12.5px] font-bold text-ink">{rp(Math.round(h.avg / 100) * 100)}</span>
+                  <span className="num text-right text-[12.5px] font-bold text-high-ink">{rp(h.max)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
       <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-[11.5px] font-semibold uppercase tracking-wider text-ink-3">Dari kecamatan</span>
-          <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="h-10 rounded-xl border border-line-strong bg-card px-3 text-[13.5px] font-semibold">
-            {KECAMATAN.map((k) => (
-              <option key={k.id}>{k.name}</option>
-            ))}
-          </select>
+        <label className="col-span-2 flex flex-col gap-1">
+          <span className="text-[13px] font-bold text-ink">Kamu berada di kecamatan mana?</span>
+          <span className="text-[12px] leading-snug text-ink-3">Untuk menghitung jarak ke tiap hasil panen. Kecamatanmu ditandai garis tebal di peta; bisa juga dipilih dengan menekan peta.</span>
+          <span className="relative mt-1 block">
+            <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="h-11 w-full appearance-none rounded-xl border border-line-strong bg-card pl-3.5 pr-10 text-[14px] font-semibold text-ink outline-none focus:border-daun-600 focus:ring-2 focus:ring-daun-600/25">
+              {KECAMATAN.map((k) => (
+                <option key={k.id}>{k.name}</option>
+              ))}
+            </select>
+            <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-2"><path d="m6 9 6 6 6-6" /></svg>
+          </span>
         </label>
-        <div className="flex flex-col gap-1">
-          <span className="text-[11.5px] font-semibold uppercase tracking-wider text-ink-3">Urutkan</span>
-          <Segmented size="sm" label="Urutan" value={sort} onChange={setSort} options={[{ value: 'jarak', label: 'Jarak' }, { value: 'harga', label: 'Harga' }]} />
+        <div className="col-span-2 flex flex-col gap-1">
+          <span className="text-[12.5px] font-bold text-ink-2">Urutkan dari</span>
+          <Segmented size="sm" label="Urutan" value={sort} onChange={setSort} options={[{ value: 'jarak', label: 'Paling dekat' }, { value: 'harga', label: 'Paling murah' }]} />
         </div>
         <label className="col-span-2 flex flex-col gap-1">
-          <span className="flex justify-between text-[11.5px] font-semibold uppercase tracking-wider text-ink-3">
-            Jarak maksimum <b className="num normal-case text-ink">{maxKm >= 60 ? 'semua' : `${maxKm} km`}</b>
+          <span className="flex justify-between text-[12.5px] font-bold text-ink-2">
+            Tampilkan yang berjarak paling jauh <b className="num text-ink">{maxKm >= 60 ? 'semua jarak' : `${maxKm} km`}</b>
           </span>
           <input type="range" className="range" min={5} max={60} step={5} value={maxKm} onChange={(e) => setMaxKm(Number(e.target.value))} aria-label="Jarak maksimum (km)" />
         </label>
       </div>
       <div className="flex gap-4 text-[13px] font-semibold text-ink-2">
         <label className="inline-flex items-center gap-2">
-          <input type="checkbox" checked={layers.lapak} onChange={(e) => setLayers((l) => ({ ...l, lapak: e.target.checked }))} className="h-4 w-4 accent-[#13753a]" /> Lapak
+          <input type="checkbox" checked={layers.lapak} onChange={(e) => setLayers((l) => ({ ...l, lapak: e.target.checked }))} className="h-4 w-4 accent-[#13753a]" /> Hasil panen petani
         </label>
         <label className="inline-flex items-center gap-2">
-          <input type="checkbox" checked={layers.pelaku} onChange={(e) => setLayers((l) => ({ ...l, pelaku: e.target.checked }))} className="h-4 w-4 accent-[#13753a]" /> Pelaku pangan
+          <input type="checkbox" checked={layers.pelaku} onChange={(e) => setLayers((l) => ({ ...l, pelaku: e.target.checked }))} className="h-4 w-4 accent-[#13753a]" /> Pasar, koperasi & toko
         </label>
       </div>
 
       {!d ? (
         <Skeleton className="h-40" />
       ) : lapak.length === 0 ? (
-        <p className="rounded-2xl bg-sunken p-4 text-[13.5px] text-ink-2">Tidak ada lapak yang cocok. Perluas jarak atau pilih semua komoditas.</p>
+        <p className="rounded-2xl bg-sunken p-4 text-[13.5px] text-ink-2">Tidak ada hasil panen yang cocok. Geser batas jarak lebih jauh atau pilih &ldquo;Semua&rdquo; komoditas.</p>
       ) : (
         <ul className="space-y-2.5">
           {lapak.map(({ l, km }) => (
@@ -215,7 +237,7 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
   return (
     <main className="relative h-[calc(100dvh-var(--topbar,0px))] min-h-[640px] overflow-hidden">
       <div className="absolute inset-0">
-        <AreaMap scope="kecamatan" fills={skorMode ? skorFills : TIPO_FILL} labels={skorMode ? skorLabels : undefined} pins={skorMode ? [] : pins} selectedPin={sel} onSelectPin={setSel} selectedArea={skorMode ? selArea : undefined} onSelectArea={skorMode ? setSelArea : undefined} base={base} focus={focus} padding={{ left: 0 }} />
+        <AreaMap scope="kecamatan" fills={skorMode ? skorFills : TIPO_FILL} labels={skorMode ? skorLabels : undefined} pins={skorMode ? [] : pins} selectedPin={sel} onSelectPin={(id) => id !== 'asal' && setSel(id)} selectedArea={skorMode ? selArea : origin} onSelectArea={skorMode ? setSelArea : setOrigin} base={base} focus={focus} padding={{ left: 0 }} />
       </div>
       <div className="absolute right-[60px] top-4 z-20">
         <div className="glass inline-flex items-center gap-1 rounded-full p-1 shadow-[var(--shadow-float)]">
@@ -290,7 +312,7 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
         <ul className="space-y-1 text-ink-2">
           {LAPAK_COMMODITIES.map((c) => (
             <li key={c.slug} className="flex items-center gap-2">
-              <KomoditasDot slug={c.slug} size={11} /> Lapak {c.short.toLowerCase()}
+              <KomoditasDot slug={c.slug} size={11} /> Panen {c.short.toLowerCase()}
             </li>
           ))}
           {(Object.keys(PELAKU_TIPE) as PelakuTipe[]).map((t) => (

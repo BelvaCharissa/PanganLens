@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { navHistory } from '@/lib/nav-history';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import { Logo } from './Logo';
@@ -22,7 +23,7 @@ type Item = { href: string; label: string; icon: ArtIconName };
 const ROLE_ITEMS: Record<Role, Item[]> = {
   petani: [
     { href: '/petani', label: 'Beranda', icon: 'petani' },
-    { href: '/petani/lapak', label: 'Lapak panen', icon: 'lapak' },
+    { href: '/petani/lapak', label: 'Hasil panen saya', icon: 'lapak' },
   ],
   usaha: [
     { href: '/usaha', label: 'Beranda', icon: 'usaha' },
@@ -56,7 +57,13 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
   const router = useRouter();
   const { session, logout } = useSession();
   const role = session?.role ?? null;
-  const items = [...(role ? ROLE_ITEMS[role] : []), ...COMMON.filter((c) => !(role === 'pemerintah' && c.href === '/cuaca')).map((c) => (role === 'pemerintah' && c.href === '/peta' ? { ...c, label: 'Peta pangan' } : c)).concat(role === 'pemerintah' ? [{ href: '/pemerintah/peta-skor', label: 'Peta & skor', icon: 'skor' as const }] : [])];
+  // Cuaca & tanam hanya untuk Petani (Pelaku Usaha dan Pemerintah tidak menanam); label harga mengikuti tujuan tiap peran
+  const HARGA_LABEL: Record<Role, string> = { petani: 'Harga jual', usaha: 'Harga beli', pemerintah: 'Pantau harga' };
+  const items = [
+    ...(role ? ROLE_ITEMS[role] : []),
+    ...COMMON.filter((c) => !(role !== 'petani' && c.href === '/cuaca')).map((c) => (role && c.href === '/prediksi' ? { ...c, label: HARGA_LABEL[role] } : c)),
+    ...(role === 'pemerintah' ? [{ href: '/pemerintah/peta-skor', label: 'Peta & skor', icon: 'skor' as const }] : []),
+  ];
   const on = (h: string) => (h === '/petani' || h === '/usaha' || h === '/pemerintah' ? path === h : path === h || path.startsWith(`${h}/`));
 
   return (
@@ -124,6 +131,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const tone = useTone();
+  useEffect(() => {
+    navHistory.catat();
+  }, [path]);
   const isPublic = PUBLIC.includes(path);
   if (AUTH.includes(path)) return <main id="konten" tabIndex={-1} className="flex-1">{children}</main>;
 

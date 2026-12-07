@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { COOKIE, ROLE_HOME, safeNext, verify, type Role } from '@/lib/session';
 
 /** Awalan halaman yang hanya boleh dibuka satu peran. Diperiksa di server, bukan sekadar disembunyikan di menu. */
-const AREA: Record<string, Role> = { '/petani': 'petani', '/usaha': 'usaha', '/pemerintah': 'pemerintah' };
+const AREA: Record<string, Role> = { '/petani': 'petani', '/usaha': 'usaha', '/pemerintah': 'pemerintah', '/cuaca': 'petani' };
 /** Halaman aplikasi lain: boleh semua peran, tetapi wajib masuk dulu. */
 const NEED_LOGIN = ['/peta', '/skor', '/cuaca', '/prediksi', '/beranda'];
 

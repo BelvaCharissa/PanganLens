@@ -104,8 +104,8 @@ export function NotifUsaha() {
             <header className="flex items-start gap-3 px-5 pb-3 pt-5">
               <span className="grad-padi grid h-12 w-12 shrink-0 place-items-center rounded-full"><BellIcon /></span>
               <div className="min-w-0 flex-1">
-                <h2 id="notif-usaha-judul" className="text-[20px] font-extrabold leading-tight text-[#12301f]">{baru ? 'Kabar pesananmu!' : 'Notifikasi pesanan'}</h2>
-                <p className="text-[14.5px] text-ink-2">{ok ? `${ok} pesanan dikonfirmasi petani` : 'Belum ada pesanan yang dikonfirmasi'}</p>
+                <h2 id="notif-usaha-judul" className="text-[20px] font-extrabold leading-tight text-[#12301f]">{baru ? 'Ada jawaban dari petani' : 'Notifikasi pesanan'}</h2>
+                <p className="text-[14.5px] text-ink-2">{ok ? `${ok} pesanan diterima petani` : 'Belum ada pesanan yang diterima'}</p>
               </div>
               <button onClick={tutup} aria-label="Tutup notifikasi" className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-sunken"><IconClose size={18} /></button>
             </header>
@@ -119,6 +119,7 @@ export function NotifUsaha() {
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-extrabold text-ink">{p.petaniNama}</p>
                       <p className="num text-[14px] text-ink-2">{demoName(p.komoditas)} · {p.jumlah.toLocaleString('id-ID')} kg · Rp{(p.jumlah * p.harga).toLocaleString('id-ID')}</p>
+                      {p.status === 'ditolak' && <p className="mt-0.5 text-[13px] font-semibold text-high-ink">Alasan: {p.alasanTolak || 'Tidak menuliskan alasan'}</p>}
                     </div>
                     <span className={`rounded-full px-2.5 py-1 text-[13px] font-extrabold ${PERMINTAAN_TAG[p.status]}`}>{PERMINTAAN_LABEL[p.status]}</span>
                   </Link>

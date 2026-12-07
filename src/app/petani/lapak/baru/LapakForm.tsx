@@ -70,7 +70,7 @@ export default function LapakForm() {
   const label = 'text-[12.5px] font-semibold text-ink-2';
   return (
     <div className="mx-auto max-w-[820px] px-5 py-8 lg:px-8">
-      <PageHead eyebrow="Lapak baru" title="Unggah lapak panen" sub="Isi sekali, langsung tampil di peta pembeli. Tidak ada pembayaran di aplikasi; kesepakatan dilakukan antar pihak." />
+      <PageHead eyebrow="Jual hasil panen" title="Unggah hasil panen" back="/petani" sub="Isi formulir ini sekali. Hasil panenmu langsung tampil di peta Pelaku Usaha dan bisa mereka pesan. Pembayaran dilakukan langsung antara kamu dan pembeli, tidak lewat aplikasi." />
       <form onSubmit={submit} className="mt-6 grid gap-5 rounded-[24px] bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)] p-6 shadow-[var(--shadow-card)] sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
           <span className={label}>Komoditas</span>
@@ -95,15 +95,15 @@ export default function LapakForm() {
           <input inputMode="numeric" value={harga} onChange={(e) => setHarga(e.target.value.replace(/\D/g, ''))} placeholder={ref ? String(Math.round(ref / 100) * 100) : ''} required className={input} />
           {ref && (
             <span className="text-[12px] text-ink-3">
-              Harga pas {rp(Math.round(ref * 0.97 / 100) * 100)}–{rp(Math.round(ref * 1.05 / 100) * 100)}/kg (acuan Jawa Barat {rp(ref)}){' '}
+              Saran harga: {rp(Math.round(ref * 0.97 / 100) * 100)}–{rp(Math.round(ref * 1.05 / 100) * 100)}/kg, sesuai harga pasar Jawa Barat hari ini ({rp(ref)}).{' '}
               <button type="button" onClick={() => setHarga(String(Math.round(ref / 100) * 100))} className="font-bold text-daun-700 hover:underline">
-                pakai
+                Pakai harga pasar
               </button>
             </span>
           )}
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className={label}>Kecamatan</span>
+          <span className={label}>Kecamatan lokasi panen</span>
           <select value={kec} onChange={(e) => setKec(e.target.value)} className={input}>
             {KECAMATAN.map((c) => (
               <option key={c.id}>{c.name}</option>
@@ -111,7 +111,7 @@ export default function LapakForm() {
           </select>
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className={label}>Desa</span>
+          <span className={label}>Desa lokasi panen</span>
           <input value={desa} onChange={(e) => setDesa(e.target.value)} maxLength={60} placeholder="mis. Sliyeg Lor" required className={input} />
         </label>
         <div className="sm:col-span-2">
@@ -119,7 +119,7 @@ export default function LapakForm() {
           <label className="mt-1.5 flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-line-strong p-4 hover:border-daun-600">
             {foto ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={foto} alt="Pratinjau foto lapak" className="h-20 w-20 rounded-xl object-cover" />
+              <img src={foto} alt="Pratinjau foto hasil panen" className="h-20 w-20 rounded-xl object-cover" />
             ) : (
               <span className="grid h-20 w-20 place-items-center rounded-xl bg-sunken text-ink-3">
                 <IconCamera size={26} />
@@ -133,7 +133,7 @@ export default function LapakForm() {
         </div>
         <label className="flex items-start gap-3 sm:col-span-2">
           <input type="checkbox" checked={bagi} onChange={(e) => setBagi(e.target.checked)} className="mt-1 h-5 w-5 accent-[#13753a]" />
-          <span className="text-[13.5px] leading-relaxed text-ink-2">Bagikan tombol WhatsApp ke Pelaku Usaha. Kontak hanya dibagikan atas pilihanmu; Pemerintah tidak melihat kontak.</span>
+          <span className="text-[13.5px] leading-relaxed text-ink-2"><b className="text-ink">Bagikan nomor WhatsApp-ku ke pembeli.</b> Pelaku Usaha bisa mengirim pesan WhatsApp ke kamu untuk bertanya stok atau mengatur waktu pengambilan. Pemerintah tidak melihat nomormu.</span>
         </label>
         {err && (
           <p role="alert" className="rounded-xl bg-high-soft px-3.5 py-2.5 text-[13.5px] font-semibold text-high-ink sm:col-span-2">
@@ -142,10 +142,10 @@ export default function LapakForm() {
         )}
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
           <Button type="submit" size="lg">
-            Unggah lapak
+            Unggah hasil panen
           </Button>
           <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3">
-            <IconInfo size={14} /> Lapak berlaku 7 hari lalu kedaluwarsa otomatis.
+            <IconInfo size={14} /> Tampil di peta selama 7 hari, lalu otomatis disembunyikan (kedaluwarsa).
           </span>
         </div>
       </form>

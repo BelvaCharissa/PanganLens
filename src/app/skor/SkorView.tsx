@@ -5,7 +5,9 @@ import { useMemo, useState } from 'react';
 import AreaMap, { type BaseMap } from '@/components/map/AreaMap';
 import { IconLayers } from '@/components/ui/icons';
 import { Segmented } from '@/components/ui/primitives';
-import { BAND, PILLARS, PILLAR_KEYS, bandOf, type PillarKey } from '@/lib/score';
+import { BackButton } from '@/components/ui/BackButton';
+import { BAND_ARTI, PILAR_AWAM } from '@/lib/score-explain';
+import { BAND, PILLAR_KEYS, bandOf, type PillarKey } from '@/lib/score';
 import { gmapsUrl } from '@/lib/gmaps';
 import { INDICATORS, LANGKAH, bandColor, kabupatenAreas, kecamatanAreas, scoreAll, shown, type Scored } from '@/lib/score-data';
 import { kecByName } from '@/lib/wilayah';
@@ -48,33 +50,36 @@ ${Math.round(shown(a, pillar) as number)}`])), [areas, pillar]);
 
   const panel = (
     <div className="space-y-4">
+      <BackButton fallback="/pemerintah" />
       <div>
         <p className="text-[14px] font-bold text-sky-600">Skor ketahanan pangan</p>
         <h1 className="mt-1 text-[22px] font-extrabold leading-tight text-ink">{scope === 'jabar' ? '27 kabupaten/kota Jawa Barat' : '31 kecamatan Indramayu'}</h1>
         <div className="mt-2.5">
           <Segmented size="sm" label="Cakupan" value={scope} onChange={(v) => (setScope(v), setSel(null))} options={[{ value: 'jabar', label: 'Jawa Barat' }, { value: 'kecamatan', label: 'Kec. Indramayu' }]} />
         </div>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">Skor 0–100 menunjukkan seberapa tahan pangan sebuah wilayah, digabung dari lima aspek. Makin rendah, makin perlu dibantu. Tekan wilayah di peta atau di daftar untuk rinciannya.</p>
       </div>
       <div className="grid grid-cols-4 gap-2">
         {[...BAND].reverse().map((b) => (
           <div key={b.key} className="rounded-2xl p-2.5 text-center" style={{ background: b.soft }}>
             <p className="num text-[22px] font-extrabold leading-none" style={{ color: b.ink }}>{counts[b.key] ?? 0}</p>
-            <p className="mt-1 text-[10.5px] font-bold uppercase tracking-wide" style={{ color: b.ink }}>{b.label}</p>
+            <p className="mt-1 text-[11px] font-bold leading-tight" style={{ color: b.ink }}>{b.label}</p>
           </div>
         ))}
       </div>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Pilar">
         {(['total', ...PILLAR_KEYS] as const).map((p) => (
           <button key={p} role="radio" aria-checked={pillar === p} onClick={() => setPillar(p)} className={`h-8 rounded-full px-3 text-[12.5px] font-bold ${pillar === p ? 'bg-daun-700 text-white' : 'bg-sunken text-ink-2 hover:text-ink'}`}>
-            {p === 'total' ? 'Total' : PILLARS[p].label}
+            {p === 'total' ? 'Skor total' : PILAR_AWAM[p].nama}
           </button>
         ))}
       </div>
+      <p className="-mt-2 text-[12.5px] text-ink-3">{pillar === 'total' ? 'Gabungan lima aspek dengan bobot sama.' : `Aspek ${PILAR_AWAM[pillar].nama.toLowerCase()}: ${PILAR_AWAM[pillar].arti}.`}</p>
 
       {cur && <Detail s={cur} onClose={() => setSel(null)} />}
 
-      <div>
-        <p className="mb-2 text-[12px] font-bold uppercase tracking-wider text-ink-3">Peringkat prioritas intervensi</p>
+      <div hidden={!!cur}>
+        <p className="mb-2 text-[13px] font-bold text-ink-2">Urutan dari yang paling perlu dibantu</p>
         <ol className="space-y-1">
           {ranked.map((a, i) => {
             const v = shown(a, pillar);
@@ -158,13 +163,14 @@ function Detail({ s, onClose }: { s: Scored; onClose: () => void }) {
           <p className="mt-1 text-[11.5px] font-bold" style={{ color: b?.ink }}>{b?.label ?? 'Data belum cukup'}</p>
         </div>
       </div>
+      {b && <p className="mt-2 rounded-xl bg-sunken px-3 py-2 text-[13px] text-ink-2">Tingkat <b style={{ color: b.ink }}>{b.label}</b>: {BAND_ARTI[b.key]}.</p>}
       <div className="mt-3 space-y-3">
         {PILLAR_KEYS.map((p) => {
           const r = s.result.pillars[p];
           return (
             <div key={p}>
               <div className="flex items-center justify-between text-[13px]">
-                <b className="text-ink">{PILLARS[p].label}</b>
+                <b className="text-ink" title={PILAR_AWAM[p].arti}>{PILAR_AWAM[p].nama}</b>
                 <span className="num text-ink-2">
                   {r.score == null ? 'Data belum cukup' : Math.round(r.score)} <span className="text-ink-3">· {r.available} dari {r.total} indikator</span>
                 </span>
@@ -197,7 +203,7 @@ function Detail({ s, onClose }: { s: Scored; onClose: () => void }) {
       {weakList.length > 0 && (
         <div className="mt-4 rounded-2xl bg-sky-100 p-3.5">
           <p className="text-[13.5px] font-extrabold text-ink">Langkah berikutnya</p>
-          <p className="text-[12px] text-ink-2">Dari pilar terlemah, urut prioritas. Saran berbasis aturan, bukan keputusan resmi.</p>
+          <p className="text-[12px] text-ink-2">Dimulai dari aspek yang paling lemah. Ini saran bantu dari aplikasi, bukan keputusan resmi.</p>
           <ol className="mt-2.5 space-y-2">
             {weakList.flatMap(([p, sc]) =>
               LANGKAH[p].slice(0, weakList.length > 1 ? 2 : 3).map((l) => (
@@ -205,7 +211,7 @@ function Detail({ s, onClose }: { s: Scored; onClose: () => void }) {
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10.5px] font-extrabold text-white" style={{ background: bandColor(sc) }}>{Math.round(sc)}</span>
                   <span className="min-w-0">
                     <b className="text-ink">{l.t}</b>
-                    <span className="block text-ink-3">{PILLARS[p].label} · {l.who}</span>
+                    <span className="block text-ink-3">{PILAR_AWAM[p].nama} · oleh {l.who}</span>
                   </span>
                 </li>
               )),

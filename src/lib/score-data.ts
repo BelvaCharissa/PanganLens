@@ -129,7 +129,7 @@ export function shown(s: Scored, pillar: PillarKey | 'total'): number | null {
 
 /** Pilar terlemah dan saran intervensi berbasis aturan (tingkat Nilai Tambah). */
 const ADVICE: Record<PillarKey, string> = {
-  cukup: 'Perkuat cadangan pangan dan percepat serapan panen lokal lewat lapak panen dan koperasi.',
+  cukup: 'Perkuat cadangan pangan dan percepat serapan panen lokal lewat penjualan panen di PanganLens dan koperasi.',
   aman: 'Tingkatkan pengawasan pasar dan warung, serta edukasi keamanan pangan.',
   bergizi: 'Dorong konsumsi pangan beragam, bergizi, seimbang dan aman, serta program gizi untuk anak dan ibu hamil.',
   merata: 'Perbaiki akses dan distribusi: pasar murah keliling, titik kumpul hasil panen, jalur angkut.',
@@ -138,7 +138,7 @@ const ADVICE: Record<PillarKey, string> = {
 export const LANGKAH: Record<PillarKey, { t: string; who: string }[]> = {
   cukup: [
     { t: 'Data stok desa dan cadangan pangan dikumpulkan bulan ini', who: 'Dinas Pangan' },
-    { t: 'Buka titik serap panen lewat lapak panen dan koperasi', who: 'Dinas Pertanian' },
+    { t: 'Buka titik serap panen lewat PanganLens dan koperasi', who: 'Dinas Pertanian' },
     { t: 'Siapkan cadangan pangan pemerintah daerah (CPPD) kecamatan', who: 'Kecamatan' },
   ],
   aman: [

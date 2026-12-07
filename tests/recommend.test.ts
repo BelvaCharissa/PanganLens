@@ -41,14 +41,14 @@ const f = (over: Partial<PickedForecast>): PickedForecast => ({
 
 describe('decide', () => {
   it('petani: tahan bila batas bawah 80% di atas harga sekarang', () => {
-    expect(decide('petani', f({ lo80: 104, mid: 110, hi80: 116, changePct: 10 }), 'Cabai').action).toBe('Tahan atau tunda jual');
+    expect(decide('petani', f({ lo80: 104, mid: 110, hi80: 116, changePct: 10 }), 'Cabai').action).toBe('Tahan dulu, jangan buru-buru jual');
   });
   it('petani: jual lebih awal bila batas atas 80% di bawah harga sekarang', () => {
-    expect(decide('petani', f({ lo80: 84, mid: 90, hi80: 96, changePct: -10 }), 'Cabai').action).toBe('Jual lebih awal');
+    expect(decide('petani', f({ lo80: 84, mid: 90, hi80: 96, changePct: -10 }), 'Cabai').action).toBe('Jual sekarang');
   });
   it('usaha: beli sekarang bila naik lebih dari 10%, tunggu bila turun lebih dari 10%', () => {
     expect(decide('usaha', f({ changePct: 11 }), 'Cabai').action).toBe('Beli stok sekarang');
-    expect(decide('usaha', f({ changePct: -11 }), 'Cabai').action).toBe('Tunggu');
+    expect(decide('usaha', f({ changePct: -11 }), 'Cabai').action).toBe('Tunda beli, harga akan turun');
     expect(decide('usaha', f({ changePct: 4 }), 'Cabai').action).toBe('Beli seperlunya');
   });
   it('pemerintah: waspada lonjakan bila melewati ambang', () => {
@@ -59,7 +59,7 @@ describe('decide', () => {
     for (const r of ['petani', 'usaha', 'pemerintah'] as const) {
       const d = decide(r, f({ confidence: 'rendah', changePct: 30 }), 'Cabai');
       expect(d.confidence).toBe('rendah');
-      expect(d.action).toBe('Keyakinan rendah');
+      expect(d.action).toBe('Belum bisa disarankan');
     }
   });
 });

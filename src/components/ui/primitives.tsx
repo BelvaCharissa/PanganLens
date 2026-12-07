@@ -80,7 +80,7 @@ export function Segmented<T extends string | number>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={rovingKeys} className="inline-flex rounded-full border border-line bg-sunken p-1">
+    <div role="radiogroup" aria-label={label} onKeyDown={rovingKeys} className="inline-flex w-fit rounded-full border border-line bg-sunken p-1">
       {options.map((o) => {
         const on = o.value === value;
         return (

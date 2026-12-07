@@ -6,6 +6,7 @@ import { PERMINTAAN_TAG } from '@/components/lapak/Ambil';
 import { WhatsAppButton, useNow } from '@/components/lapak/bits';
 import { useSession } from '@/components/session/useSession';
 import { artSrc } from '@/components/ui/CommodityArt';
+import { BackButton } from '@/components/ui/BackButton';
 import { Segmented, Skeleton, buttonClass } from '@/components/ui/primitives';
 import { dLong } from '@/lib/format';
 import { PERMINTAAN_LABEL, isoDate, type PermintaanStatus } from '@/lib/lapak';
@@ -28,23 +29,25 @@ export default function PesananView() {
 
   return (
     <div className="mx-auto max-w-[1000px] px-5 py-8 lg:px-8">
-      <p className="text-[14px] font-bold text-sky-700">Beranda Pelaku Usaha</p>
+      <BackButton fallback="/usaha" className="mb-3" />
+      <p className="text-[14px] font-bold text-sky-700">Pelaku Usaha</p>
       <h1 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[32px]">Pesanan saya</h1>
+      <p className="mt-1 text-[15px] text-ink-2">Semua hasil panen yang kamu pesan dari petani, beserta jawabannya.</p>
 
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          ['Semua pesanan', all.length, 'bg-sky-100'],
-          ['Menunggu', hitung('menunggu'), 'bg-[#fdf0c8]'],
-          ['Dikonfirmasi', hitung('diterima'), 'bg-daun-50'],
-          ['Ditolak', hitung('ditolak'), 'bg-sunken'],
-        ].map(([l, v, bg]) => (
-          <div key={l as string} className={`rounded-[22px] p-4 ${bg}`}>
-            <dt className="text-[13.5px] font-semibold text-ink-2">{l}</dt>
-            <dd className="num text-[28px] font-extrabold leading-none text-ink">{v}</dd>
+          ['Semua pesanan', all.length, 'bg-sky-100 ring-2 ring-sky-300', 'text-sky-600'],
+          ['Menunggu jawaban', hitung('menunggu'), 'bg-[#fdf0c8] ring-2 ring-amber-300', 'text-[#7a5a06]'],
+          ['Diterima petani', hitung('diterima'), 'bg-[#d9f2e3] ring-2 ring-emerald-300', 'text-[#0a4a24]'],
+          ['Ditolak', hitung('ditolak'), 'bg-[#fbe0da] ring-2 ring-rose-300', 'text-[#8f2515]'],
+        ].map(([l, v, bg, ink]) => (
+          <div key={l as string} className={`rounded-[22px] p-4 shadow-[0_8px_20px_rgba(16,35,63,0.08)] ${bg}`}>
+            <dt className={`text-[13.5px] font-bold ${ink}`}>{l}</dt>
+            <dd className="num mt-1 text-[30px] font-extrabold leading-none text-ink">{v}</dd>
           </div>
         ))}
       </dl>
-      <p className="num mt-3 text-[14.5px] text-ink-2">Nilai pesanan aktif <b className="text-ink">Rp{total.toLocaleString('id-ID')}</b></p>
+      <p className="num mt-3 text-[14.5px] text-ink-2">Total belanja dari pesanan yang belum ditolak: <b className="text-ink">Rp{total.toLocaleString('id-ID')}</b></p>
 
       <div className="mt-5">
         <Segmented
@@ -54,7 +57,7 @@ export default function PesananView() {
           options={[
             { value: 'semua', label: 'Semua' },
             { value: 'menunggu', label: 'Menunggu' },
-            { value: 'diterima', label: 'Dikonfirmasi' },
+            { value: 'diterima', label: 'Diterima' },
             { value: 'ditolak', label: 'Ditolak' },
           ]}
         />
@@ -65,8 +68,8 @@ export default function PesananView() {
       ) : list.length === 0 ? (
         <div className="mt-5 rounded-[26px] bg-white p-8 text-center shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
           <p className="text-[16px] font-extrabold text-ink">{all.length === 0 ? 'Belum ada pesanan' : 'Tidak ada pesanan di kategori ini'}</p>
-          <p className="mt-1 text-[14.5px] text-ink-2">Cari lapak di peta atau di beranda, lalu tekan “Pesan lapak ini”.</p>
-          <Link href="/peta" className={buttonClass('primary', 'md', 'mt-4')}>Cari lapak di peta</Link>
+          <p className="mt-1 text-[14.5px] text-ink-2">Cari hasil panen petani di peta atau di beranda, lalu tekan “Pesan panen ini”.</p>
+          <Link href="/peta" className={buttonClass('primary', 'md', 'mt-4')}>Cari stok panen di peta</Link>
         </div>
       ) : (
         <ul className="mt-5 space-y-3">
@@ -79,7 +82,7 @@ export default function PesananView() {
                   <img src={artSrc(p.komoditas)} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[17px] font-extrabold text-ink">{demoName(p.komoditas)} dari {p.petaniNama}</p>
-                    <p className="text-[14.5px] text-ink-2">{lapak ? `${lapak.desa}, ${lapak.kecamatan}` : 'Lapak sudah tidak tersedia'} · dipesan {dLong(isoDate(p.createdAt))}</p>
+                    <p className="text-[14.5px] text-ink-2">{lapak ? `${lapak.desa}, ${lapak.kecamatan}` : 'Stok panen sudah tidak tersedia'} · dipesan {dLong(isoDate(p.createdAt))}</p>
                   </div>
                   <span className={`rounded-full px-3.5 py-1.5 text-[14px] font-extrabold ${PERMINTAAN_TAG[p.status]}`}>{PERMINTAAN_LABEL[p.status]}</span>
                 </div>
@@ -89,13 +92,19 @@ export default function PesananView() {
                   <div><dt className="text-ink-3">Total</dt><dd className="font-extrabold text-daun-700">Rp{(p.jumlah * p.harga).toLocaleString('id-ID')}</dd></div>
                 </dl>
                 {p.status === 'diterima' && lapak?.kontak && (
-                  <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <p className="text-[14.5px] text-ink-2">Pesananmu dikonfirmasi. Atur waktu pengambilan dengan petani.</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-[#d9f2e3] p-3.5">
+                    <p className="min-w-[220px] flex-1 text-[14.5px] text-[#0a4a24]"><b>Pesanan diterima.</b> Langkah berikutnya: chat petani lewat WhatsApp untuk sepakati waktu dan tempat pengambilan, lalu bayar saat barang diterima.</p>
                     <WhatsAppButton lapak={lapak} />
                   </div>
                 )}
-                {p.status === 'menunggu' && <p className="mt-4 text-[14.5px] text-ink-2">Menunggu {p.petaniNama} mengonfirmasi pesananmu.</p>}
-                {p.status === 'ditolak' && <p className="mt-4 text-[14.5px] text-ink-2">Pesanan ini ditolak. Coba lapak lain di <Link href="/peta" className="font-bold text-daun-700 hover:underline">peta pangan</Link>.</p>}
+                {p.status === 'menunggu' && <p className="mt-4 rounded-2xl bg-[#fff8e1] p-3.5 text-[14.5px] text-[#7a5a06]">Pesanan sudah terkirim. Tunggu {p.petaniNama} menerima atau menolak; kamu akan diberi tahu lewat lonceng.</p>}
+                {p.status === 'ditolak' && (
+                  <div className="mt-4 rounded-2xl bg-[#fbe0da] px-3.5 py-3 text-[14px] text-ink-2">
+                    <p className="text-[13px] font-bold text-[#8f2515]">Alasan dari {p.petaniNama}:</p>
+                    <p className="text-[15px] font-extrabold text-[#8f2515]">“{p.alasanTolak || 'Tidak menuliskan alasan'}”</p>
+                    <p className="mt-0.5 text-[13.5px]">Cari stok panen lain di <Link href="/peta" className="font-bold text-daun-700 hover:underline">peta pangan</Link>.</p>
+                  </div>
+                )}
               </li>
             );
           })}

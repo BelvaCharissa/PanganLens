@@ -57,11 +57,11 @@ export function CommodityChip({ slug, label, selected, onSelect, mode = 'toggle'
 }
 
 /** Tombol hubungi petani via WhatsApp: satu label, satu pesan, dipakai di Peta dan Beranda Usaha. */
-export function WhatsAppButton({ lapak, className = '' }: { lapak: Lapak; className?: string }) {
+export function WhatsAppButton({ lapak, className = '', label = 'Chat petani di WhatsApp' }: { lapak: Lapak; className?: string; label?: string }) {
   const pesan = `Halo ${lapak.ownerName}, saya tertarik dengan ${shortName(lapak.komoditas)} ${lapak.jumlah} kg di PanganLens.`;
   return (
-    <a href={waLink(lapak, pesan)} target="_blank" rel="noreferrer" className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-daun-700 px-5 text-[14px] font-bold text-white hover:bg-daun-800 ${className}`}>
-      <IconWhatsapp size={16} /> Hubungi via WhatsApp
+    <a href={waLink(lapak, pesan)} target="_blank" rel="noreferrer" title="Membuka WhatsApp untuk bertanya stok atau mengatur waktu pengambilan dengan petani" className={`inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1f9d55] px-5 text-[14px] font-bold text-white hover:bg-[#178246] ${className}`}>
+      <IconWhatsapp size={16} /> {label}
       <span className="sr-only">, {shortName(lapak.komoditas)} di {lapak.kecamatan} (buka di tab baru)</span>
     </a>
   );

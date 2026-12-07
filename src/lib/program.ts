@@ -23,19 +23,19 @@ export interface Saran {
 
 /** Aturan usulan: arah dan besar prediksi 7 hari + posisi terhadap HAP menentukan instrumen yang dipertimbangkan. */
 export function sarankan(slug: string, f: PickedForecast | null, vsHap: number | null): Saran {
-  if (!f || f.confidence === 'rendah') return { level: 'pantau', headline: 'Keyakinan prediksi rendah: pantau harga harian', instrumen: [] };
+  if (!f || f.confidence === 'rendah') return { level: 'pantau', headline: 'Perkiraan harga belum pasti, cek harganya tiap hari', instrumen: [] };
   const naik = f.changePct > 10 || (f.changePct > 5 && (vsHap ?? 0) > 0);
   const turun = f.changePct < -10;
   const diAtasHap = (vsHap ?? -1) > 0;
   if (slug === 'beras-medium') {
-    if (naik || diAtasHap) return { level: 'siaga', headline: 'Harga berpotensi melewati HAP', instrumen: ['sphp', 'gpm', 'bantuan'] };
+    if (naik || diAtasHap) return { level: 'siaga', headline: diAtasHap ? 'Harga sudah di atas batas HAP' : 'Harga diperkirakan naik dan bisa melewati HAP', instrumen: ['sphp', 'gpm', 'bantuan'] };
   } else if (slug === 'telur-ayam-ras') {
-    if (turun) return { level: 'siaga', headline: 'Harga turun, lindungi peternak', instrumen: ['telur', 'jagung'] };
-    if (naik || diAtasHap) return { level: 'siaga', headline: 'Harga naik, jaga pasokan', instrumen: ['gpm', 'fdp'] };
+    if (turun) return { level: 'siaga', headline: 'Harga anjlok, peternak bisa merugi', instrumen: ['telur', 'jagung'] };
+    if (naik || diAtasHap) return { level: 'siaga', headline: diAtasHap ? 'Harga sudah di atas batas HAP' : 'Harga diperkirakan naik, jaga pasokan', instrumen: ['gpm', 'fdp'] };
   } else if (naik || diAtasHap) {
-    return { level: 'siaga', headline: slug === 'minyakita' ? 'Pantau HET dan ketersediaan' : 'Lonjakan harga mungkin terjadi', instrumen: ['gpm', 'fdp'] };
+    return { level: 'siaga', headline: diAtasHap ? 'Harga sudah di atas batas HAP' : 'Harga diperkirakan melonjak', instrumen: ['gpm', 'fdp'] };
   } else if (turun) {
-    return { level: 'siaga', headline: 'Harga petani tertekan, fasilitasi penyerapan', instrumen: ['fdp'] };
+    return { level: 'siaga', headline: 'Harga anjlok, petani bisa merugi', instrumen: ['fdp'] };
   }
-  return { level: 'aman', headline: 'Belum perlu intervensi', instrumen: [] };
+  return { level: 'aman', headline: 'Harga wajar dan stabil', instrumen: [] };
 }

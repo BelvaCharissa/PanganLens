@@ -42,8 +42,8 @@ export function DayTile({ d, active = false, label }: { d: CuacaHari; active?: b
 
 const STATUS = {
   sekarang: { label: 'Waktu tanam', cls: 'bg-[#d9f2e3] text-[#0a4a24]', bar: '#1f9d55' },
-  segera: { label: 'Segera', cls: 'bg-[#fdf0c8] text-[#7a4f00]', bar: '#f5a623' },
-  tunggu: { label: 'Tunggu', cls: 'bg-[#e3ecf4] text-[#3b516a]', bar: '#7c98b4' },
+  segera: { label: 'Sebentar lagi', cls: 'bg-[#fdf0c8] text-[#7a4f00]', bar: '#f5a623' },
+  tunggu: { label: 'Belum waktunya', cls: 'bg-[#e3ecf4] text-[#3b516a]', bar: '#7c98b4' },
   hindari: { label: 'Tunda', cls: 'bg-[#fbe0da] text-[#8f2515]', bar: '#e0372b' },
 } as const;
 const ART_OF: Record<string, string> = { Padi: 'beras-medium', 'Bawang merah': 'bawang-merah', 'Cabai rawit': 'cabai-rawit-merah' };
@@ -58,9 +58,9 @@ export function JendelaList({ items }: { items: JendelaTanam[] }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/art/${ART_OF[j.name] ?? 'beras-medium'}.jpg`} alt="" className="h-[88px] w-[88px] shrink-0 rounded-2xl object-cover" />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[16px] font-extrabold text-ink">{j.name}</span>
-                <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[11.5px] font-extrabold ${s.cls}`}>{s.label}</span>
+              <div className="flex items-start justify-between gap-2">
+                <span className="min-w-0 text-[16px] font-extrabold leading-snug text-ink">{j.name}</span>
+                <span className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[12px] font-extrabold ${s.cls}`}>{s.label}</span>
               </div>
               <p className="mt-0.5 text-[13.5px] font-bold text-ink-2">{j.title}</p>
               <p className="mt-0.5 line-clamp-3 text-[12.5px] leading-snug text-ink-3">{j.detail}</p>

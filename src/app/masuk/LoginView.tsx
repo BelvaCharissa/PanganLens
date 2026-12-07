@@ -61,9 +61,9 @@ export default function LoginView() {
   }
 
   const ART: Record<Role, { img: string; color: string }> = {
-    petani: { img: '/art/beras-medium.jpg', color: '#e0a31b' },
-    usaha: { img: '/art/bawang-merah.jpg', color: '#a23b8f' },
-    pemerintah: { img: '/art/hero.jpg', color: '#1c93ea' },
+    petani: { img: '/art/role-petani.jpg', color: '#e0a31b' },
+    usaha: { img: '/art/role-usaha.jpg', color: '#a23b8f' },
+    pemerintah: { img: '/art/role-pemerintah.jpg', color: '#1c93ea' },
   };
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -76,7 +76,7 @@ export default function LoginView() {
           <h1 className="mt-10 max-w-md text-[40px] font-extrabold leading-[1.08] text-white drop-shadow-[0_2px_14px_rgba(5,40,90,0.45)]">
             Dari lahan sampai piring, data jadi keputusan.
           </h1>
-          <p className="mt-4 max-w-sm text-[16px] font-medium text-white/90 drop-shadow">Masuk untuk menyimpan lapak, peta, dan skor wilayahmu.</p>
+          <p className="mt-4 max-w-sm text-[16px] font-medium text-white/90 drop-shadow">Masuk untuk menyimpan stok panen, peta, dan skor wilayahmu.</p>
         </div>
       </section>
 
@@ -94,18 +94,18 @@ export default function LoginView() {
                   key={r}
                   onClick={() => demo(r)}
                   disabled={busy !== null}
-                  className="lift group overflow-hidden rounded-[22px] border-2 border-transparent bg-white text-left shadow-[0_10px_28px_rgba(16,35,63,0.12)] ring-1 ring-black/5 disabled:opacity-60"
+                  className="lift group flex flex-col overflow-hidden rounded-[22px] border-2 border-transparent bg-white text-left shadow-[0_10px_28px_rgba(16,35,63,0.12)] ring-1 ring-black/5 disabled:opacity-60"
                   style={{ ['--c' as string]: a.color }}
                 >
-                  <div className="relative h-24 overflow-hidden">
+                  <div className="relative h-28 w-full shrink-0 overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={a.img} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <img src={a.img} alt="" className="h-full w-full object-cover object-[center_30%] transition-transform duration-500 group-hover:scale-110" />
                     <span className="absolute bottom-0 left-0 right-0 h-1.5" style={{ background: a.color }} />
                   </div>
-                  <div className="p-3.5">
+                  <div className="flex flex-1 flex-col p-3.5">
                     <span className="text-[16px] font-extrabold text-ink">{p.title}</span>
                     <p className="mt-0.5 text-[12px] leading-snug text-ink-3">{p.asks[0]}</p>
-                    <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold group-hover:gap-2" style={{ color: a.color }}>
+                    <span className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-bold group-hover:gap-2" style={{ color: a.color }}>
                       {busy === r ? 'Masuk…' : 'Coba demo'} <IconArrowRight size={14} />
                     </span>
                   </div>

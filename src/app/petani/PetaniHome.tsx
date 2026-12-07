@@ -5,8 +5,8 @@ import { useMemo } from 'react';
 import { saranHariIni } from '@/components/cuaca/HariIni';
 import { Prakiraan } from '@/components/cuaca/Prakiraan';
 import { WeatherIcon } from '@/components/cuaca/parts';
-import { HargaPas } from '@/components/lapak/HargaPas';
-import { KomoditasDot, StatusPill, shortName, useNow } from '@/components/lapak/bits';
+import { PanenCard } from '@/components/lapak/PanenCard';
+import { useNow } from '@/components/lapak/bits';
 import { KalenderPopup } from '@/components/petani/KalenderPopup';
 import { NotifJual } from '@/components/petani/NotifJual';
 import { PembeliMasuk } from '@/components/petani/PembeliMasuk';
@@ -14,12 +14,11 @@ import { DecisionCard } from '@/components/role/DecisionCard';
 import { KpiShortcuts } from '@/components/role/KpiShortcuts';
 import { RoleHome } from '@/components/role/RoleHome';
 import { useSession } from '@/components/session/useSession';
-import { CommodityArt } from '@/components/ui/CommodityArt';
 import { Card, CardHead, Skeleton, buttonClass } from '@/components/ui/primitives';
 import { rp } from '@/lib/format';
 import { useCommodity } from '@/lib/hooks';
 import { useCuaca } from '@/lib/hooks-extra';
-import { STATUS_LABEL, statusOf, type LapakStatus } from '@/lib/lapak';
+import { statusOf, type LapakStatus } from '@/lib/lapak';
 import { useLokasiKec } from '@/lib/lokasi';
 import { pct } from '@/lib/format';
 import { pickForecast } from '@/lib/recommend';
@@ -48,7 +47,7 @@ export default function PetaniHome() {
   return (
     <RoleHome
       role="petani"
-      aksi={[{ href: '/petani/lapak/baru', title: 'Unggah panen', desc: 'Pasang lapak untuk pembeli', icon: 'lapak', primary: true }]}
+      aksi={[{ href: '/petani/lapak/baru', title: 'Unggah hasil panen', desc: 'Supaya bisa dipesan pembeli', icon: 'lapak', primary: true }]}
       kanan={<NotifJual />}
     >
       <div data-tour="cuaca">
@@ -77,10 +76,10 @@ export default function PetaniHome() {
 
       <KpiShortcuts
         items={[
-          { href: '/petani/lapak', label: 'Lapak aktif saya', value: `${perStatus('tersedia')} lapak`, hint: `${perStatus('dipesan')} dipesan · ${perStatus('terjual')} terjual`, icon: 'lapak', bg: 'bg-sky-100' },
-          { href: '#pesanan-masuk', label: 'Pesanan menunggu', value: `${menunggu} pesanan`, hint: menunggu ? 'Tekan untuk konfirmasi' : 'Belum ada yang baru', icon: 'usaha', bg: 'bg-[#fdf0c8]' },
-          { href: `/prediksi?c=cabai-rawit-merah&p=${PILOT.provinceId}`, label: 'Harga cabai hari ini', value: cabaiPick ? `${rp(cabaiPick.base)}/kg` : '…', hint: cabaiPick ? `7 hari ${pct(cabaiPick.changePct)}` : 'Memuat', icon: 'harga', bg: 'bg-daun-50' },
-          { href: '/cuaca', label: 'Cuaca & tanam', value: days ? `${Math.round(days[0].tmin)}–${Math.round(days[0].tmax)}°C` : '…', hint: 'Prakiraan, jendela tanam, kalender', icon: 'cuaca', bg: 'bg-white' },
+          { href: '#hasil-panen', label: 'Hasil panen yang dijual', value: `${perStatus('tersedia')} tersedia`, hint: `${perStatus('dipesan')} sudah dipesan · ${perStatus('terjual')} terjual`, icon: 'lapak', bg: 'bg-sky-100' },
+          { href: '#pesanan-masuk', label: 'Pesanan perlu dijawab', value: `${menunggu} pesanan`, hint: menunggu ? 'Tekan untuk terima atau tolak' : 'Belum ada pesanan baru', icon: 'usaha', bg: 'bg-[#fdf0c8]' },
+          { href: `/prediksi?c=cabai-rawit-merah&p=${PILOT.provinceId}`, label: 'Harga cabai rawit hari ini', value: cabaiPick ? `${rp(cabaiPick.base)}/kg` : '…', hint: cabaiPick ? `Minggu depan ${cabaiPick.changePct >= 0 ? 'naik' : 'turun'} ${pct(Math.abs(cabaiPick.changePct), 1, false)}` : 'Memuat', icon: 'harga', bg: 'bg-daun-50' },
+          { href: '/cuaca', label: 'Cuaca & tanam', value: days ? `${Math.round(days[0].tmin)}–${Math.round(days[0].tmax)}°C` : '…', hint: 'Prakiraan 7 hari dan kalender', icon: 'cuaca', bg: 'bg-white' },
         ]}
       />
 
@@ -93,39 +92,27 @@ export default function PetaniHome() {
         {!days || !cuaca ? <Skeleton className="h-[170px]" /> : <Prakiraan days={days} kec={kec} hideSaran />}
       </Card>
 
-      <div data-tour="lapak-saya">
+      <div data-tour="lapak-saya" id="hasil-panen" className="scroll-mt-20">
         <Card>
           <CardHead
-            title="Lapak saya"
-            sub={mine.length ? (['tersedia', 'dipesan', 'terjual', 'kedaluwarsa'] as LapakStatus[]).map((s) => `${perStatus(s)} ${STATUS_LABEL[s].toLowerCase()}`).join(' · ') : ''}
-            right={<Link href="/petani/lapak" className={buttonClass('secondary', 'md')}>Kelola</Link>}
+            title="Hasil panen saya"
+            sub="Yang berstatus Tersedia tampil di peta dan bisa dipesan Pelaku Usaha"
+            right={<Link href="/petani/lapak" className={buttonClass('secondary', 'md')}>Lihat semua</Link>}
           />
           {!d ? (
             <Skeleton className="h-24" />
           ) : mine.length === 0 ? (
             <div className="rounded-2xl bg-sunken p-6 text-center">
-              <p className="text-[14.5px] font-semibold text-ink">Belum ada lapak. Unggah panen pertamamu supaya pembeli bisa menemukannya.</p>
-              <Link href="/petani/lapak/baru" className={buttonClass('primary', 'md', 'mt-3')}>Unggah lapak panen</Link>
+              <p className="text-[14.5px] font-semibold text-ink">Belum ada hasil panen. Unggah panen pertamamu supaya pembeli bisa menemukannya.</p>
+              <Link href="/petani/lapak/baru" className={buttonClass('primary', 'md', 'mt-3')}>Unggah hasil panen</Link>
             </div>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {mine.slice(0, 6).map((l) => {
-                const st = statusOf(l, now);
-                return (
-                  <li key={l.id} className="lift overflow-hidden rounded-[20px] bg-white shadow-[0_8px_22px_rgba(16,35,63,0.08)] ring-1 ring-black/5">
-                    <div className="h-24"><CommodityArt slug={l.komoditas} /></div>
-                    <div className="p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 text-[16px] font-extrabold text-ink"><KomoditasDot slug={l.komoditas} /> {shortName(l.komoditas)}</span>
-                        <StatusPill status={st} />
-                      </div>
-                      <p className="num mt-2 text-[14.5px] text-ink-2">{l.jumlah.toLocaleString('id-ID')} kg · {rp(l.harga)}/kg</p>
-                      <p className="text-[13.5px] text-ink-3">{l.kecamatan}</p>
-                      {(st === 'tersedia' || st === 'dipesan') && <HargaPas slug={l.komoditas} harga={l.harga} className="mt-2.5" />}
-                    </div>
-                  </li>
-                );
-              })}
+              {mine.slice(0, 6).map((l) => (
+                <li key={l.id}>
+                  <PanenCard l={l} now={now} />
+                </li>
+              ))}
             </ul>
           )}
         </Card>

@@ -85,33 +85,36 @@ export interface Decision {
 export const GOV_THRESHOLD = 10;
 export const BIZ_THRESHOLD = 10;
 
-const fmtPct = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1).replace('.', ',')}%`;
+const rpx = (v: number) => `Rp${(Math.round(v / 100) * 100).toLocaleString('id-ID')}`;
+const minggu = (h: number) => (h === 7 ? 'seminggu ke depan' : `${h} hari ke depan`);
 
+/** Saran per peran dalam bahasa sehari-hari: apa yang dilakukan, dan kenapa. */
 export function decide(role: RoleKey, f: PickedForecast, commodity: string): Decision {
-  const basis = f.source === 'model' ? 'model prediksi' : 'baseline (model belum mengalahkan harga tetap)';
   if (f.confidence === 'rendah') {
     return {
-      action: 'Keyakinan rendah',
+      action: 'Belum bisa disarankan',
       tone: 'netral',
-      reason: `Rentang prediksi ${commodity} ${f.horizon} hari terlalu lebar untuk saran tegas (${basis}). Pantau harga harian dan putuskan dengan harga pasar terdekat.`,
+      reason: `Harga ${commodity.toLowerCase()} ${minggu(f.horizon)} sulit diperkirakan (bisa antara ${rpx(f.lo80)} sampai ${rpx(f.hi80)}/kg). Patokan saja harga di pasar terdekat hari ini.`,
       confidence: 'rendah',
     };
   }
-  const ch = fmtPct(f.changePct);
+  const arah = f.changePct >= 0 ? 'naik' : 'turun';
+  const besar = `${Math.abs(f.changePct).toFixed(1).replace('.', ',')}%`;
+  const kisaran = `${rpx(f.lo80)}–${rpx(f.hi80)}/kg`;
   if (role === 'petani') {
-    if (f.lo80 > f.base) return { action: 'Tahan atau tunda jual', tone: 'naik', confidence: 'normal', reason: `Batas bawah rentang 80% (${Math.round(f.lo80).toLocaleString('id-ID')}) masih di atas harga sekarang; prediksi ${ch} dalam ${f.horizon} hari.` };
-    if (f.hi80 < f.base) return { action: 'Jual lebih awal', tone: 'turun', confidence: 'normal', reason: `Batas atas rentang 80% (${Math.round(f.hi80).toLocaleString('id-ID')}) di bawah harga sekarang; prediksi ${ch} dalam ${f.horizon} hari.` };
-    return { action: 'Jual bertahap', tone: 'tunggu', confidence: 'normal', reason: `Harga sekarang masih di dalam rentang 80% prediksi (${ch} dalam ${f.horizon} hari). Tidak ada sinyal kuat untuk menahan atau terburu-buru.` };
+    if (f.lo80 > f.base) return { action: 'Tahan dulu, jangan buru-buru jual', tone: 'naik', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan naik ${besar} ${minggu(f.horizon)} (sekitar ${kisaran}). Kalau hasil panenmu tahan lama, menjual beberapa hari lagi bisa dapat harga lebih baik.` };
+    if (f.hi80 < f.base) return { action: 'Jual sekarang', tone: 'turun', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan turun ${besar} ${minggu(f.horizon)} (sekitar ${kisaran}). Lebih untung menjual secepatnya sebelum harga turun.` };
+    return { action: 'Jual sedikit-sedikit', tone: 'tunggu', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan ${arah} tipis ${besar} ${minggu(f.horizon)} (sekitar ${kisaran}). Tidak perlu buru-buru, tapi juga tidak perlu menahan: jual sebagian sekarang, sisanya nanti.` };
   }
   if (role === 'usaha') {
-    if (f.changePct > BIZ_THRESHOLD) return { action: 'Beli stok sekarang', tone: 'naik', confidence: 'normal', reason: `Harga diprediksi naik ${ch} dalam ${f.horizon} hari (di atas ambang ${BIZ_THRESHOLD}%).` };
-    if (f.changePct < -BIZ_THRESHOLD) return { action: 'Tunggu', tone: 'turun', confidence: 'normal', reason: `Harga diprediksi turun ${ch} dalam ${f.horizon} hari (melewati ambang ${BIZ_THRESHOLD}%).` };
-    return { action: 'Beli seperlunya', tone: 'tunggu', confidence: 'normal', reason: `Perubahan prediksi ${ch} dalam ${f.horizon} hari masih di bawah ambang ${BIZ_THRESHOLD}%.` };
+    if (f.changePct > BIZ_THRESHOLD) return { action: 'Beli stok sekarang', tone: 'naik', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan naik ${besar} ${minggu(f.horizon)}. Membeli stok sekarang lebih hemat daripada menunggu.` };
+    if (f.changePct < -BIZ_THRESHOLD) return { action: 'Tunda beli, harga akan turun', tone: 'turun', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan turun ${besar} ${minggu(f.horizon)}. Beli secukupnya untuk hari ini saja, lalu belanja stok besar setelah harga turun.` };
+    return { action: 'Beli seperlunya', tone: 'tunggu', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan hanya ${arah} ${besar} ${minggu(f.horizon)}, jadi tidak perlu menimbun. Beli sesuai kebutuhan usahamu.` };
   }
   if (Math.abs(f.changePct) > GOV_THRESHOLD) {
     return f.changePct > 0
-      ? { action: 'Waspada lonjakan', tone: 'naik', confidence: 'normal', reason: `Prediksi ${ch} dalam ${f.horizon} hari melewati ambang ${GOV_THRESHOLD}%. Siapkan operasi pasar atau pasokan penyangga.` }
-      : { action: 'Waspada harga jatuh', tone: 'turun', confidence: 'normal', reason: `Prediksi ${ch} dalam ${f.horizon} hari melewati ambang ${GOV_THRESHOLD}%. Lindungi harga di tingkat petani.` };
+      ? { action: 'Waspada lonjakan', tone: 'naik', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan naik ${besar} ${minggu(f.horizon)}, lebih dari batas aman ${GOV_THRESHOLD}%. Siapkan operasi pasar atau pasokan cadangan.` }
+      : { action: 'Waspada harga jatuh', tone: 'turun', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan turun ${besar} ${minggu(f.horizon)}, lebih dari batas ${GOV_THRESHOLD}%. Petani bisa merugi: bantu penyerapan hasil panen.` };
   }
-  return { action: 'Pantau', tone: 'tunggu', confidence: 'normal', reason: `Perubahan prediksi ${ch} dalam ${f.horizon} hari masih di bawah ambang ${GOV_THRESHOLD}%.` };
+  return { action: 'Pantau', tone: 'tunggu', confidence: 'normal', reason: `Harga ${commodity.toLowerCase()} diperkirakan hanya ${arah} ${besar} ${minggu(f.horizon)}, masih di bawah batas waspada ${GOV_THRESHOLD}%. Belum perlu tindakan.` };
 }

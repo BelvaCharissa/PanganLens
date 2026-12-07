@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { DEMO_BUYER_NAME, DEMO_OWNER, seedLapak, seedPermintaan, type Lapak, type Permintaan } from './lapak';
+import { ALASAN_CONTOH, DEMO_BUYER_NAME, DEMO_OWNER, seedLapak, seedPermintaan, type Lapak, type Permintaan } from './lapak';
 
 /**
  * Penyimpanan lokal-pertama (localStorage) untuk lapak panen dan akun buatan pengguna.
@@ -43,6 +43,11 @@ function read(): Db {
         // data lama belum punya pesanan atau lapak contoh Petani yang baru: lengkapi tanpa menghapus lapak buatan pengguna
         const now = Date.now();
         if (!d.permintaan) d.permintaan = seedPermintaan(now);
+        // pesanan contoh lama yang ditolak tanpa alasan: lengkapi supaya pembeli tahu kenapa ditolak
+        d.permintaan = d.permintaan.map((p) => {
+          const asal = Object.keys(ALASAN_CONTOH).find((k) => p.id === k || p.id.startsWith(`${k}-`));
+          return p.status === 'ditolak' && !p.alasanTolak && asal ? { ...p, alasanTolak: ALASAN_CONTOH[asal] } : p;
+        });
         const have = new Set(d.lapak.map((l) => l.id));
         const baru = seedLapak(now).filter((l) => l.ownerId === DEMO_OWNER && !have.has(l.id));
         if (baru.length) d.lapak = [...d.lapak, ...baru];
@@ -140,13 +145,13 @@ export const db = {
     persist({ ...d, permintaan: [p, ...(d.permintaan ?? [])] });
   },
   /** Petani menerima atau menolak; bila diterima, lapak ditandai dipesan. */
-  jawab(id: string, status: 'diterima' | 'ditolak') {
+  jawab(id: string, status: 'diterima' | 'ditolak', alasanTolak?: string) {
     const d = ensure();
     const p = (d.permintaan ?? []).find((x) => x.id === id);
     if (!p) return;
     persist({
       ...d,
-      permintaan: (d.permintaan ?? []).map((x) => (x.id === id ? { ...x, status } : x)),
+      permintaan: (d.permintaan ?? []).map((x) => (x.id === id ? { ...x, status, ...(alasanTolak ? { alasanTolak } : {}) } : x)),
       lapak: status === 'diterima' ? d.lapak.map((l) => (l.id === p.lapakId && l.status === 'tersedia' ? { ...l, status: 'dipesan' as const } : l)) : d.lapak,
     });
   },
