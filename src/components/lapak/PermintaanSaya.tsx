@@ -19,9 +19,9 @@ export function PermintaanSaya() {
   return (
     <div data-tour="permintaan">
       <Card>
-        <CardHead title="Pesanan saya" sub="Konfirmasi dari Petani muncul di sini" right={<Link href="/usaha/pesanan" className="inline-flex min-h-11 items-center text-[14.5px] font-bold text-daun-700 hover:underline">Lihat semua</Link>} />
+        <CardHead title="Pesanan saya" sub="Jawaban petani (diterima atau ditolak) muncul di sini" right={<Link href="/usaha/pesanan" className="inline-flex min-h-11 items-center text-[14.5px] font-bold text-daun-700 hover:underline">Lihat semua</Link>} />
         {list.length === 0 ? (
-          <p className="rounded-2xl bg-sunken p-5 text-center text-[14.5px] font-semibold text-ink-2">Belum ada pesanan. Tekan “Pesan lapak ini” di lapak yang kamu mau.</p>
+          <p className="rounded-2xl bg-sunken p-5 text-center text-[14.5px] font-semibold text-ink-2">Belum ada pesanan. Pilih hasil panen petani di bawah atau di peta, lalu tekan “Pesan panen ini”.</p>
         ) : (
           <ul className="divide-y divide-black/5">
             {list.slice(0, 4).map((p) => (
@@ -31,6 +31,9 @@ export function PermintaanSaya() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[15.5px] font-extrabold text-ink">{demoName(p.komoditas)} dari {p.petaniNama}</p>
                   <p className="num text-[14.5px] text-ink-2">{p.jumlah.toLocaleString('id-ID')} kg · Rp{(p.jumlah * p.harga).toLocaleString('id-ID')}</p>
+                  {p.status === 'ditolak' && (
+                    <p className="mt-1.5 rounded-xl bg-[#fbe0da] px-3 py-1.5 text-[13.5px] font-semibold text-[#8f2515]">Alasan petani: “{p.alasanTolak || 'Tidak menuliskan alasan'}”</p>
+                  )}
                 </div>
                 <span className={`rounded-full px-3 py-1.5 text-[13.5px] font-extrabold ${PERMINTAAN_TAG[p.status]}`}>{PERMINTAAN_LABEL[p.status]}</span>
               </li>

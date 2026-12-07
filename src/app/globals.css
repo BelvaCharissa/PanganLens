@@ -68,6 +68,7 @@
 }
 
 html {
+  scroll-behavior: smooth;
   color-scheme: light;
   background: var(--color-paper);
   color: var(--color-ink);
@@ -326,6 +327,7 @@ input[type='range'].range::-moz-range-thumb {
   }
 }
 .cloud {
+  will-change: transform;
   animation: cloud-drift var(--d, 80s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
@@ -343,10 +345,10 @@ input[type='range'].range::-moz-range-thumb {
 }
 .reveal {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--delay, 0ms);
 }
 .reveal.is-in {
@@ -374,7 +376,7 @@ input[type='range'].range::-moz-range-thumb {
   animation: rise 420ms ease-out both;
 }
 .lift {
-  transition: transform 220ms ease, box-shadow 220ms ease, border-color 160ms;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease, border-color 160ms;
 }
 .lift:hover {
   transform: translateY(-3px);
@@ -389,6 +391,9 @@ input[type='range'].range::-moz-range-thumb {
   animation: ring 1.8s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .reveal {
     opacity: 1;
     transform: none;
@@ -458,6 +463,8 @@ input[type='range'].range::-moz-range-thumb {
   }
 }
 .kenburns {
+  will-change: transform;
+  backface-visibility: hidden;
   animation: kenburns 22s ease-in-out infinite alternate;
 }
 

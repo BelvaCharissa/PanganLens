@@ -8,8 +8,8 @@ import { WeatherIcon } from './parts';
 export function saranHariIni(d: CuacaHari): { judul: string; isi: string; tone: 'cerah' | 'berawan' | 'hujan' | 'lebat' } {
   const k = kondisi(d.code, d.rain);
   if (d.code >= 95) return { tone: 'lebat', judul: 'Hujan petir, jangan ke sawah dulu', isi: 'Hindari bekerja di lahan terbuka. Amankan panen dan alat, tunda semua kegiatan sampai reda.' };
-  if (k.tone === 'lebat') return { tone: 'lebat', judul: 'Hujan lebat, tunggu dulu', isi: 'Tunda tanam, panen, dan pemupukan. Pastikan saluran air lancar supaya sawah tidak tergenang.' };
-  if (k.tone === 'hujan') return { tone: 'hujan', judul: 'Hujan, tunggu dulu', isi: d.rain >= 5 ? 'Tunda panen dan penjemuran. Waktu yang pas untuk mengecek saluran air dan menyiapkan benih.' : 'Hujan ringan: panen dan tanam masih bisa, tetapi jemur hasil panen di tempat teduh.' };
+  if (k.tone === 'lebat') return { tone: 'lebat', judul: 'Hujan lebat, tunda kerja di sawah sampai hujan reda', isi: 'Jangan menanam, memanen, atau memupuk dulu karena pupuk bisa hanyut. Pastikan saluran air lancar supaya sawah tidak tergenang.' };
+  if (k.tone === 'hujan') return { tone: 'hujan', judul: d.rain >= 5 ? 'Hujan deras, tunda panen & jemur' : 'Hujan ringan, jemur di tempat teduh', isi: d.rain >= 5 ? 'Tunda panen dan penjemuran. Waktu yang pas untuk mengecek saluran air dan menyiapkan benih.' : 'Panen dan tanam masih bisa dilakukan, tetapi jemur hasil panen di tempat teduh.' };
   if (k.tone === 'berawan') return { tone: 'berawan', judul: 'Berawan, aman untuk bekerja', isi: 'Cuaca bersahabat untuk menyiang, memupuk, atau memanen. Pantau langit untuk jaga-jaga.' };
   return { tone: 'cerah', judul: 'Cerah, yuk tanam dan panen hari ini!', isi: 'Hari yang bagus untuk memanen dan menjemur hasil panen. Tanam juga aman kalau sudah masuk musimnya.' };
 }

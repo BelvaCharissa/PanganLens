@@ -29,6 +29,7 @@ export default function CuacaView() {
   return (
     <div className="mx-auto max-w-[1280px] px-5 py-8 lg:px-8">
       <PageHead
+        back="/petani"
         eyebrow="Cuaca & jendela tanam"
         title={days && k ? `${kec} hari ini: ${k.label.toLowerCase()}` : 'Memuat cuaca…'}
         sub={lok.label}

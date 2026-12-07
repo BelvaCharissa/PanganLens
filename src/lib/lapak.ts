@@ -41,11 +41,13 @@ export interface Permintaan {
   /** kg yang ingin diambil */
   jumlah: number;
   status: PermintaanStatus;
+  /** alasan jika ditolak petani */
+  alasanTolak?: string;
   createdAt: number;
   /** data contoh, bukan dari pengguna */
   simulasi?: boolean;
 }
-export const PERMINTAAN_LABEL: Record<PermintaanStatus, string> = { menunggu: 'Menunggu konfirmasi', diterima: 'Dikonfirmasi', ditolak: 'Ditolak' };
+export const PERMINTAAN_LABEL: Record<PermintaanStatus, string> = { menunggu: 'Menunggu jawaban petani', diterima: 'Diterima petani', ditolak: 'Ditolak petani' };
 
 export const DAY = 86_400_000;
 export const MASA_BERLAKU_HARI = 7;
@@ -140,6 +142,11 @@ export function seedLapak(now: number): Lapak[] {
   return out;
 }
 
+/** Alasan penolakan pada pesanan contoh, juga dipakai untuk melengkapi data lama yang belum punya alasan. */
+export const ALASAN_CONTOH: Record<string, string> = {
+  'req-seed-7': 'Stok beras sudah dipesan pembeli lain lebih dulu. Panen berikutnya sekitar 2 minggu lagi.',
+};
+
 /** Pesanan contoh (SIMULASI) yang menyambung Pelaku Usaha demo dengan Petani demo, supaya kedua layar tidak kosong. */
 export function seedPermintaan(now: number): Permintaan[] {
   const mk = (id: string, lapakId: string, k: LapakKomoditas, harga: number, petaniId: string, petaniNama: string, pembeliId: string, pembeliNama: string, jumlah: number, status: PermintaanStatus, jam: number): Permintaan => ({
@@ -153,7 +160,7 @@ export function seedPermintaan(now: number): Permintaan[] {
     mk('req-seed-4', 'seed-own-4', 'telur-ayam-ras', 25200, ...P, DEMO_BUYER, DEMO_BUYER_NAME, 150, 'diterima', 20),
     mk('req-seed-5', 'seed-own-2', 'bawang-merah', 32000, ...P, 'usaha:Depot Sambal Pak Joko', 'Depot Sambal Pak Joko', 600, 'diterima', 150),
     mk('req-seed-6', 'seed-own-5', 'beras-medium', 12700, ...P, DEMO_BUYER, DEMO_BUYER_NAME, 400, 'diterima', 220),
-    mk('req-seed-7', 'seed-4', 'beras-medium', 12600, 'seed:Koperasi Tani Kroya', 'Koperasi Tani Kroya', DEMO_BUYER, DEMO_BUYER_NAME, 800, 'ditolak', 48),
+    { ...mk('req-seed-7', 'seed-4', 'beras-medium', 12600, 'seed:Koperasi Tani Kroya', 'Koperasi Tani Kroya', DEMO_BUYER, DEMO_BUYER_NAME, 800, 'ditolak', 48), alasanTolak: ALASAN_CONTOH['req-seed-7'] },
   ];
 }
 

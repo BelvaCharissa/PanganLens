@@ -10,7 +10,7 @@ import { IconArrowRight } from '@/components/ui/icons';
 import { Skeleton, Tag, rovingKeys } from '@/components/ui/primitives';
 import { useCommodity } from '@/lib/hooks';
 import { decide, pickForecast, type RoleKey } from '@/lib/recommend';
-import { addDays, dShort, num, pct, rp } from '@/lib/format';
+import { addDays, dShort, pct, rp } from '@/lib/format';
 import { summary } from '@/lib/data';
 import { DEMO_COMMODITIES, PILOT, type DemoSlug } from '@/lib/wilayah';
 
@@ -37,9 +37,10 @@ export function DecisionCard({ role, commodities = DEMO_COMMODITIES.map((c) => c
   return (
     <section aria-label="Keputusan hari ini" className="overflow-hidden rounded-[28px] bg-white shadow-[0_18px_44px_rgba(16,35,63,0.14)] ring-1 ring-black/5">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1 pt-4">
-        <p className="text-[14px] font-extrabold text-ink">
-          Keputusan hari ini <span className="font-medium text-ink-3">· {PILOT.province}, {horizon} hari ke depan</span>
-        </p>
+        <div>
+          <p className="text-[17px] font-extrabold text-ink">{role === 'usaha' ? 'Kapan sebaiknya membeli stok?' : role === 'petani' ? 'Kapan sebaiknya menjual?' : 'Arah harga minggu depan'}</p>
+          <p className="text-[13.5px] text-ink-3">Pilih komoditas. Saran dihitung dari perkiraan harga rata-rata pasar {PILOT.province} {horizon} hari ke depan.</p>
+        </div>
         <div role="radiogroup" aria-label="Pilih komoditas" onKeyDown={rovingKeys} className="flex flex-wrap gap-2">
           {commodities.map((c) => {
             const on = c === slug;
@@ -58,7 +59,7 @@ export function DecisionCard({ role, commodities = DEMO_COMMODITIES.map((c) => c
             <CommodityArt slug={slug} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-              <p className="text-[14px] font-bold text-white">{cname} · {dShort(last)}</p>
+              <p className="text-[14px] font-bold text-white">Harga {cname.toLowerCase()} hari ini</p>
               <p className="num text-[30px] font-extrabold leading-none">{rp(pick.base)}<span className="text-[14px] font-semibold text-white/80">/kg</span></p>
             </div>
           </div>
@@ -66,29 +67,29 @@ export function DecisionCard({ role, commodities = DEMO_COMMODITIES.map((c) => c
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full px-3.5 py-1.5 text-[14px] font-extrabold text-white" style={{ background: tone.dot }}>{decision.action}</span>
-              {decision.confidence === 'rendah' && <Tag tone="padi">Keyakinan rendah</Tag>}
               {pick.source === 'baseline' && <Tag tone="neutral">Perkiraan sederhana</Tag>}
             </div>
             <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink">{decision.reason}</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div className="rounded-2xl p-3.5" style={{ background: `${color}1f` }}>
-                <p className="text-[13px] font-semibold text-ink-2">Prediksi {dShort(addDays(last, horizon))}</p>
+                <p className="text-[13px] font-semibold text-ink-2">Perkiraan {dShort(addDays(last, horizon))}</p>
                 <p className="num text-[19px] font-extrabold text-ink">{rp(pick.mid)}</p>
-                <p className={`num text-[13.5px] font-bold ${tone.ink}`}>{pct(pick.changePct)}</p>
+                <p className={`num text-[13.5px] font-bold ${tone.ink}`}>{pick.changePct >= 0 ? 'Naik' : 'Turun'} {pct(Math.abs(pick.changePct), 1, false)}</p>
               </div>
               <div className="rounded-2xl bg-sky-100 p-3.5">
-                <p className="text-[13px] font-semibold text-ink-2">Kisaran harga</p>
-                <p className="num text-[19px] font-extrabold text-ink">{num(pick.lo80 / 1000, 1)}–{num(pick.hi80 / 1000, 1)} rb</p>
+                <p className="text-[13px] font-semibold text-ink-2">Kemungkinan harga nanti</p>
+                <p className="num text-[15.5px] font-extrabold leading-snug text-ink">{rp(Math.round(pick.lo80 / 100) * 100)} – {rp(Math.round(pick.hi80 / 100) * 100)}</p>
+                <p className="text-[12.5px] text-ink-3">per kg</p>
               </div>
               <div className="col-span-2 flex items-center justify-between gap-2 rounded-2xl bg-daun-50 p-3.5 sm:col-span-1">
                 <div>
-                  <p className="text-[13px] font-semibold text-ink-2">Tren 30 hari</p>
+                  <p className="text-[13px] font-semibold text-ink-2">Harga 30 hari terakhir</p>
                   <Spark values={s.prices.slice(-30)} width={110} height={34} color={pick.changePct > 0 ? '#e2562e' : '#13753a'} />
                 </div>
               </div>
             </div>
             <Link href={`/prediksi?c=${slug}&p=${PILOT.provinceId}`} className="mt-4 inline-flex min-h-11 items-center gap-1 text-[14.5px] font-bold text-daun-700 hover:gap-2">
-              Lihat grafik <IconArrowRight size={14} />
+              Lihat grafik lengkap <IconArrowRight size={14} />
             </Link>
           </div>
         </div>

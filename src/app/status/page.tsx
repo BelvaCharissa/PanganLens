@@ -14,7 +14,7 @@ export default function Page() {
     { name: 'Cuaca 7 hari per kecamatan', src: 'Open-Meteo', upd: `Cache 1 jam di server; cadangan ${new Date(snapshot.fetchedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}`, stat: 'Proksi', note: 'Belum memakai BMKG; bila Open-Meteo gagal tampil data terakhir dengan label waktu.' },
     { name: 'Peringatan dini cuaca', src: 'BMKG, feed nowcast resmi', upd: 'Cache 10 menit di server', stat: 'Resmi', note: 'Disaring untuk Jawa Barat dan nama kecamatan Indramayu. Prakiraan per desa BMKG menolak klien otomatis (403), jadi belum dipakai.' },
     { name: 'Skor ketahanan pangan', src: 'Harga Bapanas (resmi) + indikator lain', upd: 'Dihitung saat halaman dibuka', stat: 'Sebagian simulasi', note: 'Indikator simulasi diberi label di setiap angka.' },
-    { name: 'Lapak panen & pelaku pangan', src: 'Pengguna aplikasi dan data contoh', upd: 'Langsung', stat: 'Simulasi', note: 'Disimpan di perangkat pengguna; contoh berlabel.' },
+    { name: 'Stok panen & pelaku pangan', src: 'Pengguna aplikasi dan data contoh', upd: 'Langsung', stat: 'Simulasi', note: 'Disimpan di perangkat pengguna; contoh berlabel.' },
     { name: 'Batas wilayah', src: 'geoBoundaries (BPS, CC BY 3.0 IGO); batas kecamatan data terbuka', upd: 'Statis', stat: 'Resmi', note: 'Disederhanakan agar ringan.' },
   ];
   const hitung = (k: string) => rows.filter((r) => r.stat === k).length;

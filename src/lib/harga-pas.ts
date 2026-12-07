@@ -7,7 +7,7 @@ export function hargaPas(acuan: number) {
 export type Penilaian = { tone: 'pas' | 'murah' | 'tinggi'; teks: string };
 export function nilaiHarga(harga: number, acuan: number): Penilaian {
   const r = harga / acuan;
-  if (r < 0.95) return { tone: 'murah', teks: `${Math.round((1 - r) * 100)}% di bawah acuan, masih bisa dinaikkan` };
+  if (r < 0.95) return { tone: 'murah', teks: `${Math.round((1 - r) * 100)}% di bawah harga pasar, masih bisa dinaikkan` };
   if (r > 1.06) return { tone: 'tinggi', teks: `${Math.round((r - 1) * 100)}% di atas acuan, bisa lebih lambat laku` };
   return { tone: 'pas', teks: 'sudah pas dengan harga pasar' };
 }

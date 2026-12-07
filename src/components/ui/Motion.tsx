@@ -16,7 +16,7 @@ export function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }:
           io.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+      { threshold: 0.05, rootMargin: '0px 0px -2% 0px' },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -30,7 +30,7 @@ export function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }:
 }
 
 /** Angka yang berhitung naik saat terlihat. */
-export function CountUp({ to, decimals = 0, suffix = '', duration = 1400 }: { to: number; decimals?: number; suffix?: string; duration?: number }) {
+export function CountUp({ to, decimals = 0, suffix = '', duration = 1000 }: { to: number; decimals?: number; suffix?: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [v, setV] = useState(0);
   useEffect(() => {

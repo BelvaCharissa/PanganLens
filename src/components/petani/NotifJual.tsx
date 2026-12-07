@@ -7,14 +7,15 @@ import { artSrc } from '@/components/ui/CommodityArt';
 import { db, ownerIdFor, useDb } from '@/lib/store';
 import { useTourAktif } from '@/lib/tour-state';
 import { IconClose } from '@/components/ui/icons';
+import { TolakForm } from '@/components/petani/TolakForm';
 import { useCommodity } from '@/lib/hooks';
 import { decide, pickForecast, type Decision } from '@/lib/recommend';
-import { num, pct, rp } from '@/lib/format';
+import { pct, rp } from '@/lib/format';
 import { DEMO_COMMODITIES, PILOT, demoName } from '@/lib/wilayah';
 
 const SLUGS = ['cabai-rawit-merah', 'bawang-merah', 'beras-medium', 'telur-ayam-ras'] as const;
 const TONE = { naik: '#d7402b', turun: '#0f9488', tunggu: '#b97a05', netral: '#63766a' } as const;
-const SELL = new Set(['Jual lebih awal', 'Jual bertahap']);
+const SELL = new Set(['Jual sekarang', 'Jual sedikit-sedikit']);
 const K_SEEN = 'pl-notif-seen';
 const K_MUTE = 'pl-notif-mute';
 
@@ -93,6 +94,7 @@ export function NotifJual() {
   const [baru, setBaru] = useState(false);
   const [mute, setMute] = useState(false);
   const [seen, setSeen] = useState<string[] | null>(null);
+  const [tolakId, setTolakId] = useState<string | null>(null);
   const tourAktif = useTourAktif();
   const chimed = useRef(new Set<string>());
   const card = useRef<HTMLElement>(null);
@@ -165,8 +167,8 @@ export function NotifJual() {
   }
 
   const jualCount = items.filter((i) => i.jual).length;
-  const judul = baru ? 'Ada kabar baru!' : 'Notifikasi';
-  const sub = [requests.length ? `${requests.length} pesanan baru` : '', jualCount ? `${jualCount} komoditas bisa dijual` : ''].filter(Boolean).join(' · ') || 'Belum ada kabar baru';
+  const judul = baru ? 'Ada kabar baru untukmu' : 'Notifikasi';
+  const sub = [requests.length ? `${requests.length} pesanan baru` : '', jualCount ? `${jualCount} komoditas sedang bagus untuk dijual` : ''].filter(Boolean).join(' · ') || 'Belum ada kabar baru';
 
   return (
     <div data-tour="lonceng">
@@ -191,7 +193,7 @@ export function NotifJual() {
               <span className="grad-padi grid h-12 w-12 shrink-0 place-items-center rounded-full"><BellIcon /></span>
               <div className="min-w-0 flex-1">
                 <h2 id="notif-judul" className="text-[20px] font-extrabold leading-tight text-[#12301f]">{judul}</h2>
-                <p className="text-[14.5px] text-ink-2">{sub} · {PILOT.province}</p>
+                <p className="text-[14.5px] text-ink-2">{sub}</p>
               </div>
               <button onClick={tutup} aria-label="Tutup notifikasi" className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-sunken"><IconClose size={18} /></button>
             </header>
@@ -206,19 +208,23 @@ export function NotifJual() {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={artSrc(r.komoditas)} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
                         <div className="min-w-0 flex-1">
-                          <p className="text-[15px] font-extrabold text-ink">{r.pembeliNama}</p>
-                          <p className="num text-[14px] text-ink-2">{demoName(r.komoditas)} · {r.jumlah.toLocaleString('id-ID')} kg · Rp{(r.jumlah * r.harga).toLocaleString('id-ID')}</p>
+                          <p className="text-[15px] font-extrabold text-ink">{r.pembeliNama} ingin membeli</p>
+                          <p className="num text-[14px] text-ink-2">{r.jumlah.toLocaleString('id-ID')} kg {demoName(r.komoditas).toLowerCase()} · kamu terima Rp{(r.jumlah * r.harga).toLocaleString('id-ID')}</p>
                         </div>
-                        <div className="flex gap-2">
-                          <button onClick={() => db.jawab(r.id, 'ditolak')} className="inline-flex h-10 items-center rounded-full border border-line-strong px-3.5 text-[14px] font-bold text-ink hover:bg-sunken">Tolak</button>
-                          <button onClick={() => db.jawab(r.id, 'diterima')} className="grad-padi inline-flex h-10 items-center rounded-full px-4 text-[14px] font-extrabold">Konfirmasi</button>
-                        </div>
+                        {tolakId !== r.id && (
+                          <div className="flex gap-2">
+                            <button onClick={() => setTolakId(r.id)} className="inline-flex h-10 items-center rounded-full border border-line-strong px-3.5 text-[14px] font-bold text-ink hover:bg-sunken">Tolak</button>
+                            <button onClick={() => db.jawab(r.id, 'diterima')} className="grad-padi inline-flex h-10 items-center rounded-full px-4 text-[14px] font-extrabold">Terima</button>
+                          </div>
+                        )}
+                        {tolakId === r.id && <TolakForm id={r.id} pembeli={r.pembeliNama} onSelesai={() => setTolakId(null)} />}
                       </li>
                     ))}
                   </ul>
                 </>
               )}
-              <p className="px-2 pb-1 pt-2 text-[13px] font-extrabold text-daun-700">Saatnya jual?</p>
+              <p className="px-2 pt-2 text-[13px] font-extrabold text-daun-700">Saran jual dari perkiraan harga</p>
+              <p className="px-2 pb-1 text-[12.5px] text-ink-3">Harga rata-rata pasar Jawa Barat. Tekan untuk melihat grafiknya.</p>
               <ul>
                 {items.length === 0 && <li className="px-2 py-3 text-[14.5px] text-ink-3">Memuat sinyal harga…</li>}
                 {items.map((i) => (
@@ -231,8 +237,8 @@ export function NotifJual() {
                           <p className="text-[15px] font-extrabold text-ink">{i.nama}</p>
                           <span className="rounded-full px-2.5 py-0.5 text-[13px] font-extrabold text-white" style={{ background: TONE[i.decision.tone] }}>{i.decision.action}</span>
                         </div>
-                        <p className="num mt-0.5 text-[14px] font-semibold text-ink">{rp(i.harga)}/kg <span className="font-medium text-ink-2">· 7 hari {pct(i.perubahan)}</span></p>
-                        <p className="num text-[13.5px] text-ink-3">Kisaran {num(i.lo / 1000, 1)}–{num(i.hi / 1000, 1)} rb</p>
+                        <p className="num mt-0.5 text-[14px] text-ink-2">Hari ini <b className="text-ink">{rp(i.harga)}/kg</b> · minggu depan diperkirakan {i.perubahan >= 0 ? 'naik' : 'turun'} {pct(Math.abs(i.perubahan), 1, false)}</p>
+                        <p className="num text-[13.5px] text-ink-3">Perkiraan harga minggu depan {rp(i.lo)}–{rp(i.hi)}/kg</p>
                       </div>
                     </Link>
                   </li>
@@ -241,7 +247,7 @@ export function NotifJual() {
             </div>
 
             <footer className="flex items-center justify-between gap-3 border-t border-black/5 bg-sunken/60 px-5 py-3">
-              <span id="lbl-bunyi" className="text-[14px] font-bold text-ink">Bunyi “cring”</span>
+              <span id="lbl-bunyi" className="text-[14px] font-bold text-ink">Suara saat ada notifikasi baru</span>
               <button role="switch" aria-checked={!mute} aria-labelledby="lbl-bunyi" onClick={toggleMute} className={`relative h-8 w-14 rounded-full transition-colors ${mute ? 'bg-ink-3/50' : 'bg-daun-700'}`}>
                 <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${mute ? 'left-1' : 'left-7'}`} />
               </button>

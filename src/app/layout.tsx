@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s · PanganLens',
   },
   description:
-    'Prediksi harga, peta lapak panen, dan skor ketahanan pangan untuk Petani, Pelaku Usaha, dan Pemerintah di Indramayu.',
+    'Prediksi harga, peta stok panen, dan skor ketahanan pangan untuk Petani, Pelaku Usaha, dan Pemerintah di Indramayu.',
 };
 
 export const viewport: Viewport = { themeColor: '#1c93ea' };

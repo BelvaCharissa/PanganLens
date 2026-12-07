@@ -5,6 +5,7 @@ import { dLong } from '@/lib/format';
 import type { LivePrice } from '@/lib/types';
 import { Select } from './ui/primitives';
 import { IconLive } from './ui/icons';
+import { BackButton } from './ui/BackButton';
 
 const PROVS = sortedProvinces();
 
@@ -68,10 +69,11 @@ export function DataStamp({ live }: { live?: LivePrice | null }) {
   );
 }
 
-export function PageHead({ eyebrow, title, sub, right }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode }) {
+export function PageHead({ eyebrow, title, sub, right, back }: { eyebrow: string; title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; back?: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-3xl">
+        {back && <BackButton fallback={back} className="mb-3" />}
         <p className="text-[14px] font-bold text-sky-600">{eyebrow}</p>
         <h1 className="mt-1.5 text-[30px] font-extrabold leading-tight text-ink sm:text-[34px]">{title}</h1>
         {sub && <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{sub}</p>}
