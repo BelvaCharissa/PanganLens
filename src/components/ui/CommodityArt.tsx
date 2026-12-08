@@ -1,5 +1,6 @@
 /** Ilustrasi komoditas (gambar raster detail) untuk kartu, daftar lapak, dan lencana peta. */
 export function artSrc(slug: string) {
+  if (slug === 'jagung') return '/art/l-ladang.jpg';
   return `/art/${['beras-medium', 'cabai-rawit-merah', 'bawang-merah', 'telur-ayam-ras', 'minyakita'].includes(slug) ? slug : 'beras-medium'}.jpg`;
 }
 

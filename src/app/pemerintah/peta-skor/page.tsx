@@ -1,12 +1,6 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import FoodMap from '@/components/map/FoodMap';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Peta & Skor', description: 'Skor ketahanan pangan tiap kecamatan Indramayu di peta, beserta langkah berikutnya.' };
+/** Peta & skor digabung ke Bantuan wilayah (peta skor + pilih bantuan + lacak penyaluran). */
 export default function Page() {
-  return (
-    <Suspense fallback={<div className="h-dvh" />}>
-      <FoodMap skorOnly />
-    </Suspense>
-  );
+  redirect('/pemerintah/bantuan');
 }

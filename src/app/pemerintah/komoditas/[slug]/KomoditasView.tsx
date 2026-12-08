@@ -127,10 +127,22 @@ export default function KomoditasView({ slug }: { slug: string }) {
   return (
     <div className="mx-auto max-w-[1100px] px-5 py-8 lg:px-8">
       <BackButton fallback="/pemerintah" label="Kembali ke beranda" className="mb-4" />
+      {/* pilih komoditas: menu Penjualan daerah membuka beras dulu, komoditas lain dipilih di sini */}
+      <nav aria-label="Pilih komoditas" className="mb-5 flex flex-wrap gap-2">
+        {DEMO_COMMODITIES.filter((c) => c.lapak).map((c) => {
+          const on = c.slug === slug;
+          return (
+            <Link key={c.slug} href={`/pemerintah/komoditas/${c.slug}`} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-4 text-[14px] font-bold transition ${on ? 'bg-daun-700 text-white' : 'bg-white text-ink ring-1 ring-black/10 hover:bg-sunken'}`}>
+              <span className="block h-9 w-9 overflow-hidden rounded-full"><CommodityArt slug={c.slug} /></span>
+              {c.short}
+            </Link>
+          );
+        })}
+      </nav>
       <div className="flex flex-wrap items-center gap-4">
         <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-[22px] shadow-md"><CommodityArt slug={slug} /></span>
         <div>
-          <p className="text-[14px] font-bold text-sky-700">Ringkasan penjualan</p>
+          <p className="text-[14px] font-bold text-sky-700">Penjualan daerah</p>
           <h1 className="text-[28px] font-extrabold leading-tight text-ink sm:text-[32px]">{meta?.name ?? slug} di Indramayu</h1>
           <p className="text-[15px] text-ink-2">Berapa banyak yang dijual petani lewat PanganLens, dari bulan ke bulan.</p>
         </div>

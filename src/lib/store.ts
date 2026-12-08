@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { TAHAP, seedBantuan, tahapIndex, type Bantuan } from './bantuan';
 import { ALASAN_CONTOH, DEMO_BUYER_NAME, DEMO_OWNER, seedLapak, seedPermintaan, type Lapak, type Permintaan } from './lapak';
 
 /**
@@ -25,6 +26,8 @@ export interface Db {
   lapak: Lapak[];
   /** permintaan ambil dari Pelaku Usaha; tidak ada pada data lama */
   permintaan?: Permintaan[];
+  /** bantuan Pemerintah ke kecamatan; tidak ada pada data lama */
+  bantuan?: Bantuan[];
   users: LocalUser[];
   seededAt: number;
 }
@@ -43,6 +46,7 @@ function read(): Db {
         // data lama belum punya pesanan atau lapak contoh Petani yang baru: lengkapi tanpa menghapus lapak buatan pengguna
         const now = Date.now();
         if (!d.permintaan) d.permintaan = seedPermintaan(now);
+        if (!d.bantuan) d.bantuan = seedBantuan(now);
         // pesanan contoh lama yang ditolak tanpa alasan: lengkapi supaya pembeli tahu kenapa ditolak
         d.permintaan = d.permintaan.map((p) => {
           const asal = Object.keys(ALASAN_CONTOH).find((k) => p.id === k || p.id.startsWith(`${k}-`));
@@ -58,7 +62,7 @@ function read(): Db {
     /* data rusak: mulai dari data contoh */
   }
   const now = Date.now();
-  return { v: 1, lapak: seedLapak(now), permintaan: seedPermintaan(now), users: [], seededAt: now };
+  return { v: 1, lapak: seedLapak(now), permintaan: seedPermintaan(now), bantuan: seedBantuan(now), users: [], seededAt: now };
 }
 
 function emit() {
@@ -182,7 +186,27 @@ export const db = {
   resetDemo() {
     const d = ensure();
     const now = Date.now();
-    persist({ ...d, lapak: seedLapak(now), permintaan: seedPermintaan(now), seededAt: now });
+    persist({ ...d, lapak: seedLapak(now), permintaan: seedPermintaan(now), bantuan: seedBantuan(now), seededAt: now });
+  },
+  /** Pemerintah mengusulkan bantuan untuk satu kecamatan. */
+  addBantuan(b: Bantuan) {
+    const d = ensure();
+    persist({ ...d, bantuan: [b, ...(d.bantuan ?? [])] });
+  },
+  /** Majukan bantuan ke tahap berikutnya (simulasi pembaruan dari pelaksana di lapangan). */
+  majukanBantuan(id: string) {
+    const d = ensure();
+    persist({
+      ...d,
+      bantuan: (d.bantuan ?? []).map((b) => {
+        const next = TAHAP[tahapIndex(b.tahap) + 1];
+        return b.id === id && next ? { ...b, tahap: next.key, riwayat: [...b.riwayat, { tahap: next.key, at: Date.now() }] } : b;
+      }),
+    });
+  },
+  hapusBantuan(id: string) {
+    const d = ensure();
+    persist({ ...d, bantuan: (d.bantuan ?? []).filter((b) => b.id !== id) });
   },
   addUser(u: LocalUser) {
     const d = ensure();

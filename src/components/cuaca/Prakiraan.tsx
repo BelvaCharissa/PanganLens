@@ -27,7 +27,7 @@ function slots(j: Jam | null, date: string) {
   return out;
 }
 
-export function Prakiraan({ days, kec, hideSaran = false }: { days: CuacaHari[]; kec: string; hideSaran?: boolean }) {
+export function Prakiraan({ days, kec, hideSaran = false, hidePer2 = false }: { days: CuacaHari[]; kec: string; hideSaran?: boolean; hidePer2?: boolean }) {
   const [i, setI] = useState(0);
   const [jam, setJam] = useState<(Jam & { kec?: string }) | null>(null);
   useEffect(() => {
@@ -67,7 +67,7 @@ export function Prakiraan({ days, kec, hideSaran = false }: { days: CuacaHari[];
           <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{s.isi}</p>
         </div>
       </div>}
-      {per2.length > 0 && (
+      {!hidePer2 && per2.length > 0 && (
         <div className="mt-4">
           <p className="mb-2 text-[13px] font-extrabold text-ink">Per 2 jam · {nama}</p>
           <ul className="flex snap-x gap-2 overflow-x-auto pb-2">

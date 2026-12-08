@@ -125,9 +125,6 @@ export default function Home() {
           <Reveal className="lg:col-span-5">
             <h2 className="text-[32px] leading-tight text-[#12301f] sm:text-[40px]">Satu aksi, tiga layar</h2>
             <p className="mt-3 text-[16px] leading-relaxed text-[#2f4a3a]">Petani mengunggah hasil panennya, Pelaku Usaha langsung melihatnya di peta, Pemerintah melihat dampaknya di dasbor. Bukan tiga aplikasi, satu lingkaran keputusan.</p>
-            <ButtonLink href="/masuk?demo=1" variant="padi" size="lg" className="mt-7">
-              Masuk sebagai peran <IconArrowRight size={18} />
-            </ButtonLink>
           </Reveal>
         </div>
       </section>
@@ -207,7 +204,7 @@ export default function Home() {
 
       {/* 5. Cara kerja + penutup */}
       <section id="cara-kerja" className="scroll-mt-16 bg-[linear-gradient(180deg,#f6f5e9_0%,#f6f5e9_72%,#e7ebd9_100%)]">
-        <div className="mx-auto max-w-[1280px] px-5 pt-6 lg:px-8">
+        <div className="mx-auto max-w-[1280px] px-5 pb-20 pt-6 lg:px-8">
           <Reveal>
             <h2 className="text-center text-[32px] text-[#12301f] sm:text-[40px]">Dari data tersebar menjadi keputusan</h2>
           </Reveal>
@@ -229,19 +226,6 @@ export default function Home() {
               </Reveal>
             ))}
           </ol>
-        </div>
-        <div className="mx-auto max-w-[960px] px-5 pb-16 pt-12 lg:px-8">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#ffffff_0%,#edf4e6_55%,#d9efc9_100%)] px-6 py-9 text-center shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5 sm:px-10 sm:py-11">
-              <div className="relative z-10 mx-auto max-w-2xl">
-                <h2 className="text-[26px] font-extrabold leading-[1.12] text-[#12301f] sm:text-[32px]">Coba satu aksi, lihat tiga layar.</h2>
-                <p className="mx-auto mt-2.5 max-w-lg text-[15px] leading-relaxed text-[#455a4c]">Petani unggah panen, Pelaku Usaha melihatnya di peta, Pemerintah melihat dampaknya.</p>
-                <ButtonLink href="/masuk?demo=1" variant="padi" size="lg" className="mt-5">
-                  Coba demo <IconArrowRight size={18} />
-                </ButtonLink>
-              </div>
-            </div>
-          </Reveal>
         </div>
       </section>
     </>

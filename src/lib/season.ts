@@ -11,7 +11,8 @@ export interface Fase {
   need: 'basah' | 'kering';
 }
 export interface Tanam {
-  slug: DemoSlug;
+  /** slug komoditas demo, atau 'jagung' (palawija, tidak dijual di lapak) */
+  slug: DemoSlug | 'jagung';
   name: string;
   fase: Fase[];
 }
@@ -27,6 +28,14 @@ export const KALENDER: Tanam[] = [
   },
   { slug: 'bawang-merah', name: 'Bawang merah', fase: [{ label: 'Tanam musim kemarau', months: [5, 6, 7, 8], need: 'kering' }] },
   { slug: 'cabai-rawit-merah', name: 'Cabai rawit', fase: [{ label: 'Tanam awal kemarau', months: [4, 5, 6], need: 'kering' }] },
+  {
+    slug: 'jagung',
+    name: 'Jagung',
+    fase: [
+      { label: 'Tanam palawija setelah panen padi rendeng', months: [3, 4], need: 'basah' },
+      { label: 'Tanam lahan kering awal musim hujan', months: [10, 11], need: 'basah' },
+    ],
+  },
 ];
 
 export type Jendela = 'sekarang' | 'segera' | 'tunggu' | 'hindari';

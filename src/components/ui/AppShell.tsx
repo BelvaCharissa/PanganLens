@@ -24,6 +24,7 @@ const ROLE_ITEMS: Record<Role, Item[]> = {
   petani: [
     { href: '/petani', label: 'Beranda', icon: 'petani' },
     { href: '/petani/lapak', label: 'Hasil panen saya', icon: 'lapak' },
+    { href: '/petani/pesanan', label: 'Pesanan masuk', icon: 'usaha' },
   ],
   usaha: [
     { href: '/usaha', label: 'Beranda', icon: 'usaha' },
@@ -31,6 +32,8 @@ const ROLE_ITEMS: Record<Role, Item[]> = {
   ],
   pemerintah: [
     { href: '/pemerintah', label: 'Beranda', icon: 'pemerintah' },
+    { href: '/pemerintah/bantuan', label: 'Bantuan wilayah', icon: 'skor' },
+    { href: '/pemerintah/komoditas', label: 'Penjualan daerah', icon: 'lapak' },
   ],
 };
 const COMMON: Item[] = [
@@ -62,7 +65,6 @@ function Sidebar({ onNav }: { onNav?: () => void }) {
   const items = [
     ...(role ? ROLE_ITEMS[role] : []),
     ...COMMON.filter((c) => !(role !== 'petani' && c.href === '/cuaca')).map((c) => (role && c.href === '/prediksi' ? { ...c, label: HARGA_LABEL[role] } : c)),
-    ...(role === 'pemerintah' ? [{ href: '/pemerintah/peta-skor', label: 'Peta & skor', icon: 'skor' as const }] : []),
   ];
   const on = (h: string) => (h === '/petani' || h === '/usaha' || h === '/pemerintah' ? path === h : path === h || path.startsWith(`${h}/`));
 

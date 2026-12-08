@@ -83,13 +83,13 @@ export default function PetaniHome() {
         ]}
       />
 
-      <div id="pesanan-masuk" className="scroll-mt-20"><PembeliMasuk /></div>
+      <div id="pesanan-masuk" className="scroll-mt-20"><PembeliMasuk ringkas /></div>
       <div data-tour="keputusan">
         <DecisionCard role="petani" commodities={['bawang-merah', 'beras-medium', 'cabai-rawit-merah', 'telur-ayam-ras']} />
       </div>
       <Card>
-        <CardHead title={`Prakiraan cuaca ${kec}`} sub="7 hari dan per 2 jam" />
-        {!days || !cuaca ? <Skeleton className="h-[170px]" /> : <Prakiraan days={days} kec={kec} hideSaran />}
+        <CardHead title={`Prakiraan cuaca ${kec}`} sub="7 hari ke depan" right={<Link href="/cuaca" className={buttonClass('secondary', 'md')}>Per 2 jam &amp; jendela tanam</Link>} />
+        {!days || !cuaca ? <Skeleton className="h-[170px]" /> : <Prakiraan days={days} kec={kec} hideSaran hidePer2 />}
       </Card>
 
       <div data-tour="lapak-saya" id="hasil-panen" className="scroll-mt-20">

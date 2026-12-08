@@ -7,7 +7,7 @@ import { KALENDER } from '@/lib/season';
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const BULAN_PENUH = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 /** Lama dari tanam sampai panen (bulan), pola umum. */
-const DURASI: Record<string, number> = { 'beras-medium': 4, 'bawang-merah': 2, 'cabai-rawit-merah': 4 };
+const DURASI: Record<string, number> = { 'beras-medium': 4, 'bawang-merah': 2, 'cabai-rawit-merah': 4, jagung: 3 };
 /** Musim hujan di pantura Jawa Barat umumnya November sampai Maret. */
 const HUJAN = new Set([11, 12, 1, 2, 3]);
 

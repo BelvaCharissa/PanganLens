@@ -46,48 +46,62 @@ Tiga pihak di rantai pangan Indramayu bekerja tanpa melihat satu sama lain:
 - **Pelaku Usaha** (warung, katering, depot) sulit menemukan pasokan terdekat dan membandingkan harganya.
 - **Pemerintah** terlambat melihat kecamatan yang rawan, dan tidak tahu langkah berikutnya untuk memperbaikinya.
 
-PanganLens menyambungkan ketiganya dalam satu lingkaran keputusan: harga dan prediksi untuk memutuskan kapan menjual, lapak dan pesanan untuk mempertemukan Petani dengan Pelaku Usaha, serta skor ketahanan per kecamatan untuk menentukan langkah Pemerintah.
+PanganLens menyambungkan ketiganya dalam satu lingkaran keputusan: harga dan prediksi untuk memutuskan kapan menjual, jual hasil panen dan pesanan untuk mempertemukan Petani dengan Pelaku Usaha, serta skor ketahanan per kecamatan untuk menentukan langkah Pemerintah.
 
 ## Kesesuaian dengan tema
 
 | Unsur tema | Cara PanganLens mewujudkannya |
 | --- | --- |
-| **Innovation** | Satu aksi Petani (unggah lapak) langsung terlihat di layar Pelaku Usaha dan Pemerintah. Prediksi harga 7 atau 14 hari dengan rentang 80% dan pembanding baseline. Jalur "dari rawan sampai membaik" per kecamatan. |
+| **Innovation** | Satu aksi Petani (unggah hasil panen) langsung terlihat di layar Pelaku Usaha dan Pemerintah. Prediksi harga 7 atau 14 hari dengan rentang 80% dan pembanding baseline. Jalur "dari rawan sampai membaik" per kecamatan. |
 | **Technology** | Model *gradient boosting* untuk prediksi harga, skor ketahanan 5 pilar, peta MapLibre dengan citra satelit, cuaca di lokasi pengguna lewat geolocation, notifikasi dengan bunyi, dan penyimpanan lokal-pertama. |
-| **Ekonomi dan kewirausahaan** | Petani mendapat panduan harga jual yang pas. Pelaku Usaha membandingkan harga termurah, rata-rata, dan termahal, lalu memesan. Pemerintah menyambungkan pasokan lapak ke wilayah yang membutuhkan. |
+| **Ekonomi dan kewirausahaan** | Petani mendapat panduan harga jual yang pas. Pelaku Usaha membandingkan harga termurah, rata-rata, dan termahal, lalu memesan. Pemerintah mengirim bantuan yang dilacak sampai ke warga, dan menyambungkan pasokan panen ke wilayah yang membutuhkan. |
 | **Ketahanan pangan** | Skor 0 sampai 100 untuk ketersediaan, keamanan, gizi, pemerataan, dan keterjangkauan tiap kecamatan, lengkap dengan pilar terlemah dan langkah berikutnya. |
 
 ## Layar
 
-### Beranda per peran
+### Halaman depan
 
-Tiap peran punya beranda sendiri: pintasan KPI di atas, lalu isi yang relevan. Petani melihat cuaca di lokasinya, pesanan masuk, keputusan jual, dan lapaknya.
+<img src="docs/screenshots/beranda.jpg" alt="Halaman depan PanganLens di atas ladang dengan tombol Coba demo" width="100%" />
 
-<img src="docs/screenshots/petani-beranda.jpg" alt="Beranda Petani: cuaca di lokasi, empat pintasan KPI, pesanan masuk" width="100%" />
+### Petani: cuaca, pesanan masuk, dan jual hasil panen
 
-### Pelaku Usaha: pesan lapak dan pantau pesanan
+Beranda Petani berisi cuaca di lokasinya, empat pintasan ringkas, dan tiga pesanan terbaru dari pembeli. Pesanan lainnya ada di menu **Pesanan masuk**.
+
+<img src="docs/screenshots/petani-beranda.jpg" alt="Beranda Petani: cuaca hari ini, empat pintasan, pesanan masuk terbaru" width="100%" />
+
+| Pesanan masuk | Unggah hasil panen (dengan contoh isian) |
+| --- | --- |
+| <img src="docs/screenshots/pesanan-masuk.jpg" alt="Pesanan masuk di beranda Petani dengan tombol Terima dan Tolak" /> | <img src="docs/screenshots/unggah-panen.jpg" alt="Formulir unggah hasil panen yang sudah diisi contoh" /> |
+
+<img src="docs/screenshots/cuaca.jpg" alt="Cuaca dan tanam: prakiraan 7 hari, per 2 jam, jendela tanam padi, bawang merah, cabai rawit, jagung" width="100%" />
+
+### Pelaku Usaha: cari stok panen dan pantau pesanan
 
 <img src="docs/screenshots/usaha-beranda.jpg" alt="Beranda Pelaku Usaha: pintasan pesanan dan keputusan beli" width="100%" />
 
-| Pesanan saya | Harga & prediksi |
+| Pesanan saya | Harga beli & prediksi |
 | --- | --- |
-| <img src="docs/screenshots/usaha-pesanan.jpg" alt="Halaman Pesanan saya dengan status menunggu, dikonfirmasi, ditolak" /> | <img src="docs/screenshots/prediksi.jpg" alt="Harga dan prediksi 7 hari dengan saran harga yang pas" /> |
+| <img src="docs/screenshots/usaha-pesanan.jpg" alt="Pesanan saya: ringkasan jumlah per status dan daftar pesanan" /> | <img src="docs/screenshots/prediksi.jpg" alt="Harga dan prediksi 1 atau 2 minggu dengan rentang harga" /> |
 
 ### Peta pangan
 
-Lapak dan pelaku pangan di peta, dengan perbandingan harga termurah, rata-rata, dan termahal per komoditas.
+Stok panen petani dan pelaku pangan di peta. Pilih kecamatanmu, peta langsung mendekat ke kecamatan itu dan jarak ke tiap hasil panen dihitung dari sana.
 
-<img src="docs/screenshots/peta-pangan.jpg" alt="Peta pangan Indramayu dengan lapak, filter, dan perbandingan harga" width="100%" />
+<img src="docs/screenshots/peta-pangan.jpg" alt="Peta pangan Indramayu dengan stok panen, filter, dan perbandingan harga" width="100%" />
 
-### Pemerintah: wilayah prioritas dan jalur perbaikan
+### Pemerintah: bantuan wilayah dan penjualan daerah
 
-<img src="docs/screenshots/pemerintah-beranda.jpg" alt="Beranda Pemerintah: angka pasokan, peta satelit wilayah prioritas, lima kecamatan prioritas" width="100%" />
+<img src="docs/screenshots/pemerintah-beranda.jpg" alt="Beranda Pemerintah: angka pasokan, peta wilayah prioritas, lima kecamatan paling rawan" width="100%" />
 
-<img src="docs/screenshots/peta-skor.jpg" alt="Peta dan skor ketahanan per kecamatan dengan langkah berikutnya" width="100%" />
+Menu **Bantuan wilayah** menggabungkan peta skor dan bantuan: pilih kecamatan, pilih bantuan yang cocok dengan aspek paling lemahnya, kirim usulan, lalu lacak tahapnya (Direncanakan, Disetujui, Dikirim, Tiba di kecamatan, Sampai ke warga) dengan kode BP-.
 
-### Cuaca dan tanam
+<img src="docs/screenshots/bantuan-wilayah.jpg" alt="Bantuan wilayah: peta skor kecamatan dan masalah utama Gantar" width="100%" />
 
-<img src="docs/screenshots/cuaca.jpg" alt="Cuaca dan tanam: prakiraan, jendela tanam, kalender" width="100%" />
+<img src="docs/screenshots/bantuan-lacak.jpg" alt="Pilihan bantuan untuk Gantar dan daftar lacak bantuan per tahap" width="100%" />
+
+Menu **Penjualan daerah** menunjukkan hasil panen yang terjual lewat PanganLens dan nilainya dalam rupiah, per komoditas, per bulan, dan per kecamatan.
+
+<img src="docs/screenshots/penjualan-daerah.jpg" alt="Penjualan daerah: nilai penjualan beras per bulan di Indramayu" width="100%" />
 
 ### Di ponsel
 
@@ -104,33 +118,34 @@ Lapak dan pelaku pangan di peta, dengan perbandingan harga termurah, rata-rata, 
 | Fitur | Detail |
 | --- | --- |
 | Cuaca di lokasimu | Memakai geolocation untuk memilih kecamatan terdekat. Bila izin ditolak atau di luar Indramayu, memakai kecamatan asal akun dengan catatan. Saran kerja harian di bagian paling atas. |
-| Pintasan KPI | Lapak aktif, pesanan menunggu, harga cabai hari ini, dan cuaca, masing-masing menuju bagiannya. |
-| Pesanan masuk | Pesanan Pelaku Usaha untuk lapakmu, dengan jumlah, total harga, dan tombol Konfirmasi atau Tolak. |
+| Pintasan KPI | Hasil panen yang dijual, pesanan menunggu, harga cabai hari ini, dan cuaca, masing-masing menuju bagiannya. |
+| Pesanan masuk | Beranda menampilkan tiga pesanan terbaru (yang menunggu jawaban didahulukan); semuanya ada di menu Pesanan masuk. Tombol Terima, atau Tolak dengan alasan. |
+| Prakiraan cuaca | Beranda cukup 7 hari ke depan; rincian per 2 jam dan jendela tanam (padi, bawang merah, cabai rawit, jagung) ada di Cuaca & tanam. |
 | Notifikasi lonceng | Kabar pesanan baru dan sinyal jual komoditas, disertai bunyi *cring* yang bisa dimatikan. Muncul setelah panduan Cara kerja selesai. |
 | Keputusan hari ini | Jual lebih awal, tahan, atau jual bertahap, dengan alasan dan kisaran harga. |
-| Lapak saya | Banyak lapak dengan status tersedia, dipesan, terjual, atau kedaluwarsa, dan penilaian apakah harganya sudah pas. |
-| Unggah lapak | Komoditas, tanggal panen, jumlah, harga, kecamatan, desa, foto, dengan kisaran harga yang pas. |
+| Hasil panen saya | Banyak hasil panen dengan status tersedia, dipesan, terjual, atau kedaluwarsa, dan penilaian apakah harganya sudah pas. |
+| Unggah hasil panen | Komoditas, tanggal panen, jumlah, harga, kecamatan, desa, foto, dengan kisaran harga yang pas. Tombol "Isi dengan contoh" mengisi formulir dengan contoh isian. |
 | Kalender tanam dan panen | Tombol mengambang di kanan bawah yang ikut saat menggulir; juga ada di Cuaca & tanam. |
 
 ### Pelaku Usaha
 
 | Fitur | Detail |
 | --- | --- |
-| Pintasan KPI | Pesanan menunggu, pesanan dikonfirmasi, lapak tersedia, harga cabai hari ini. |
-| Pesan lapak | Tekan "Pesan lapak ini", isi jumlah kg, lalu kirim; Petani yang mengonfirmasi atau menolak. |
-| Pesanan saya | Daftar lengkap dengan status, total harga, dan tombol WhatsApp setelah dikonfirmasi. |
+| Pintasan KPI | Pesanan menunggu, pesanan diterima, stok panen tersedia, harga cabai hari ini. |
+| Pesan hasil panen | Pilih hasil panen di peta, isi jumlah kg, lalu kirim; Petani yang menerima atau menolak. |
+| Pesanan saya | Ringkasan jumlah per status, daftar lengkap dengan total harga, dan tombol WhatsApp setelah diterima. |
 | Notifikasi lonceng | Kabar saat Petani mengonfirmasi atau menolak pesananmu, dengan bunyi *cring*. |
-| Peta pangan | Filter komoditas, jarak, dan harga, plus perbandingan harga termurah, rata-rata, termahal. |
+| Peta pangan | Pilih kecamatanmu dan peta langsung mendekat ke sana. Filter komoditas, jarak, dan harga, plus perbandingan harga termurah, rata-rata, termahal. |
 | Harga beli yang wajar | Kisaran harga dan saran beli sekarang atau menunggu, dari prediksi. |
 
 ### Pemerintah
 
 | Fitur | Detail |
 | --- | --- |
-| Angka pasokan | Lapak aktif, volume, jumlah petani, dan pasokan per komoditas, berubah saat Petani mengunggah. |
-| Peta wilayah prioritas | Citra satelit, warna sesuai skor ketahanan, titik foto untuk lapak aktif. Menekan kecamatan membuka Peta & skor. |
-| Peta & skor | Skor ketahanan per kecamatan, pilar terlemah, langkah berikutnya, dan tautan ke skor lengkap. |
-| Jalur menaikkan wilayah | Empat langkah: periksa pilar lemah, intervensi, sambungkan pasokan, pantau sampai naik. |
+| Angka pasokan | Stok panen yang dijual, volume, jumlah petani, dan pasokan per komoditas, berubah saat Petani mengunggah. |
+| Peta wilayah prioritas | Citra satelit, warna sesuai skor ketahanan, titik foto untuk stok panen. Dari kecamatan terpilih langsung ke Bantuan wilayah. |
+| Bantuan wilayah | Peta skor semua kecamatan, masalah utama tiap kecamatan, bantuan yang cocok (mis. PMT balita, beras SPHP, pasar murah keliling) dengan jumlah dan perkiraan biaya, lalu pelacakan lima tahap sampai ke warga dengan kode BP-. |
+| Penjualan daerah | Hasil panen yang terjual lewat PanganLens dan nilainya dalam rupiah, per komoditas, per bulan atau tahun, dan per kecamatan. |
 | Skor ketahanan | Skor 5 pilar per kecamatan Indramayu dan kabupaten/kota Jawa Barat, dengan sumber dan status indikator. |
 
 ### Untuk semua peran
@@ -149,9 +164,9 @@ Demo langsung: **https://panganlens.vercel.app**. Masuk tanpa mendaftar lewat `/
 
 | Peran | Email | Yang bisa dicoba |
 | --- | --- | --- |
-| Petani | `petani@pangansense.id` | Cuaca di lokasimu, unggah lapak, konfirmasi pesanan masuk |
-| Pelaku Usaha | `usaha@pangansense.id` | Cari lapak di peta, pesan, pantau pesanan dan notifikasi |
-| Pemerintah | `pemerintah@pangansense.id` | Peta wilayah prioritas, Peta & skor, jalur menaikkan wilayah |
+| Petani | `petani@pangansense.id` | Cuaca di lokasimu, unggah hasil panen, jawab pesanan masuk |
+| Pelaku Usaha | `usaha@pangansense.id` | Cari stok panen di peta, pesan, pantau pesanan dan notifikasi |
+| Pemerintah | `pemerintah@pangansense.id` | Peta wilayah prioritas, Bantuan wilayah, Penjualan daerah |
 
 Bisa juga mendaftar sebagai Petani atau Pelaku Usaha dengan nama sendiri; akun itu disimpan di perangkat dan otomatis diberi contoh pesanan agar layarnya tidak kosong. Tombol "Reset data demo" ada di beranda Pemerintah.
 
@@ -161,7 +176,7 @@ Bisa juga mendaftar sebagai Petani atau Pelaku Usaha dengan nama sendiri; akun i
 
 ```mermaid
 flowchart LR
-  P[Petani<br/>unggah lapak] --> L[(Lapak<br/>tersimpan lokal)]
+  P[Petani<br/>unggah hasil panen] --> L[(Hasil panen<br/>tersimpan lokal)]
   L --> U[Pelaku Usaha<br/>lihat di peta, pesan]
   U --> R[(Pesanan<br/>menunggu)]
   R --> P2[Petani<br/>konfirmasi atau tolak]
@@ -178,7 +193,7 @@ Satu aplikasi Next.js: halaman, API route, dan penjaga akses dalam satu proyek, 
 flowchart LR
   subgraph Browser
     UI[React pages<br/>MapLibre + Tailwind]
-    LS[(localStorage<br/>lapak, pesanan, akun)]
+    LS[(localStorage<br/>hasil panen, pesanan, bantuan, akun)]
     BP[Harga hari ini<br/>langsung dari Bapanas]
   end
   subgraph Vercel
@@ -215,9 +230,9 @@ flowchart LR
 | `/` | Publik | Halaman depan |
 | `/metodologi`, `/status` | Publik | Sumber, model, keterbatasan, status data |
 | `/masuk`, `/daftar` | Publik | Masuk (termasuk demo) dan daftar |
-| `/petani`, `/petani/lapak`, `/petani/lapak/baru` | Petani | Beranda, kelola lapak, unggah lapak |
+| `/petani`, `/petani/lapak`, `/petani/lapak/baru`, `/petani/pesanan` | Petani | Beranda, hasil panen saya, unggah hasil panen, pesanan masuk |
 | `/usaha`, `/usaha/pesanan` | Pelaku Usaha | Beranda, pesanan saya |
-| `/pemerintah`, `/pemerintah/peta-skor` | Pemerintah | Beranda peta prioritas, Peta & skor |
+| `/pemerintah`, `/pemerintah/bantuan`, `/pemerintah/komoditas/[slug]` | Pemerintah | Beranda, Bantuan wilayah, Penjualan daerah |
 | `/peta`, `/prediksi`, `/cuaca` | Masuk diperlukan | Peta pangan, harga & prediksi, cuaca & tanam |
 | `/skor` | Masuk diperlukan | Skor ketahanan lengkap |
 | `/api/session` | Publik | Masuk demo, masuk, pindah peran demo, keluar |
@@ -228,7 +243,7 @@ flowchart LR
 - **Cookie sesi** `httpOnly`, `sameSite=lax`, dan `secure` di produksi, ditandatangani dengan `SESSION_SECRET`.
 - **Validasi masukan** dengan Zod di rute sesi; pesan galat tidak membocorkan apakah suatu email terdaftar.
 - **Sandi akun lokal** tidak disimpan polos; diringkas dengan SHA-256 dan *salt* per akun di perangkat.
-- **Privasi lokasi:** koordinat geolocation hanya dipakai di peramban untuk memilih kecamatan terdekat dan tidak dikirim ke server. Lapak hanya menampilkan lokasi setingkat desa dan kecamatan.
+- **Privasi lokasi:** koordinat geolocation hanya dipakai di peramban untuk memilih kecamatan terdekat dan tidak dikirim ke server. Hasil panen hanya menampilkan lokasi setingkat desa dan kecamatan.
 - **Tanpa kunci rahasia di klien.** Aplikasi berjalan tanpa kunci API apa pun.
 
 ## Data dan model
@@ -238,7 +253,7 @@ flowchart LR
 
 - **Model prediksi:** *HistGradientBoosting* dilatih per komoditas dan diuji mundur (*backtest*). Aplikasi menampilkan MAPE model dibanding baseline, dan memakai baseline bila model tidak mengalahkannya.
 - **Skor ketahanan:** lima pilar (cukup, aman, bergizi, merata, terjangkau) dari indikator terbuka; indikator yang belum tersedia ditandai "Data belum cukup", bukan diisi angka palsu.
-- **Data contoh:** lapak dan pesanan demo adalah simulasi dan disimpan lokal di perangkat.
+- **Data contoh:** hasil panen, pesanan, dan bantuan demo adalah simulasi dan disimpan lokal di perangkat.
 
 Detail: [`docs/DATA.md`](docs/DATA.md) · [`docs/PRD.md`](docs/PRD.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 

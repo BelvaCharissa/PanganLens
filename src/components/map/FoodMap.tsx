@@ -44,6 +44,10 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
   const [selArea, setSelArea] = useState<string | null>(skorOnly ? awal : null);
   const [open, setOpen] = useState(true);
   const o = kecByName.get(origin) ?? KECAMATAN[0];
+  const pilihKec = (n: string) => {
+    setOrigin(n);
+    setSel(null);
+  };
 
   const lapak = useMemo(() => {
     if (!d) return [];
@@ -90,7 +94,9 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
     lapak.forEach(({ l }) => m.set(l.komoditas, [...(m.get(l.komoditas) ?? []), l.harga]));
     return [...m.entries()].map(([slug, hs]) => ({ slug, n: hs.length, min: Math.min(...hs), max: Math.max(...hs), avg: hs.reduce((a, b) => a + b, 0) / hs.length }));
   }, [lapak]);
-  const focus = skorMode ? (areaK ? { lon: areaK.lon, lat: areaK.lat, zoom: 10.5 } : null) : selLapak?.k ? { lon: selLapak.k.lon, lat: selLapak.k.lat, zoom: 11.5 } : selPelaku ? { lon: selPelaku.lon, lat: selPelaku.lat, zoom: 12 } : originPilih ? { lon: o.lon, lat: o.lat, zoom: 10.6 } : null;
+  // zoom: hasil panen/pelaku terpilih > kecamatan yang baru dipilih > kecamatan akun saat baru masuk (Petani dan Pelaku Usaha)
+  const kecFocus = { lon: o.lon, lat: o.lat, zoom: 11.6 };
+  const focus = skorMode ? (areaK ? { lon: areaK.lon, lat: areaK.lat, zoom: 10.5 } : null) : selLapak?.k ? { lon: selLapak.k.lon, lat: selLapak.k.lat, zoom: 12 } : selPelaku ? { lon: selPelaku.lon, lat: selPelaku.lat, zoom: 12 } : originPilih || (session?.role && session.role !== 'pemerintah' && kecAkun) ? kecFocus : null;
 
   const panel = (
     <div className="space-y-4">
@@ -188,7 +194,7 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
           <span className="text-[13px] font-bold text-ink">Kamu berada di kecamatan mana?</span>
           <span className="text-[12px] leading-snug text-ink-3">Untuk menghitung jarak ke tiap hasil panen. Kecamatanmu ditandai garis tebal di peta; bisa juga dipilih dengan menekan peta.</span>
           <span className="relative mt-1 block">
-            <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="h-11 w-full appearance-none rounded-xl border border-line-strong bg-card pl-3.5 pr-10 text-[14px] font-semibold text-ink outline-none focus:border-daun-600 focus:ring-2 focus:ring-daun-600/25">
+            <select value={origin} onChange={(e) => pilihKec(e.target.value)} className="h-11 w-full appearance-none rounded-xl border border-line-strong bg-card pl-3.5 pr-10 text-[14px] font-semibold text-ink outline-none focus:border-daun-600 focus:ring-2 focus:ring-daun-600/25">
               {KECAMATAN.map((k) => (
                 <option key={k.id}>{k.name}</option>
               ))}
@@ -237,7 +243,7 @@ export default function FoodMap({ focusLapak = false, skorOnly = false }: { focu
   return (
     <main className="relative h-[calc(100dvh-var(--topbar,0px))] min-h-[640px] overflow-hidden">
       <div className="absolute inset-0">
-        <AreaMap scope="kecamatan" fills={skorMode ? skorFills : TIPO_FILL} labels={skorMode ? skorLabels : undefined} pins={skorMode ? [] : pins} selectedPin={sel} onSelectPin={(id) => id !== 'asal' && setSel(id)} selectedArea={skorMode ? selArea : origin} onSelectArea={skorMode ? setSelArea : setOrigin} base={base} focus={focus} padding={{ left: 0 }} />
+        <AreaMap scope="kecamatan" fills={skorMode ? skorFills : TIPO_FILL} labels={skorMode ? skorLabels : undefined} pins={skorMode ? [] : pins} selectedPin={sel} onSelectPin={(id) => id !== 'asal' && setSel(id)} selectedArea={skorMode ? selArea : origin} onSelectArea={skorMode ? setSelArea : pilihKec} base={base} focus={focus} padding={{ left: 0 }} />
       </div>
       <div className="absolute right-[60px] top-4 z-20">
         <div className="glass inline-flex items-center gap-1 rounded-full p-1 shadow-[var(--shadow-float)]">

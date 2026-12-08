@@ -9,7 +9,7 @@ import { CommodityArt, artSrc } from '@/components/ui/CommodityArt';
 import { IconArrowLeft, IconArrowRight } from '@/components/ui/icons';
 import { RingkasHarga } from '@/components/role/ProgramPanel';
 import { RoleHome } from '@/components/role/RoleHome';
-import { Card, Skeleton, buttonClass } from '@/components/ui/primitives';
+import { Skeleton, buttonClass } from '@/components/ui/primitives';
 import { KOMODITAS_COLOR, isActive } from '@/lib/lapak';
 import { rp, rpShort } from '@/lib/format';
 import { BAND, bandOf } from '@/lib/score';
@@ -92,7 +92,7 @@ export default function PemerintahHome() {
   }, [area, active, semua]);
 
   return (
-    <RoleHome role="pemerintah" aksi={[{ href: '/skor', title: 'Buka skor ketahanan', desc: 'Rincian skor tiap wilayah', icon: 'skor', primary: true }]}>
+    <RoleHome role="pemerintah" aksi={[{ href: '/pemerintah/bantuan', title: 'Kirim bantuan', desc: 'Untuk kecamatan yang paling rawan', icon: 'skor', primary: true }, { href: '/pemerintah/komoditas', title: 'Penjualan daerah', desc: 'Hasil penjualan panen per komoditas', icon: 'lapak' }]}>
       {/* 1. Angka pasokan: tiga angka utama + pasokan per komoditas */}
       <section aria-label="Pasokan hasil panen dari petani" data-tour="kpi" className="space-y-3">
         <div>
@@ -213,7 +213,7 @@ export default function PemerintahHome() {
                     <p className="text-[12px] text-ink-3">{info.dekat} hasil panen bisa dikirim ke sini</p>
                   </div>
                 </div>
-                <a href="#langkah" className={buttonClass('primary', 'md', 'mt-3 w-full')}>Lihat rencana bantuan untuk {area.name}</a>
+                <Link href={`/pemerintah/bantuan?k=${encodeURIComponent(area.name)}`} className={buttonClass('primary', 'md', 'mt-3 w-full')}>Pilih bantuan untuk {area.name}</Link>
               </div>
             ) : (
               <>
@@ -240,52 +240,12 @@ export default function PemerintahHome() {
                     );
                   })}
                 </ol>
-                <Link href="/pemerintah/peta-skor" className="mt-2 inline-flex min-h-11 items-center gap-1 text-[14px] font-bold text-daun-700 hover:gap-2">Lihat semua 31 kecamatan <IconArrowRight size={14} /></Link>
+                <Link href="/pemerintah/bantuan" className="mt-2 inline-flex min-h-11 items-center gap-1 text-[14px] font-bold text-daun-700 hover:gap-2">Semua kecamatan dan bantuannya <IconArrowRight size={14} /></Link>
               </>
             )}
           </div>
         </div>
       </section>
-
-      {/* 3. Rencana bantuan untuk kecamatan terpilih */}
-      {area && info && (
-        <section id="langkah" data-tour="langkah" aria-label={`Rencana bantuan untuk ${area.name}`} className="scroll-mt-20">
-          <Card>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 max-w-2xl">
-                <p className="text-[13.5px] font-bold text-daun-700">Rencana bantuan</p>
-                <h2 className="mt-0.5 text-[22px] font-extrabold leading-tight text-ink">Cara menaikkan skor {area.name}</h2>
-                <p className="mt-1 text-[14.5px] text-ink-2">
-                  Skor sekarang <b className="text-ink">{Math.round(info.total)}</b> ({info.band.label}). {info.target ? <>Targetnya naik ke <b className="text-ink">{info.target.min} atau lebih</b> supaya masuk tingkat &ldquo;{info.target.label}&rdquo;.</> : 'Sudah di tingkat tertinggi; cukup dipertahankan.'}
-                </p>
-              </div>
-              <Link href={`/skor?k=${encodeURIComponent(area.name)}`} className={buttonClass('secondary', 'md')}>Rincian skor lengkap</Link>
-            </div>
-            <div className="mt-4 flex items-center gap-3" aria-hidden>
-              <span className="h-3 flex-1 overflow-hidden rounded-full bg-sunken">
-                <span className="block h-full rounded-full" style={{ width: `${Math.min(100, Math.round(info.total))}%`, background: info.band.color }} />
-              </span>
-              <span className="num text-[13px] font-bold text-ink-2">{Math.round(info.total)}/100</span>
-            </div>
-            <ol className="mt-6 grid gap-x-4 gap-y-6 md:grid-cols-2 lg:grid-cols-4">
-              {[
-                ['Kenali masalahnya', info.w ? `${PILAR_AWAM[info.w.pillar].nama} paling lemah` : 'Data belum cukup', info.w ? `Aspek ${PILAR_AWAM[info.w.pillar].nama.toLowerCase()} menilai ${PILAR_AWAM[info.w.pillar].arti}. Di ${area.name} skornya hanya ${Math.round(info.w.score)} dari 100.` : 'Lengkapi data indikator wilayah dulu.'],
-                ['Jalankan program', 'Saran program', info.w ? info.w.advice : 'Lengkapi data indikator wilayah dulu.'],
-                ['Sambungkan pasokan', info.dekat > 0 ? `${ton(info.kg)} ton tersedia dekat` : 'Belum ada pasokan dekat', info.dekat > 0 ? `Ada ${info.dekat} hasil panen petani dalam radius 20 km. Ajak warung dan katering setempat membelinya lewat PanganLens.` : 'Ajak petani setempat menjual hasil panennya di PanganLens supaya ada pasokan.'],
-                ['Pantau hasilnya', info.target ? `Target ${info.target.min}+` : 'Pertahankan', info.target ? 'Cek lagi skornya tiap bulan setelah program berjalan, di menu Peta & skor.' : 'Pantau rutin tiap bulan.'],
-              ].map(([t, chip, dsc], n) => (
-                <li key={t} className="relative flex flex-col rounded-[22px] bg-daun-50 p-4 pt-8">
-                  <span className="num absolute -top-4 left-4 grid h-10 w-10 place-items-center rounded-full bg-daun-700 text-[15px] font-extrabold text-white shadow-[0_6px_14px_rgba(10,58,29,0.3)] ring-4 ring-white" aria-hidden>{n + 1}</span>
-                  {n < 3 && <IconArrowRight size={18} aria-hidden className="absolute -right-[17px] top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white text-daun-700 lg:block" />}
-                  <h3 className="text-[16px] font-extrabold text-[#12301f]"><span className="sr-only">Langkah {n + 1}: </span>{t}</h3>
-                  <span className="mt-1.5 inline-block self-start rounded-full bg-white px-2.5 py-0.5 text-[13px] font-bold text-daun-700 ring-1 ring-daun-700/20">{chip}</span>
-                  <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{dsc}</p>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        </section>
-      )}
 
       <div data-tour="program"><RingkasHarga /></div>
     </RoleHome>

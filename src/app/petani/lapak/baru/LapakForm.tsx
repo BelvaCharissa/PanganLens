@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { PageHead } from '@/components/Filters';
 import { useSession } from '@/components/session/useSession';
 import { IconCamera, IconInfo } from '@/components/ui/icons';
-import { Button } from '@/components/ui/primitives';
+import { Button, buttonClass } from '@/components/ui/primitives';
 import { useCommodity } from '@/lib/hooks';
 import { rp } from '@/lib/format';
 import { FAKE_WA, LAPAK_KOMODITAS_LIST, berlakuDari, isoDate, type Lapak, type LapakKomoditas } from '@/lib/lapak';
@@ -37,6 +37,18 @@ export default function LapakForm() {
     } catch (x) {
       setErr((x as Error).message);
     }
+  }
+
+  /** Mengisi formulir dengan contoh yang masuk akal, supaya petani tahu bentuk isian yang benar. */
+  function isiContoh() {
+    setK('bawang-merah');
+    setJumlah('800');
+    setHarga(ref ? String(Math.round(ref / 100) * 100) : '32000');
+    setPanen(isoDate(Date.now()));
+    setKec('Sliyeg');
+    setDesa('Sliyeg Lor');
+    setFoto('/art/bawang-merah.jpg');
+    setErr('');
   }
 
   function submit(e: React.FormEvent) {
@@ -71,7 +83,14 @@ export default function LapakForm() {
   return (
     <div className="mx-auto max-w-[820px] px-5 py-8 lg:px-8">
       <PageHead eyebrow="Jual hasil panen" title="Unggah hasil panen" back="/petani" sub="Isi formulir ini sekali. Hasil panenmu langsung tampil di peta Pelaku Usaha dan bisa mereka pesan. Pembayaran dilakukan langsung antara kamu dan pembeli, tidak lewat aplikasi." />
-      <form onSubmit={submit} className="mt-6 grid gap-5 rounded-[24px] bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)] p-6 shadow-[var(--shadow-card)] sm:grid-cols-2">
+      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[22px] bg-[#fdf0c8] p-4 ring-1 ring-amber-300/70">
+        <IconInfo size={20} className="shrink-0 text-[#7a5a06]" />
+        <p className="min-w-0 flex-1 text-[14px] leading-relaxed text-[#5c4305]">
+          <b>Contoh isian:</b> 800 kg bawang merah dipanen hari ini di Desa Sliyeg Lor, Kecamatan Sliyeg, dijual sesuai harga pasar. Tekan tombol di samping untuk melihat formulir yang sudah terisi, lalu ubah sesuai panenmu.
+        </p>
+        <button type="button" onClick={isiContoh} className={buttonClass('secondary', 'md')}>Isi dengan contoh</button>
+      </div>
+      <form onSubmit={submit} className="mt-4 grid gap-5 rounded-[24px] bg-white ring-1 ring-black/5 shadow-[0_8px_22px_rgba(16,35,63,0.08)] p-6 shadow-[var(--shadow-card)] sm:grid-cols-2">
         <label className="flex flex-col gap-1.5">
           <span className={label}>Komoditas</span>
           <select value={k} onChange={(e) => setK(e.target.value as LapakKomoditas)} className={input}>

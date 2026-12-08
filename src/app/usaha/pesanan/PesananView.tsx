@@ -34,20 +34,21 @@ export default function PesananView() {
       <h1 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[32px]">Pesanan saya</h1>
       <p className="mt-1 text-[15px] text-ink-2">Semua hasil panen yang kamu pesan dari petani, beserta jawabannya.</p>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* ringkasan angka saja (bukan tombol): rata tengah, tanpa bayangan, supaya tidak terlihat bisa ditekan */}
+      <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Ringkasan jumlah pesanan">
         {[
-          ['Semua pesanan', all.length, 'bg-sky-100 ring-2 ring-sky-300', 'text-sky-600'],
-          ['Menunggu jawaban', hitung('menunggu'), 'bg-[#fdf0c8] ring-2 ring-amber-300', 'text-[#7a5a06]'],
-          ['Diterima petani', hitung('diterima'), 'bg-[#d9f2e3] ring-2 ring-emerald-300', 'text-[#0a4a24]'],
-          ['Ditolak', hitung('ditolak'), 'bg-[#fbe0da] ring-2 ring-rose-300', 'text-[#8f2515]'],
+          ['Semua pesanan', all.length, 'bg-sky-50', 'text-sky-700'],
+          ['Menunggu jawaban', hitung('menunggu'), 'bg-[#fdf6e0]', 'text-[#7a5a06]'],
+          ['Diterima petani', hitung('diterima'), 'bg-[#e9f6ee]', 'text-[#0a4a24]'],
+          ['Ditolak', hitung('ditolak'), 'bg-[#fcecea]', 'text-[#8f2515]'],
         ].map(([l, v, bg, ink]) => (
-          <div key={l as string} className={`rounded-[22px] p-4 shadow-[0_8px_20px_rgba(16,35,63,0.08)] ${bg}`}>
-            <dt className={`text-[13.5px] font-bold ${ink}`}>{l}</dt>
-            <dd className="num mt-1 text-[30px] font-extrabold leading-none text-ink">{v}</dd>
+          <div key={l as string} className={`flex cursor-default select-none flex-col items-center justify-center rounded-[22px] px-3 py-4 text-center ${bg}`}>
+            <dd className="num text-[30px] font-extrabold leading-none text-ink">{v}</dd>
+            <dt className={`mt-1.5 text-[13.5px] font-bold ${ink}`}>{l}</dt>
           </div>
         ))}
       </dl>
-      <p className="num mt-3 text-[14.5px] text-ink-2">Total belanja dari pesanan yang belum ditolak: <b className="text-ink">Rp{total.toLocaleString('id-ID')}</b></p>
+      <p className="num mt-3 text-center text-[14.5px] text-ink-2 sm:text-left">Total belanja dari pesanan yang belum ditolak: <b className="text-ink">Rp{total.toLocaleString('id-ID')}</b></p>
 
       <div className="mt-5">
         <Segmented
