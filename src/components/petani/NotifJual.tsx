@@ -209,7 +209,7 @@ export function NotifJual() {
                         <img src={artSrc(r.komoditas)} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="text-[15px] font-extrabold text-ink">{r.pembeliNama} ingin membeli</p>
-                          <p className="num text-[14px] text-ink-2">{r.jumlah.toLocaleString('id-ID')} kg {demoName(r.komoditas).toLowerCase()} · kamu terima Rp{(r.jumlah * r.harga).toLocaleString('id-ID')}</p>
+                          <p className="num text-[14px] text-ink-2">{r.jumlah.toLocaleString('id-ID')} kg {demoName(r.komoditas).toLowerCase()} · kamu dapat Rp{(r.jumlah * r.harga).toLocaleString('id-ID')}</p>
                         </div>
                         {tolakId !== r.id && (
                           <div className="flex gap-2">

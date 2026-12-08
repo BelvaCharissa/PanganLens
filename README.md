@@ -97,7 +97,7 @@ Menu **Bantuan wilayah** menggabungkan peta skor dan bantuan: pilih kecamatan, p
 
 <img src="docs/screenshots/bantuan-wilayah.jpg" alt="Bantuan wilayah: peta skor kecamatan dan masalah utama Gantar" width="100%" />
 
-<img src="docs/screenshots/bantuan-lacak.jpg" alt="Pilihan bantuan untuk Gantar dan daftar lacak bantuan per tahap" width="100%" />
+<img src="docs/screenshots/bantuan-lacak.jpg" alt="Kartu bantuan bergambar untuk Krangkeng dan daftar lacak bantuan per tahap" width="100%" />
 
 Menu **Penjualan daerah** menunjukkan hasil panen yang terjual lewat PanganLens dan nilainya dalam rupiah, per komoditas, per bulan, dan per kecamatan.
 

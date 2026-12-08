@@ -18,21 +18,32 @@ export interface Program {
   pelaksana: string;
   /** perkiraan biaya per satuan (Rp), untuk total anggaran */
   biaya: number;
+  /** gambar ilustrasi untuk kartu (gaya sama dengan gambar komoditas) */
+  img: string;
 }
 
 export const PROGRAM: Program[] = [
-  { key: 'cppd', pilar: 'cukup', nama: 'Cadangan beras pemerintah daerah', isi: 'Menambah stok beras di gudang kecamatan supaya ada cadangan saat paceklik atau bencana.', satuan: 'ton beras', saran: 10, pelaksana: 'Dinas Ketahanan Pangan + Bulog', biaya: 12_500_000 },
-  { key: 'serap', pilar: 'cukup', nama: 'Serap panen petani setempat', isi: 'Pemerintah membeli hasil panen petani di PanganLens untuk mengisi cadangan pangan desa.', satuan: 'ton panen', saran: 5, pelaksana: 'Dinas Pertanian + koperasi', biaya: 11_000_000 },
-  { key: 'ujicepat', pilar: 'aman', nama: 'Uji cepat keamanan pangan di pasar', isi: 'Petugas memeriksa formalin, boraks, dan pewarna berbahaya di pasar dan warung.', satuan: 'pasar', saran: 3, pelaksana: 'Dinas Kesehatan + BPOM', biaya: 4_000_000 },
-  { key: 'penjamah', pilar: 'aman', nama: 'Pelatihan penjual makanan', isi: 'Pelatihan cara menyimpan dan mengolah makanan yang aman bagi pemilik warung dan katering.', satuan: 'orang', saran: 40, pelaksana: 'Dinas Kesehatan', biaya: 250_000 },
-  { key: 'pmt', pilar: 'bergizi', nama: 'Makanan tambahan balita dan ibu hamil (PMT)', isi: 'Paket makanan bergizi tiap hari selama 3 bulan untuk balita kurus dan ibu hamil kurang gizi.', satuan: 'paket', saran: 120, pelaksana: 'Puskesmas + Posyandu', biaya: 450_000 },
-  { key: 'p2l', pilar: 'bergizi', nama: 'Kebun gizi pekarangan (P2L)', isi: 'Bibit sayur, ayam petelur, dan pendampingan supaya keluarga menanam pangan bergizi sendiri.', satuan: 'kelompok', saran: 4, pelaksana: 'Dinas Ketahanan Pangan', biaya: 50_000_000 },
-  { key: 'gpm', pilar: 'merata', nama: 'Pasar murah keliling (GPM)', isi: 'Truk pasar murah datang ke desa yang jauh dari pasar, menjual beras, telur, dan minyak dengan harga terkendali.', satuan: 'titik desa', saran: 6, pelaksana: 'Dinas Ketahanan Pangan + Bulog', biaya: 15_000_000 },
-  { key: 'fdp', pilar: 'merata', nama: 'Ongkos angkut pangan (FDP)', isi: 'Menanggung biaya angkut supaya pangan dari kecamatan surplus sampai ke kecamatan ini.', satuan: 'ton', saran: 20, pelaksana: 'Dinas Perhubungan + Dinas Ketahanan Pangan', biaya: 600_000 },
-  { key: 'sphp', pilar: 'terjangkau', nama: 'Beras murah SPHP', isi: 'Beras SPHP dijual di warung dan pasar setempat dengan harga di bawah HAP.', satuan: 'ton beras', saran: 15, pelaksana: 'Bulog + Dinas Perdagangan', biaya: 12_000_000 },
-  { key: 'bpberas', pilar: 'terjangkau', nama: 'Bantuan beras 10 kg per keluarga', isi: 'Beras 10 kg tiap bulan untuk keluarga berpenghasilan rendah selama 3 bulan.', satuan: 'keluarga', saran: 300, pelaksana: 'Bulog + Dinas Sosial', biaya: 360_000 },
+  { key: 'cppd', pilar: 'cukup', nama: 'Cadangan beras pemerintah daerah', isi: 'Menambah stok beras di gudang kecamatan supaya ada cadangan saat paceklik atau bencana.', satuan: 'ton beras', saran: 10, pelaksana: 'Dinas Ketahanan Pangan + Bulog', biaya: 12_500_000, img: '/art/beras-medium.jpg' },
+  { key: 'serap', pilar: 'cukup', nama: 'Serap panen petani setempat', isi: 'Pemerintah membeli hasil panen petani di PanganLens untuk mengisi cadangan pangan desa.', satuan: 'ton panen', saran: 5, pelaksana: 'Dinas Pertanian + koperasi', biaya: 11_000_000, img: '/art/role-petani.jpg' },
+  { key: 'ujicepat', pilar: 'aman', nama: 'Uji cepat keamanan pangan di pasar', isi: 'Petugas memeriksa formalin, boraks, dan pewarna berbahaya di pasar dan warung.', satuan: 'pasar', saran: 3, pelaksana: 'Dinas Kesehatan + BPOM', biaya: 4_000_000, img: '/art/role-pemerintah.jpg' },
+  { key: 'penjamah', pilar: 'aman', nama: 'Pelatihan penjual makanan', isi: 'Pelatihan cara menyimpan dan mengolah makanan yang aman bagi pemilik warung dan katering.', satuan: 'orang', saran: 40, pelaksana: 'Dinas Kesehatan', biaya: 250_000, img: '/art/role-usaha.jpg' },
+  { key: 'pmt', pilar: 'bergizi', nama: 'Makanan tambahan balita dan ibu hamil (PMT)', isi: 'Paket makanan bergizi tiap hari selama 3 bulan untuk balita kurus dan ibu hamil kurang gizi.', satuan: 'paket', saran: 120, pelaksana: 'Puskesmas + Posyandu', biaya: 450_000, img: '/art/telur-ayam-ras.jpg' },
+  { key: 'p2l', pilar: 'bergizi', nama: 'Kebun gizi pekarangan (P2L)', isi: 'Bibit sayur, ayam petelur, dan pendampingan supaya keluarga menanam pangan bergizi sendiri.', satuan: 'kelompok', saran: 4, pelaksana: 'Dinas Ketahanan Pangan', biaya: 50_000_000, img: '/art/bawang-merah.jpg' },
+  { key: 'gpm', pilar: 'merata', nama: 'Pasar murah keliling (GPM)', isi: 'Truk pasar murah datang ke desa yang jauh dari pasar, menjual beras, telur, dan minyak dengan harga terkendali.', satuan: 'titik desa', saran: 6, pelaksana: 'Dinas Ketahanan Pangan + Bulog', biaya: 15_000_000, img: '/art/role-usaha.jpg' },
+  { key: 'fdp', pilar: 'merata', nama: 'Ongkos angkut pangan (FDP)', isi: 'Menanggung biaya angkut supaya pangan dari kecamatan surplus sampai ke kecamatan ini.', satuan: 'ton', saran: 20, pelaksana: 'Dinas Perhubungan + Dinas Ketahanan Pangan', biaya: 600_000, img: '/art/hero.jpg' },
+  { key: 'sphp', pilar: 'terjangkau', nama: 'Beras murah SPHP', isi: 'Beras SPHP dijual di warung dan pasar setempat dengan harga di bawah HAP.', satuan: 'ton beras', saran: 15, pelaksana: 'Bulog + Dinas Perdagangan', biaya: 12_000_000, img: '/art/beras-medium.jpg' },
+  { key: 'bpberas', pilar: 'terjangkau', nama: 'Bantuan beras 10 kg per keluarga', isi: 'Beras 10 kg tiap bulan untuk keluarga berpenghasilan rendah selama 3 bulan.', satuan: 'keluarga', saran: 300, pelaksana: 'Bulog + Dinas Sosial', biaya: 360_000, img: '/art/role-pemerintah.jpg' },
 ];
 export const programBy = (key: string) => PROGRAM.find((p) => p.key === key);
+
+/** Warna tiap aspek (pilar), dipakai kartu bantuan dan daftar masalah. */
+export const PILAR_GAYA: Record<PillarKey, { bg: string; soft: string; ink: string }> = {
+  cukup: { bg: '#f5b21b', soft: '#fdf0c8', ink: '#7a5a06' },
+  aman: { bg: '#2f9be8', soft: '#dcefff', ink: '#0d5a9a' },
+  bergizi: { bg: '#2e9e2a', soft: '#e3f4df', ink: '#1d5e1a' },
+  merata: { bg: '#8b5cf6', soft: '#efe7fd', ink: '#5b30b8' },
+  terjangkau: { bg: '#e2562e', soft: '#fde4dc', ink: '#99301a' },
+};
 
 /** Tahap penyaluran: urut, seperti melacak paket. */
 export const TAHAP = [

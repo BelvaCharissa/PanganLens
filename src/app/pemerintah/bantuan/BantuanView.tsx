@@ -5,10 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import AreaMap from '@/components/map/AreaMap';
 import { useNow } from '@/components/lapak/bits';
+import { KpiShortcuts } from '@/components/role/KpiShortcuts';
 import { BackButton } from '@/components/ui/BackButton';
-import { IconArrowLeft, IconArrowRight } from '@/components/ui/icons';
+import { IconArrowLeft, IconArrowRight, IconCheck } from '@/components/ui/icons';
 import { Card, CardHead, Skeleton, buttonClass } from '@/components/ui/primitives';
-import { PROGRAM, TAHAP, buatBantuan, programBy, tahapIndex, type Bantuan, type TahapKey } from '@/lib/bantuan';
+import { PILAR_GAYA, PROGRAM, TAHAP, buatBantuan, programBy, tahapIndex, type Bantuan, type TahapKey } from '@/lib/bantuan';
 import { isActive } from '@/lib/lapak';
 import { BAND, bandOf, type PillarKey } from '@/lib/score';
 import { bandColor, kecamatanAreas, scoreAll } from '@/lib/score-data';
@@ -34,7 +35,10 @@ function Tahapan({ tahap, riwayat, compact = false }: { tahap: TahapKey; riwayat
         const kapan = riwayat?.find((r) => r.tahap === t.key)?.at;
         return (
           <li key={t.key} className="min-w-0">
-            <span className={`block h-2 rounded-full ${lewat ? (i === TAHAP.length - 1 ? 'bg-[#1f9d55]' : 'bg-daun-700') : 'bg-sunken'}`} />
+            <span className="flex items-center gap-1.5">
+              <span aria-hidden className={`num grid h-7 w-7 shrink-0 place-items-center rounded-full text-[13px] font-extrabold ${lewat ? (i === TAHAP.length - 1 ? 'bg-[#1f9d55] text-white' : 'bg-daun-700 text-white') : 'bg-sunken text-ink-3'}`}>{i < at || tahap === 'disalurkan' ? <IconCheck size={14} /> : i + 1}</span>
+              <span className={`block h-2 flex-1 rounded-full ${lewat ? (i === TAHAP.length - 1 ? 'bg-[#1f9d55]' : 'bg-daun-700') : 'bg-sunken'}`} />
+            </span>
             {!compact && (
               <span className={`mt-1.5 block text-[12px] leading-tight ${i === at ? 'font-extrabold text-ink' : lewat ? 'font-semibold text-ink-2' : 'text-ink-3'}`}>
                 {t.label}
@@ -123,6 +127,8 @@ export default function BantuanView() {
 
   const daftar = (saring === 'kec' && sel ? bantuan.filter((b) => b.kecamatan === sel) : bantuan).slice().sort((a, b) => tahapIndex(a.tahap) - tahapIndex(b.tahap) || b.createdAt - a.createdAt);
   const jalan = bantuan.filter((b) => b.tahap !== 'disalurkan').length;
+  const prioritas = urut.filter((x) => (x.result.total as number) < 40).length;
+  const terbantu = new Set(bantuan.map((b) => b.kecamatan)).size;
   const anggaran = bantuan.reduce((t, b) => t + b.jumlah * (programBy(b.program)?.biaya ?? 0), 0);
 
   return (
@@ -134,40 +140,20 @@ export default function BantuanView() {
           <h1 className="mt-1 text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[32px]">Bantu kecamatan yang paling rawan pangan</h1>
           <p className="mt-1 text-[15px] text-ink-2">Lihat skor tiap kecamatan di peta, pilih bantuan yang sesuai dengan masalahnya, lalu lacak sampai bantuan diterima warga.</p>
         </div>
-        <dl className="flex gap-3">
-          {[
-            ['Bantuan berjalan', String(jalan)],
-            ['Kecamatan prioritas', String(urut.filter((s) => (s.result.total as number) < 40).length)],
-            ['Perkiraan anggaran', rpKata(anggaran)],
-          ].map(([l, v]) => (
-            <div key={l} className="flex flex-col items-center rounded-[20px] bg-white px-4 py-2.5 text-center ring-1 ring-black/5">
-              <dd className="num text-[20px] font-extrabold leading-tight text-ink">{v}</dd>
-              <dt className="text-[12px] font-semibold text-ink-3">{l}</dt>
-            </div>
-          ))}
-        </dl>
       </div>
 
-      {/* alur empat langkah, seperti alur bantuan di ApiRimba */}
-      <ol className="mt-5 grid gap-2 sm:grid-cols-4">
-        {[
-          ['Pilih kecamatan', 'di peta atau daftar'],
-          ['Pilih bantuan', 'sesuai aspek paling lemah'],
-          ['Kirim usulan', 'dapat kode lacak BP-'],
-          ['Lacak penyaluran', 'sampai ke warga'],
-        ].map(([t, s], i) => {
-          const aktif = i === 0 ? !sel : i === 1 ? !!sel && !prog && !baru : i === 2 ? !!prog : !!baru;
-          return (
-            <li key={t} className={`flex items-center gap-3 rounded-[18px] px-3 py-2.5 ${aktif ? 'bg-daun-700 text-white' : 'bg-white text-ink ring-1 ring-black/5'}`}>
-              <span className={`num grid h-8 w-8 shrink-0 place-items-center rounded-full text-[14px] font-extrabold ${aktif ? 'bg-white text-daun-700' : 'bg-daun-50 text-daun-700'}`}>{i + 1}</span>
-              <span className="min-w-0 leading-tight">
-                <b className="block text-[14px]">{t}</b>
-                <span className={`text-[12.5px] ${aktif ? 'text-white/85' : 'text-ink-3'}`}>{s}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      {/* angka ringkas, gaya sama dengan pintasan KPI di beranda tiap peran */}
+      <div className="mt-5">
+        <KpiShortcuts
+          tour="kpi-bantuan"
+          items={[
+            { href: '#lacak', label: 'Bantuan sedang berjalan', value: `${jalan} bantuan`, hint: `${bantuan.length - jalan} sudah sampai ke warga`, icon: 'lapak', bg: 'bg-sky-100' },
+            { href: '/pemerintah/bantuan', label: 'Kecamatan prioritas', value: `${prioritas} kecamatan`, hint: 'Skor di bawah 40, perlu dibantu dulu', icon: 'skor', bg: 'bg-[#fdf0c8]' },
+            { href: '#lacak', label: 'Perkiraan anggaran', value: rpKata(anggaran), hint: `dari ${bantuan.length} usulan bantuan`, icon: 'harga', bg: 'bg-daun-50' },
+            { href: '#lacak', label: 'Kecamatan terbantu', value: `${terbantu} kecamatan`, hint: `dari ${urut.length} kecamatan di Indramayu`, icon: 'pemerintah', bg: 'bg-white' },
+          ]}
+        />
+      </div>
 
       <section className="mt-5 grid gap-5 lg:grid-cols-12" aria-label="Peta skor dan kecamatan">
         <div className="relative min-h-[440px] overflow-hidden rounded-[28px] shadow-[0_18px_44px_rgba(16,35,63,0.14)] ring-1 ring-black/5 lg:col-span-7 lg:min-h-[600px]">
@@ -216,8 +202,8 @@ export default function BantuanView() {
               <p className="mt-3 text-[14px] font-extrabold text-ink">Masalah utamanya</p>
               <ul className="mt-1.5 space-y-2">
                 {why.lemah.map((x) => (
-                  <li key={x.k} className="rounded-2xl bg-sunken p-3">
-                    <p className="text-[14px] font-bold text-ink">{x.nama} <span className="num font-semibold text-ink-3">(skor {Math.round(x.skor)})</span></p>
+                  <li key={x.k} className="rounded-2xl p-3" style={{ background: PILAR_GAYA[x.k].soft }}>
+                    <p className="text-[14px] font-bold text-ink"><span aria-hidden className="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: PILAR_GAYA[x.k].bg }} />{x.nama} <span className="num font-semibold text-ink-3">(skor {Math.round(x.skor)})</span></p>
                     <p className="text-[13px] text-ink-2">Menilai {x.arti}.{x.penyebab ? ` Penyebab: ${x.penyebab.label.toLowerCase()} ${x.penyebab.nilai}.` : ''}</p>
                   </li>
                 ))}
@@ -257,6 +243,40 @@ export default function BantuanView() {
         </div>
       </section>
 
+      {/* alur empat langkah dalam bentuk garis waktu (bukan kartu, supaya beda dengan KPI di atas): bulatan bernomor tersambung garis progres */}
+      {(() => {
+        const LANGKAH = [
+          ['Pilih kecamatan', 'Tekan di peta atau daftar'],
+          ['Pilih bantuan', 'Sesuai aspek paling lemah'],
+          ['Kirim usulan', 'Dapat kode lacak BP-'],
+          ['Lacak penyaluran', 'Sampai diterima warga'],
+        ];
+        const tahap = baru ? 3 : prog ? 2 : sel ? 1 : 0;
+        return (
+          <nav aria-label="Alur bantuan" className="mt-6 rounded-[26px] bg-white/70 px-5 pb-4 pt-5 ring-1 ring-black/5 backdrop-blur">
+            <ol className="relative grid grid-cols-4">
+              {/* garis dasar dan garis progres, lewat tengah bulatan */}
+              <span aria-hidden className="absolute left-[12.5%] right-[12.5%] top-[19px] h-1.5 rounded-full bg-sunken" />
+              <span aria-hidden className="absolute left-[12.5%] top-[19px] h-1.5 rounded-full bg-daun-700 transition-all duration-500" style={{ width: `${(tahap / 3) * 75}%` }} />
+              {LANGKAH.map(([t, d], i) => {
+                const aktif = i === tahap;
+                const lewat = i < tahap;
+                return (
+                  <li key={t} aria-current={aktif ? 'step' : undefined} className="relative flex flex-col items-center text-center">
+                    <span className={`num relative z-10 grid h-11 w-11 place-items-center rounded-full text-[16px] font-extrabold transition ${lewat ? 'bg-daun-700 text-white' : aktif ? 'bg-white text-daun-700 ring-4 ring-daun-700 shadow-[0_6px_16px_rgba(10,58,29,0.25)]' : 'bg-white text-ink-3 ring-2 ring-line-strong'}`}>
+                      {lewat ? <IconCheck size={18} /> : i + 1}
+                    </span>
+                    <b className={`mt-2 text-[14.5px] leading-tight ${aktif ? 'text-daun-800' : lewat ? 'text-ink' : 'text-ink-2'}`}>{t}</b>
+                    <span className="mt-0.5 hidden text-[12.5px] leading-snug text-ink-3 sm:block">{d}</span>
+                    {aktif && <span className="mt-1.5 rounded-full bg-daun-50 px-2.5 py-0.5 text-[12px] font-bold text-daun-700">Sekarang</span>}
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        );
+      })()}
+
       {area && why && (
         <section id="pilih-bantuan" className="mt-6 scroll-mt-20" aria-label={`Pilih bantuan untuk ${area.name}`}>
           <Card>
@@ -269,14 +289,35 @@ export default function BantuanView() {
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {cocok.map((x) => {
                 const on = prog === x.key;
+                const g = PILAR_GAYA[x.pilar];
                 return (
                   <li key={x.key}>
-                    <button onClick={() => pilihProg(x.key)} aria-pressed={on} className={`lift flex h-full w-full flex-col rounded-[22px] p-4 text-left transition ${on ? 'bg-daun-50 ring-2 ring-daun-700' : 'bg-white ring-1 ring-black/10 hover:ring-daun-600/50'}`}>
-                      <span className="self-start rounded-full bg-sunken px-2.5 py-0.5 text-[12px] font-bold text-ink-2">{PILAR_AWAM[x.pilar].nama}</span>
-                      <b className="mt-2 text-[15.5px] leading-snug text-ink">{x.nama}</b>
-                      <span className="mt-1 flex-1 text-[13.5px] leading-relaxed text-ink-2">{x.isi}</span>
-                      <span className="mt-3 text-[12.5px] text-ink-3">Saran: <b className="num text-ink">{x.saran.toLocaleString('id-ID')} {x.satuan}</b></span>
-                      <span className="text-[12.5px] text-ink-3">Pelaksana: {x.pelaksana}</span>
+                    <button onClick={() => pilihProg(x.key)} aria-pressed={on} className={`lift group relative flex h-full w-full flex-col overflow-hidden rounded-[24px] bg-white text-left shadow-[0_10px_26px_rgba(16,35,63,0.08)] transition ${on ? 'ring-[3px]' : 'ring-1 ring-black/10 hover:ring-2'}`} style={{ ['--tw-ring-color' as string]: on ? g.bg : undefined }}>
+                      {/* kepala kartu: gambar ilustrasi seperti kartu komoditas, label aspek di atasnya */}
+                      <span className="relative block h-[118px] overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={x.img} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                        <span className="absolute bottom-0 left-0 right-0 h-1.5" style={{ background: g.bg }} />
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[12.5px] font-bold" style={{ color: g.ink }}>
+                          <span className="h-2 w-2 rounded-full" style={{ background: g.bg }} /> {PILAR_AWAM[x.pilar].nama}
+                        </span>
+                        {on && <span aria-hidden className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full text-white ring-2 ring-white" style={{ background: g.bg }}><IconCheck size={15} /></span>}
+                      </span>
+                      <span className="flex flex-1 flex-col p-4">
+                        <b className="text-[16px] leading-snug text-ink">{x.nama}</b>
+                        <span className="mt-1 flex-1 text-[13.5px] leading-relaxed text-ink-2">{x.isi}</span>
+                        <span className="mt-3 grid grid-cols-2 gap-2">
+                          <span className="rounded-2xl px-3 py-2" style={{ background: g.soft }}>
+                            <span className="block text-[12px] font-semibold text-ink-2">Saran</span>
+                            <b className="num block text-[14px] text-ink">{x.saran.toLocaleString('id-ID')} {x.satuan}</b>
+                          </span>
+                          <span className="rounded-2xl bg-sunken px-3 py-2">
+                            <span className="block text-[12px] font-semibold text-ink-2">Biaya</span>
+                            <b className="num block text-[14px] text-ink">{rpKata(x.saran * x.biaya)}</b>
+                          </span>
+                        </span>
+                        <span className="mt-2 text-[12.5px] text-ink-3">Pelaksana: {x.pelaksana}</span>
+                      </span>
                     </button>
                   </li>
                 );
@@ -286,7 +327,7 @@ export default function BantuanView() {
             {p && (
               <form onSubmit={kirim} className="page-in mt-5 grid gap-4 rounded-[22px] bg-sunken/60 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-semibold text-ink-2">Jumlah ({p.satuan})</span>
+                  <span className="text-[13px] font-semibold text-ink-2">Jumlah {p.nama.toLowerCase().split(' (')[0]} ({p.satuan})</span>
                   <input inputMode="numeric" value={jumlah} onChange={(e) => setJumlah(e.target.value.replace(/\D/g, ''))} className="h-11 rounded-xl border border-line-strong bg-white px-3.5 text-[15px]" />
                   <span className="num text-[12.5px] text-ink-3">Perkiraan biaya {rpKata(n * p.biaya)} ({rpKata(p.biaya)} per {p.satuan.split(' ')[0]})</span>
                 </label>
@@ -332,6 +373,9 @@ export default function BantuanView() {
                 return (
                   <li key={b.id} className={`rounded-[22px] p-4 ring-1 ${selesai ? 'bg-[#f3faf5] ring-emerald-200' : 'bg-white ring-black/10'}`}>
                     <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {pr && <img src={pr.img} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white shadow" />}
                       <div className="min-w-0">
                         <p className="text-[12.5px] font-bold text-ink-3"><span className="num">{b.kode}</span> · diusulkan {tgl(b.createdAt)}</p>
                         <p className="text-[16px] font-extrabold text-ink">
@@ -342,6 +386,7 @@ export default function BantuanView() {
                           {b.jumlah.toLocaleString('id-ID')} {pr?.satuan} · {rpKata(b.jumlah * (pr?.biaya ?? 0))} · {pr?.pelaksana}
                         </p>
                         {b.catatan && <p className="mt-0.5 text-[13px] text-ink-3">Catatan: {b.catatan}</p>}
+                      </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className={`rounded-full px-3 py-1 text-[13px] font-extrabold ${selesai ? 'bg-[#1f9d55] text-white' : 'bg-daun-50 text-daun-800'}`}>{TAHAP[i].label}</span>

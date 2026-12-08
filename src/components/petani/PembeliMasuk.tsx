@@ -56,9 +56,9 @@ export function PembeliMasuk({ ringkas = false }: { ringkas?: boolean }) {
                     {p.pembeliNama} <span className="font-semibold text-ink-2">ingin membeli</span> {p.jumlah.toLocaleString('id-ID')} kg {demoName(p.komoditas).toLowerCase()}
                   </p>
                   <p className="num text-[14px] text-ink-2">
-                    Kamu terima <b className="text-daun-700">Rp{(p.jumlah * p.harga).toLocaleString('id-ID')}</b> <span className="text-ink-3">({p.jumlah.toLocaleString('id-ID')} kg × Rp{p.harga.toLocaleString('id-ID')})</span> · {waktuLalu(p.createdAt, now)}
+                    {p.status === 'menunggu' ? 'Kalau diterima, kamu dapat' : p.status === 'diterima' ? 'Kamu dapat' : 'Nilai pesanan'} <b className={p.status === 'ditolak' ? 'text-ink-2' : 'text-daun-700'}>Rp{(p.jumlah * p.harga).toLocaleString('id-ID')}</b> <span className="text-ink-3">({p.jumlah.toLocaleString('id-ID')} kg × Rp{p.harga.toLocaleString('id-ID')})</span> · {waktuLalu(p.createdAt, now)}
                   </p>
-                  {p.status === 'ditolak' && p.alasanTolak && <p className="mt-1 text-[13px] text-high-ink">Alasan kamu menolak: {p.alasanTolak}</p>}
+                  {p.status === 'ditolak' && p.alasanTolak && <p className="mt-1 text-[13px] text-high-ink">Alasan: {p.alasanTolak}</p>}
                 </div>
                 {p.status === 'menunggu' ? (
                   tolakId !== p.id && (
@@ -68,7 +68,7 @@ export function PembeliMasuk({ ringkas = false }: { ringkas?: boolean }) {
                     </div>
                   )
                 ) : (
-                  <span className={`rounded-full px-3 py-1.5 text-[13.5px] font-extrabold ${PERMINTAAN_TAG[p.status]}`}>{p.status === 'diterima' ? 'Sudah kamu terima' : 'Kamu tolak'}</span>
+                  <span className={`rounded-full px-3 py-1.5 text-[13.5px] font-extrabold ${PERMINTAAN_TAG[p.status]}`}>{p.status === 'diterima' ? 'Pesanan diterima' : 'Pesanan ditolak'}</span>
                 )}
                 {tolakId === p.id && <TolakForm id={p.id} pembeli={p.pembeliNama} onSelesai={() => setTolakId(null)} />}
               </li>
