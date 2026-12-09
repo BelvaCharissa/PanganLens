@@ -7,6 +7,7 @@ import { shortName, useNow } from '@/components/lapak/bits';
 import { ArtIcon } from '@/components/ui/ArtIcon';
 import { CommodityArt, artSrc } from '@/components/ui/CommodityArt';
 import { IconArrowLeft, IconArrowRight } from '@/components/ui/icons';
+import { NotifPemerintah } from '@/components/pemerintah/NotifPemerintah';
 import { RingkasHarga } from '@/components/role/ProgramPanel';
 import { RoleHome } from '@/components/role/RoleHome';
 import { Skeleton, buttonClass } from '@/components/ui/primitives';
@@ -92,7 +93,7 @@ export default function PemerintahHome() {
   }, [area, active, semua]);
 
   return (
-    <RoleHome role="pemerintah" aksi={[{ href: '/pemerintah/bantuan', title: 'Kirim bantuan', desc: 'Untuk kecamatan yang paling rawan', icon: 'skor', primary: true }, { href: '/pemerintah/komoditas', title: 'Penjualan daerah', desc: 'Hasil penjualan panen per komoditas', icon: 'lapak' }]}>
+    <RoleHome role="pemerintah" aksi={[{ href: '/pemerintah/bantuan', title: 'Kirim bantuan', desc: 'Untuk kecamatan yang paling rawan', icon: 'skor', primary: true }, { href: '/pemerintah/komoditas', title: 'Penjualan daerah', desc: 'Hasil penjualan panen per komoditas', icon: 'lapak' }]} kanan={<NotifPemerintah />}>
       {/* 1. Angka pasokan: tiga angka utama + pasokan per komoditas */}
       <section aria-label="Pasokan hasil panen dari petani" data-tour="kpi" className="space-y-3">
         <div>

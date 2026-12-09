@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BellIcon, playCring } from '@/components/petani/NotifJual';
 import { PERMINTAAN_TAG } from '@/components/lapak/Ambil';
 import { useSession } from '@/components/session/useSession';
@@ -81,6 +82,7 @@ export function NotifUsaha() {
   }, [open, tutup]);
 
   const ok = jawaban.filter((p) => p.status === 'diterima').length;
+  const latestJawaban = jawaban.slice(0, 2);
 
   return (
     <div data-tour="lonceng">
@@ -97,10 +99,10 @@ export function NotifUsaha() {
         {unread.length > 0 && <span className="num absolute -right-0.5 -top-0.5 grid h-6 min-w-6 place-items-center rounded-full bg-[#d7402b] px-1 text-[13px] font-extrabold text-white ring-2 ring-white">{unread.length}</span>}
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-[65] grid place-items-center p-4">
+      {open && createPortal(
+        <div className="fixed inset-0 z-[65] h-dvh w-dvw">
           <div aria-hidden onClick={tutup} className="absolute inset-0 bg-[rgba(10,30,20,0.45)]" />
-          <section ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="notif-usaha-judul" className="page-in relative flex max-h-[min(86dvh,620px)] w-[min(100%,460px)] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_rgba(16,35,63,0.28)] outline-none ring-1 ring-black/5">
+          <section ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="notif-usaha-judul" className="page-in absolute left-1/2 top-1/2 flex max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_rgba(16,35,63,0.28)] outline-none ring-1 ring-black/5">
             <header className="flex items-start gap-3 px-5 pb-3 pt-5">
               <span className="grad-padi grid h-12 w-12 shrink-0 place-items-center rounded-full"><BellIcon /></span>
               <div className="min-w-0 flex-1">
@@ -111,7 +113,8 @@ export function NotifUsaha() {
             </header>
             <ul className="flex-1 overflow-y-auto px-3 pb-3">
               {jawaban.length === 0 && <li className="px-2 py-4 text-[14.5px] text-ink-3">Jawaban petani atas pesananmu akan muncul di sini.</li>}
-              {jawaban.map((p) => (
+              {jawaban.length > 2 && <li className="px-2 pb-1 pt-2 text-[13px] font-extrabold text-daun-700">2 jawaban terbaru</li>}
+              {latestJawaban.map((p) => (
                 <li key={p.id}>
                   <Link href="/usaha/pesanan" onClick={tutup} className="flex items-start gap-3 rounded-2xl px-2 py-3 hover:bg-daun-50">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -127,10 +130,11 @@ export function NotifUsaha() {
               ))}
             </ul>
             <footer className="border-t border-black/5 bg-sunken/60 px-5 py-3">
-              <Link href="/usaha/pesanan" onClick={tutup} className="inline-flex min-h-11 items-center text-[14.5px] font-bold text-daun-700 hover:underline">Buka Pesanan saya</Link>
+              <Link href="/usaha/pesanan" onClick={tutup} className="inline-flex min-h-11 items-center text-[14.5px] font-bold text-daun-700 hover:underline">{jawaban.length > 2 ? `Lihat semua ${jawaban.length} pesanan →` : 'Buka Pesanan saya'}</Link>
             </footer>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

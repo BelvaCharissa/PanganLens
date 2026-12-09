@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSession } from '@/components/session/useSession';
 import { artSrc } from '@/components/ui/CommodityArt';
 import { db, ownerIdFor, useDb } from '@/lib/store';
@@ -167,6 +168,10 @@ export function NotifJual() {
   }
 
   const jualCount = items.filter((i) => i.jual).length;
+  const latestRequests = requests.slice(0, 2);
+  const priorityItems = (items.filter((i) => i.jual).length > 0
+    ? items.filter((i) => i.jual)
+    : items).slice(0, 2);
   const judul = baru ? 'Ada kabar baru untukmu' : 'Notifikasi';
   const sub = [requests.length ? `${requests.length} pesanan baru` : '', jualCount ? `${jualCount} komoditas sedang bagus untuk dijual` : ''].filter(Boolean).join(' · ') || 'Belum ada kabar baru';
 
@@ -185,10 +190,10 @@ export function NotifJual() {
         {unread.length > 0 && <span className="num absolute -right-0.5 -top-0.5 grid h-6 min-w-6 place-items-center rounded-full bg-[#d7402b] px-1 text-[13px] font-extrabold text-white ring-2 ring-white">{unread.length}</span>}
       </button>
 
-      {open && (
-        <div className="fixed inset-0 z-[65] grid place-items-center p-4">
+      {open && createPortal(
+        <div className="fixed inset-0 z-[65] h-dvh w-dvw">
           <div aria-hidden onClick={tutup} className="absolute inset-0 bg-[rgba(10,30,20,0.45)]" />
-          <section ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="notif-judul" className="page-in relative flex max-h-[min(86dvh,640px)] w-[min(100%,460px)] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_rgba(16,35,63,0.28)] outline-none ring-1 ring-black/5">
+          <section ref={card} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="notif-judul" className="page-in absolute left-1/2 top-1/2 flex max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_rgba(16,35,63,0.28)] outline-none ring-1 ring-black/5">
             <header className="flex items-start gap-3 px-5 pb-3 pt-5">
               <span className="grad-padi grid h-12 w-12 shrink-0 place-items-center rounded-full"><BellIcon /></span>
               <div className="min-w-0 flex-1">
@@ -199,11 +204,11 @@ export function NotifJual() {
             </header>
 
             <div className="flex-1 overflow-y-auto px-3 pb-2">
-              {requests.length > 0 && (
+              {latestRequests.length > 0 && (
                 <>
-                  <p className="px-2 pb-1 pt-2 text-[13px] font-extrabold text-daun-700">Pesanan masuk</p>
+                  <p className="px-2 pb-1 pt-2 text-[13px] font-extrabold text-daun-700">Pesanan masuk{requests.length > 2 ? ' · 2 terbaru' : ''}</p>
                   <ul>
-                    {requests.map((r) => (
+                    {latestRequests.map((r) => (
                       <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl px-2 py-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={artSrc(r.komoditas)} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
@@ -221,13 +226,15 @@ export function NotifJual() {
                       </li>
                     ))}
                   </ul>
+                  {requests.length > 2 && (
+                    <a href="#pesanan-masuk" onClick={tutup} className="mx-2 mb-1 inline-block text-[14px] font-extrabold text-daun-700 hover:underline">Lihat semua {requests.length} pesanan →</a>
+                  )}
                 </>
               )}
               <p className="px-2 pt-2 text-[13px] font-extrabold text-daun-700">Saran jual dari perkiraan harga</p>
-              <p className="px-2 pb-1 text-[12.5px] text-ink-3">Harga rata-rata pasar Jawa Barat. Tekan untuk melihat grafiknya.</p>
               <ul>
-                {items.length === 0 && <li className="px-2 py-3 text-[14.5px] text-ink-3">Memuat sinyal harga…</li>}
-                {items.map((i) => (
+                {priorityItems.length === 0 && <li className="px-2 py-3 text-[14.5px] text-ink-3">Memuat sinyal harga…</li>}
+                {priorityItems.map((i) => (
                   <li key={i.slug}>
                     <Link href={`/prediksi?c=${i.slug}&p=${PILOT.provinceId}`} onClick={tutup} className="flex items-start gap-3 rounded-2xl px-2 py-3 hover:bg-daun-50">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -238,7 +245,6 @@ export function NotifJual() {
                           <span className="rounded-full px-2.5 py-0.5 text-[13px] font-extrabold text-white" style={{ background: TONE[i.decision.tone] }}>{i.decision.action}</span>
                         </div>
                         <p className="num mt-0.5 text-[14px] text-ink-2">Hari ini <b className="text-ink">{rp(i.harga)}/kg</b> · minggu depan diperkirakan {i.perubahan >= 0 ? 'naik' : 'turun'} {pct(Math.abs(i.perubahan), 1, false)}</p>
-                        <p className="num text-[13.5px] text-ink-3">Perkiraan harga minggu depan {rp(i.lo)}–{rp(i.hi)}/kg</p>
                       </div>
                     </Link>
                   </li>
@@ -253,7 +259,8 @@ export function NotifJual() {
               </button>
             </footer>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

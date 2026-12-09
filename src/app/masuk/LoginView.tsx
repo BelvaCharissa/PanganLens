@@ -97,9 +97,9 @@ export default function LoginView() {
                   className="lift group flex flex-col overflow-hidden rounded-[22px] border-2 border-transparent bg-white text-left shadow-[0_10px_28px_rgba(16,35,63,0.12)] ring-1 ring-black/5 disabled:opacity-60"
                   style={{ ['--c' as string]: a.color }}
                 >
-                  <div className="relative h-28 w-full shrink-0 overflow-hidden">
+                  <div className="relative h-36 w-full shrink-0 overflow-hidden sm:h-32 lg:h-36">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={a.img} alt="" className="h-full w-full object-cover object-[center_30%] transition-transform duration-500 group-hover:scale-110" />
+                    <img src={a.img} alt="" width={900} height={600} fetchPriority="high" className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
                     <span className="absolute bottom-0 left-0 right-0 h-1.5" style={{ background: a.color }} />
                   </div>
                   <div className="flex flex-1 flex-col p-3.5">

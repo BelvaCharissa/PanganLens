@@ -52,6 +52,7 @@ const LANGKAH: Record<Role, Langkah[]> = {
     { t: 'Angka pasokan', target: 'kpi', d: 'Berapa stok panen yang sedang dijual petani, total beratnya, dan jumlah petaninya. Tekan satu komoditas (misalnya Beras) untuk membuka ringkasan penjualannya per bulan dan per kecamatan.' },
     { t: 'Peta wilayah prioritas', target: 'peta-prioritas', d: 'Warna tiap kecamatan menunjukkan skor ketahanan pangannya (0-100): oranye paling rawan, hijau tua paling aman. Gambar bulat adalah stok panen petani. Tekan satu kecamatan untuk melihat penjelasannya.' },
     { t: 'Kecamatan prioritas', target: 'prioritas', d: 'Lima kecamatan dengan skor terendah, artinya paling perlu dibantu lebih dulu. Tekan salah satunya untuk melihat kenapa skornya rendah.' },
+    { t: 'Tombol lonceng', target: 'lonceng', d: 'Lonceng memberi tahu kecamatan yang paling perlu dibantu dan hasil panen baru dari petani.' },
     { t: 'Bantuan wilayah', target: 'nav-/pemerintah/bantuan', d: 'Menu Bantuan wilayah berisi peta skor semua kecamatan. Pilih kecamatan, pilih bantuan yang cocok dengan masalahnya (misalnya makanan tambahan untuk balita atau beras murah SPHP), kirim usulan, lalu lacak tahapnya sampai diterima warga.', href: '/pemerintah/bantuan', cta: 'Buka Bantuan wilayah' },
     { t: 'Penjualan daerah', target: 'nav-/pemerintah/komoditas', d: 'Menu Penjualan daerah menunjukkan berapa banyak hasil panen yang terjual lewat PanganLens dan nilainya dalam rupiah, per bulan dan per kecamatan.', href: '/pemerintah/komoditas', cta: 'Buka Penjualan daerah' },
     { t: 'Pantau harga pangan', target: 'nav-/prediksi', d: 'Menu Pantau harga menunjukkan komoditas yang harganya melewati batas harga pemerintah (HAP) atau diperkirakan melonjak, supaya operasi pasar bisa disiapkan lebih awal.', href: '/prediksi', cta: 'Pantau harga' },
@@ -70,20 +71,12 @@ export function CaraKerja() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [drag, setDrag] = useState({ x: 0, y: 0 });
-  const [geser, setGeser] = useState(false);
-  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
   const el = useRef<HTMLElement | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
 
   const langkah = role ? LANGKAH[role] : [];
   const step = langkah[i];
-
-  /* langkah baru: kotak kembali ke posisi otomatisnya */
-  useEffect(() => {
-    setDrag({ x: 0, y: 0 });
-  }, [i]);
 
   useEffect(() => {
     opened.current = open;
@@ -223,8 +216,7 @@ export function CaraKerja() {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-  // kotak panduan diletakkan di sisi layar yang tidak tertutup bagian yang disorot
-  const posisi: 'atas' | 'bawah' | 'tengah' = !rect ? 'tengah' : rect.top + rect.height / 2 > vh / 2 ? 'atas' : 'bawah';
+  // Pop-up selalu di tengah agar posisi tidak berubah antar langkah atau ukuran layar.
 
   const sorot = rect
     ? { left: Math.max(6, rect.left - 8), top: Math.max(6, rect.top - 8), width: Math.min(vw - 12, rect.width + 16), height: Math.min(vh - 12, rect.height + 16) }
@@ -237,31 +229,15 @@ export function CaraKerja() {
       ) : (
         <div aria-hidden className="absolute inset-0 bg-[rgba(10,30,20,0.66)]" />
       )}
-      <div className={`pointer-events-none fixed inset-0 flex justify-center p-4 ${posisi === 'atas' ? 'items-start pt-6' : posisi === 'bawah' ? 'items-end pb-6' : 'items-center'}`}>
+      <div className="pointer-events-none fixed inset-0 flex items-center justify-center p-4">
       <div
         ref={card}
-        onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest('button, a')) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          dragRef.current = { sx: e.clientX, sy: e.clientY, ox: drag.x, oy: drag.y };
-          setGeser(true);
-        }}
-        onPointerMove={(e) => {
-          if (!dragRef.current) return;
-          setDrag({
-            x: dragRef.current.ox + (e.clientX - dragRef.current.sx),
-            y: dragRef.current.oy + (e.clientY - dragRef.current.sy),
-          });
-        }}
-        onPointerUp={() => { dragRef.current = null; setGeser(false); }}
-        onPointerCancel={() => { dragRef.current = null; setGeser(false); }}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ck-judul"
-        className="page-in pointer-events-auto max-h-[calc(100dvh-32px)] w-full cursor-grab touch-none select-none overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5 active:cursor-grabbing"
-        style={{ maxWidth: CARD_W, transform: `translate(${drag.x}px, ${drag.y}px)`, transition: geser ? 'none' : 'transform 200ms ease' }}
-        title="Tahan dan geser kotak ini kalau menutupi bagian yang dijelaskan"
+        className="page-in pointer-events-auto max-h-[calc(100dvh-32px)] w-full overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_24px_60px_rgba(0,0,0,0.35)] outline-none ring-1 ring-black/5"
+        style={{ maxWidth: CARD_W }}
       >
         <div className="flex items-start justify-between gap-3">
           <p className="flex items-center gap-2 text-[13.5px] font-extrabold text-daun-700">

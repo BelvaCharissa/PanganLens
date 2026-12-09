@@ -108,6 +108,8 @@ Menu **Penjualan daerah** menunjukkan hasil panen yang terjual lewat PanganLens 
 <p>
   <img src="docs/screenshots/petani-mobile.jpg" alt="Beranda Petani di ponsel" width="270" />
   &nbsp;
+  <img src="docs/screenshots/usaha-mobile.jpg" alt="Beranda Pelaku Usaha di ponsel" width="270" />
+  &nbsp;
   <img src="docs/screenshots/peta-mobile.jpg" alt="Peta pangan di ponsel" width="270" />
 </p>
 
