@@ -17,13 +17,24 @@ Platform *decision intelligence* ketahanan pangan untuk Kabupaten Indramayu: <br
 
 </div>
 
-> Dibuat untuk lomba web development, tema **Empowering Innovation Through Technology**, subtema **Ekonomi & Kewirausahaan × Ketahanan Pangan**.
+> Karya untuk **IT Competition 2026, cabang Web Development** (HIMATIF Politeknik Negeri Indramayu).
+> Tema **Empowering Innovation Through Technology**, subtema **Pertanian dan Ketahanan Pangan**.
 > Keluarannya adalah alat bantu keputusan, bukan sumber harga resmi. Prediksi disertai rentang keyakinan dan akurasi.
+
+## Tautan karya
+
+| | Tautan |
+| --- | --- |
+| Live demo | **https://panganlens.vercel.app** (masuk tanpa daftar: `/masuk?demo=1`) |
+| Video demo | YouTube (tautan menyusul) |
+| Proposal singkat (PDF) | (menyusul) |
+| Repositori | https://github.com/BelvaCharissa/PanganLens |
 
 ---
 
 ## Isi
 
+- [Tautan karya](#tautan-karya)
 - [Kenapa PanganLens](#kenapa-panganlens)
 - [Kesesuaian dengan tema](#kesesuaian-dengan-tema)
 - [Layar](#layar)
@@ -35,7 +46,9 @@ Platform *decision intelligence* ketahanan pangan untuk Kabupaten Indramayu: <br
 - [Keamanan](#keamanan)
 - [Data dan model](#data-dan-model)
 - [Menjalankan secara lokal](#menjalankan-secara-lokal)
+- [Database dan data](#database-dan-data)
 - [Struktur proyek](#struktur-proyek)
+- [Potensi pengembangan](#potensi-pengembangan)
 - [Teknologi dan lisensi](#teknologi-dan-lisensi)
 
 ## Kenapa PanganLens
@@ -54,7 +67,7 @@ PanganLens menyambungkan ketiganya dalam satu lingkaran keputusan: harga dan pre
 | --- | --- |
 | **Innovation** | Satu aksi Petani (unggah hasil panen) langsung terlihat di layar Pelaku Usaha dan Pemerintah. Prediksi harga 7 atau 14 hari dengan rentang 80% dan pembanding baseline. Jalur "dari rawan sampai membaik" per kecamatan. |
 | **Technology** | Model *gradient boosting* untuk prediksi harga, skor ketahanan 5 pilar, peta MapLibre dengan citra satelit, cuaca di lokasi pengguna lewat geolocation, notifikasi dengan bunyi, dan penyimpanan lokal-pertama. |
-| **Ekonomi dan kewirausahaan** | Petani mendapat panduan harga jual yang pas. Pelaku Usaha membandingkan harga termurah, rata-rata, dan termahal, lalu memesan. Pemerintah mengirim bantuan yang dilacak sampai ke warga, dan menyambungkan pasokan panen ke wilayah yang membutuhkan. |
+| **Pertanian** | Saran harga jual, cuaca, jendela tanam, dan kalender tanam-panen per kecamatan untuk petani. Petani mendapat panduan harga jual yang pas. Pelaku Usaha membandingkan harga termurah, rata-rata, dan termahal, lalu memesan. Pemerintah mengirim bantuan yang dilacak sampai ke warga, dan menyambungkan pasokan panen ke wilayah yang membutuhkan. |
 | **Ketahanan pangan** | Skor 0 sampai 100 untuk ketersediaan, keamanan, gizi, pemerataan, dan keterjangkauan tiap kecamatan, lengkap dengan pilar terlemah dan langkah berikutnya. |
 
 ## Layar
@@ -250,7 +263,7 @@ flowchart LR
 
 ## Data dan model
 
-- **Panel Harga Pangan, Badan Pangan Nasional**: harga harian per provinsi, HAP/HET. Riwayat 120 hari ada di repo; harga hari ini diambil langsung dari browser pengunjung.
+- **Panel Harga Pangan, Badan Pangan Nasional**: harga harian per provinsi, HAP/HET. Riwayat 120 hari (60.836 baris) ada di repo; harga hari ini diambil langsung dari browser pengunjung.
 - **Open-Meteo**: prakiraan cuaca harian dan per jam per kecamatan.
 
 - **Model prediksi:** *HistGradientBoosting* dilatih per komoditas dan diuji mundur (*backtest*). Aplikasi menampilkan MAPE model dibanding baseline, dan memakai baseline bila model tidak mengalahkannya.
@@ -261,39 +274,94 @@ Detail: [`docs/DATA.md`](docs/DATA.md) · [`docs/PRD.md`](docs/PRD.md) · [`docs
 
 ## Menjalankan secara lokal
 
-Prasyarat: **Node.js 20+** dan npm. Tidak perlu database maupun kunci API.
+### Prasyarat
 
-```bash
-git clone https://github.com/BelvaCharissa/PanganSense.git
-cd PanganSense
-npm install        # juga menyalin worker MapLibre lewat skrip postinstall
-npm run dev        # buka http://localhost:3000
-```
+| Perangkat | Versi | Cek dengan |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org) | 20.9 atau lebih baru (disarankan versi LTS) | `node -v` |
+| npm | ikut terpasang bersama Node.js | `npm -v` |
+| [Git](https://git-scm.com) | versi apa pun | `git --version` |
 
-Lalu buka `http://localhost:3000/masuk?demo=1` dan pilih peran. Perintah lain:
+Tidak perlu server database, kunci API, maupun Python untuk menjalankan aplikasi. Langkah di bawah berlaku untuk Windows, macOS, dan Linux.
 
-```bash
-npm test           # vitest
-npm run lint
-npm run build && npm start
-```
+### Langkah instalasi
 
-Variabel lingkungan (semuanya opsional, buat `.env.local`):
+1. **Unduh kode**
 
-```
-SESSION_SECRET=...            # penanda tangan cookie sesi; wajib diganti di produksi
-```
+   ```bash
+   git clone https://github.com/BelvaCharissa/PanganLens.git
+   cd PanganLens
+   ```
 
-Memperbarui data dan model (Python 3.11+):
+2. **Pasang dependensi**
+
+   ```bash
+   npm install
+   ```
+
+   Perintah ini juga menyalin *worker* MapLibre ke `public/` lewat skrip `postinstall`; tanpa itu peta tidak tampil.
+
+3. **(Opsional) Atur variabel lingkungan**
+
+   Buat berkas `.env.local` di folder proyek:
+
+   ```
+   SESSION_SECRET=isi-dengan-teks-acak-yang-panjang
+   ```
+
+   Untuk mencoba di komputer sendiri langkah ini boleh dilewati, karena aplikasi memakai nilai bawaan. Di server produksi, nilai ini wajib diganti.
+
+4. **Jalankan**
+
+   ```bash
+   npm run dev
+   ```
+
+   Buka **http://localhost:3000/masuk?demo=1**, lalu pilih peran Petani, Pelaku Usaha, atau Pemerintah. Bisa juga masuk dengan akun demo di bagian [Peran dan akun demo](#peran-dan-akun-demo) (sandi `demo123`).
+
+### Perintah lain
+
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm test` | Menjalankan 22 uji unit (Vitest) untuk rekomendasi harga dan skor ketahanan |
+| `npm run lint` | Memeriksa gaya kode (ESLint) |
+| `npm run build` lalu `npm start` | Menjalankan versi produksi di http://localhost:3000 |
+
+### Kendala umum
+
+| Gejala | Solusi |
+| --- | --- |
+| Aplikasi terbuka di port lain (mis. 3001) | Port 3000 sedang dipakai aplikasi lain, jadi Next.js pindah port otomatis. Buka alamat yang tertulis di terminal |
+| Peta kosong atau abu-abu | Jalankan ulang `npm install` agar skrip `postinstall` menyalin worker MapLibre |
+| Harga hari ini tidak muncul | Server Bapanas hanya menerima koneksi dari Indonesia. Aplikasi otomatis memakai riwayat harga di repo |
+| Data demo berantakan | Klik "Reset data demo" di beranda Pemerintah, atau hapus *site data* `localhost` di peramban |
+
+### Memperbarui data dan model (opsional)
+
+Riwayat harga dan model sudah ada di repo, jadi langkah ini tidak diperlukan untuk menjalankan aplikasi. Butuh **Python 3.11+**:
 
 ```bash
 pip install -r pipeline/requirements.txt
-python pipeline/collect_bapanas.py 120
-python pipeline/collect_weather.py
-python pipeline/build_dataset.py
+python pipeline/collect_bapanas.py 120     # harga 120 hari dari Bapanas
+python pipeline/collect_weather.py         # curah hujan Open-Meteo
+python pipeline/build_dataset.py           # latih model, tulis ulang src/data
 ```
 
-Server Bapanas menolak koneksi dari luar Indonesia, jadi pembaruan harian dijalankan dari komputer di Indonesia: `powershell -ExecutionPolicy Bypass -File scripts/update-data.ps1`. Riwayat 120 hari sudah ada di repo, jadi aplikasi berjalan tanpa langkah ini.
+Server Bapanas menolak koneksi dari luar Indonesia, jadi jalankan dari komputer di Indonesia. Di Windows ada jalan pintasnya: `powershell -ExecutionPolicy Bypass -File scripts/update-data.ps1`.
+
+## Database dan data
+
+PanganLens **tidak memakai server database**, sehingga tidak ada berkas SQL yang perlu diimpor. Semua data yang dibutuhkan sudah ada di repositori:
+
+| Lokasi | Isi |
+| --- | --- |
+| `data/raw/bapanas_prices.csv` | Riwayat harga harian Panel Harga Pangan Bapanas (60.836 baris) |
+| `data/raw/rain.csv` | Curah hujan Open-Meteo per kecamatan |
+| `data/processed/backtest.csv` | Hasil uji mundur model prediksi |
+| `src/data/` | JSON siap pakai yang dibaca aplikasi: harga, prediksi, skor ketahanan, batas 31 kecamatan |
+| `localStorage` peramban | Data pengguna: akun, hasil panen, pesanan, bantuan (dikelola `src/lib/store.ts`) |
+
+Penyimpanan pengguna dibungkus satu modul (`src/lib/store.ts`), sehingga bisa diganti ke basis data server tanpa mengubah halaman.
 
 ## Struktur proyek
 
@@ -304,8 +372,20 @@ src/lib/          store lokal, skor ketahanan, rekomendasi harga, lokasi, sesi, 
 src/data/         JSON siap pakai (ringkasan, harga per komoditas, batas kecamatan)
 pipeline/         skrip Python pengumpulan data dan pelatihan model
 tests/            uji unit (rekomendasi harga, skor)
-docs/             PRD, DATA, ARCHITECTURE, proposal singkat (PDF)
+data/             data mentah dan hasil uji mundur (CSV)
+scripts/          salin worker MapLibre, pembaruan data harian
+docs/             PRD, DATA, ARCHITECTURE, tangkapan layar
 ```
+
+## Potensi pengembangan
+
+| Tahap | Rencana |
+| --- | --- |
+| Jangka pendek | Akun dan basis data server menggantikan `localStorage`, notifikasi WhatsApp, prakiraan per desa dari BMKG |
+| Jangka menengah | Harga tingkat kabupaten dan pasar, riwayat lebih panjang agar pola musiman (panen raya, Ramadan) terbaca, mode luring (PWA) |
+| Jangka panjang | Replikasi ke kabupaten lain, integrasi program dinas (Gerakan Pangan Murah, distribusi bantuan), pembayaran terverifikasi |
+
+Keterbatasan saat ini: harga masih tingkat provinsi, riwayat 120 hari belum mencakup pola musiman tahunan, dan stok panen pada mode demo adalah data contoh.
 
 ## Teknologi dan lisensi
 

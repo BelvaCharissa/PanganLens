@@ -49,3 +49,6 @@ public/vendor/
 
 .vercel
 .env*
+
+# video demo (terlalu besar untuk repo)
+*.mp4
