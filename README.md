@@ -26,7 +26,7 @@ Platform *decision intelligence* ketahanan pangan untuk Kabupaten Indramayu: <br
 | | Tautan |
 | --- | --- |
 | Live demo | **https://panganlens.vercel.app** (masuk tanpa daftar: `/masuk?demo=1`) |
-| Video demo | YouTube (tautan menyusul) |
+| Video demo | https://youtu.be/-wLfo3c794U |
 | Proposal singkat (PDF) | (menyusul) |
 | Repositori | https://github.com/BelvaCharissa/PanganLens |
 
