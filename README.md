@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/Model-scikit--learn-f7931e?logo=scikitlearn&logoColor=white" alt="scikit-learn">
 </p>
 
-<img src="docs/screenshots/beranda.jpg" alt="Halaman depan PanganLens: dari lahan sampai piring, data jadi keputusan">
+<p align="center"><img src="docs/screenshots/beranda.webp" alt="Halaman depan PanganLens: dari lahan sampai piring, data jadi keputusan" width="100%"></p>
 
 PanganLens menghubungkan **Petani, Pelaku Usaha, dan Pemerintah** di Kabupaten Indramayu dalam satu aplikasi web. Petani tahu kapan dan di harga berapa sebaiknya menjual, Pelaku Usaha menemukan stok panen terdekat, dan Pemerintah melihat kecamatan mana yang perlu dibantu lebih dulu.
 
@@ -49,52 +49,61 @@ flowchart LR
   A --> E[Pemerintah<br/>angka pasokan dan peta]
 ```
 
-| Petani mengunggah | Pelaku Usaha menemukan | Pemerintah memantau |
-|---|---|---|
-| <img src="docs/screenshots/unggah-panen.jpg" alt="Formulir unggah hasil panen dengan saran harga"> | <img src="docs/screenshots/peta-pangan.jpg" alt="Peta pangan berisi stok panen petani dan perbandingan harga"> | <img src="docs/screenshots/pemerintah-beranda.jpg" alt="Beranda Pemerintah berisi angka pasokan dan kecamatan paling rawan"> |
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/unggah-panen.webp" alt="1. Petani mengunggah: Formulir dengan saran harga" width="100%"><br><b>1. Petani mengunggah</b><br>Formulir dengan saran harga</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/peta-pangan.webp" alt="2. Pelaku Usaha memesan: Stok panen terdekat di peta" width="100%"><br><b>2. Pelaku Usaha memesan</b><br>Stok panen terdekat di peta</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/pesanan-masuk.webp" alt="3. Petani menjawab: Terima, atau tolak dengan alasan" width="100%"><br><b>3. Petani menjawab</b><br>Terima, atau tolak dengan alasan</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/pemerintah-beranda.webp" alt="4. Pemerintah memantau: Angka pasokan dan kecamatan rawan" width="100%"><br><b>4. Pemerintah memantau</b><br>Angka pasokan dan kecamatan rawan</td>
+  </tr>
+</table>
 
 ### Dari kecamatan rawan sampai bantuan tiba
 
 Pemerintah memilih kecamatan di peta skor, melihat aspek yang paling lemah, lalu memilih bantuan yang sesuai. Setiap usulan mendapat kode lacak dan melewati lima tahap: direncanakan, disetujui, dikirim, tiba di kecamatan, sampai ke warga.
 
-| Lihat masalahnya | Pilih dan lacak bantuannya |
-|---|---|
-| <img src="docs/screenshots/bantuan-wilayah.jpg" alt="Peta skor kecamatan di menu Bantuan wilayah"> | <img src="docs/screenshots/bantuan-lacak.jpg" alt="Pilihan bantuan untuk satu kecamatan dan daftar lacaknya"> |
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/bantuan-wilayah.webp" alt="Lihat masalahnya: Skor dan aspek terlemah kecamatan" width="100%"><br><b>Lihat masalahnya</b><br>Skor dan aspek terlemah kecamatan</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/bantuan-lacak.webp" alt="Pilih dan lacak bantuan: Jumlah, biaya, dan tahap penyaluran" width="100%"><br><b>Pilih dan lacak bantuan</b><br>Jumlah, biaya, dan tahap penyaluran</td>
+  </tr>
+</table>
 
 ### Prediksi yang jujur
 
 Setiap prediksi menampilkan rentang harga dan rata-rata melesetnya. Jika model tidak lebih baik daripada patokan sederhana "harga tetap sama", aplikasi memakai patokan itu dan mengatakannya kepada pengguna.
 
-<img src="docs/screenshots/prediksi.jpg" alt="Harga dan prediksi komoditas lengkap dengan rentang harga">
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/prediksi.webp" alt="Harga beli: Harga wajar dan perkiraannya" width="100%"><br><b>Harga beli</b><br>Harga wajar dan perkiraannya</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/pantau-harga.webp" alt="Pantau harga: Posisi harga terhadap batas HAP" width="100%"><br><b>Pantau harga</b><br>Posisi harga terhadap batas HAP</td>
+  </tr>
+</table>
 
 ## Tangkapan layar
 
 Hasil panen, pesanan, penjualan, dan bantuan di gambar ini adalah data contoh.
 
-| **Beranda Petani:** cuaca, pintasan, dan pesanan terbaru | **Pesanan masuk:** terima, atau tolak dengan alasan |
-|---|---|
-| <img src="docs/screenshots/petani-beranda.jpg" alt="Beranda Petani"> | <img src="docs/screenshots/pesanan-masuk.jpg" alt="Daftar pesanan masuk Petani"> |
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/petani-beranda.webp" alt="Beranda Petani: Cuaca, pintasan, dan pesanan terbaru" width="100%"><br><b>Beranda Petani</b><br>Cuaca, pintasan, dan pesanan terbaru</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/cuaca.webp" alt="Cuaca &amp; tanam: Prakiraan dan jendela tanam" width="100%"><br><b>Cuaca &amp; tanam</b><br>Prakiraan dan jendela tanam</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/hasil-panen.webp" alt="Hasil panen saya: Status setiap hasil panen" width="100%"><br><b>Hasil panen saya</b><br>Status setiap hasil panen</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/usaha-beranda.webp" alt="Beranda Pelaku Usaha: Pesanan dan keputusan beli" width="100%"><br><b>Beranda Pelaku Usaha</b><br>Pesanan dan keputusan beli</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/usaha-pesanan.webp" alt="Pesanan saya: Status dan total harga" width="100%"><br><b>Pesanan saya</b><br>Status dan total harga</td>
+    <td width="50%" valign="top"><img src="docs/screenshots/penjualan-daerah.webp" alt="Penjualan daerah: Penjualan per komoditas dan waktu" width="100%"><br><b>Penjualan daerah</b><br>Penjualan per komoditas dan waktu</td>
+  </tr>
+</table>
 
-| **Cuaca & tanam:** prakiraan dan jendela tanam | **Hasil panen saya:** status setiap hasil panen |
-|---|---|
-| <img src="docs/screenshots/cuaca.jpg" alt="Prakiraan cuaca dan jendela tanam"> | <img src="docs/screenshots/hasil-panen.jpg" alt="Daftar hasil panen milik Petani"> |
+### Di ponsel
 
-| **Beranda Pelaku Usaha:** pesanan dan keputusan beli | **Pesanan saya:** status dan total harga |
-|---|---|
-| <img src="docs/screenshots/usaha-beranda.jpg" alt="Beranda Pelaku Usaha"> | <img src="docs/screenshots/usaha-pesanan.jpg" alt="Daftar pesanan Pelaku Usaha"> |
-
-**Penjualan daerah:** nilai penjualan per komoditas, waktu, dan kecamatan
-
-<img src="docs/screenshots/penjualan-daerah.jpg" alt="Penjualan daerah di Indramayu">
-
-**Di ponsel**
-
-<p align="center">
-  <img src="docs/screenshots/petani-mobile.jpg" alt="Beranda Petani di ponsel" width="24%">
-  <img src="docs/screenshots/usaha-mobile.jpg" alt="Beranda Pelaku Usaha di ponsel" width="24%">
-  <img src="docs/screenshots/peta-mobile.jpg" alt="Peta pangan di ponsel" width="24%">
-  <img src="docs/screenshots/bantuan-mobile.jpg" alt="Bantuan wilayah di ponsel" width="24%">
-</p>
+<p align="center"><img src="docs/screenshots/ponsel.webp" alt="Beranda Petani, beranda Pelaku Usaha, Peta pangan, dan Bantuan wilayah di ponsel" width="100%"></p>
 
 ## Coba dalam 5 menit
 
@@ -232,20 +241,36 @@ Selengkapnya: [proposal](docs/PanganLens_Proposal.pdf) · [katalog data](docs/DA
 
 ## Menjalankan secara lokal
 
-Yang dibutuhkan: [Node.js](https://nodejs.org) 20.9 atau lebih baru, dan [Git](https://git-scm.com). Tidak perlu kunci API.
+**Yang dibutuhkan:** [Node.js](https://nodejs.org) 20.9 atau lebih baru (sudah termasuk npm) dan [Git](https://git-scm.com). Bisa di Windows, macOS, atau Linux, tanpa kunci API.
 
-```bash
-git clone https://github.com/BelvaCharissa/PanganLens.git
-cd PanganLens
-npm install
-npm run dev        # buka http://localhost:3000/masuk?demo=1
-```
+1. Unduh kodenya.
+
+   ```bash
+   git clone https://github.com/BelvaCharissa/PanganLens.git
+   cd PanganLens
+   ```
+
+2. Pasang pustaka yang dibutuhkan. Langkah ini juga menyiapkan berkas untuk peta.
+
+   ```bash
+   npm install
+   ```
+
+3. Jalankan aplikasinya.
+
+   ```bash
+   npm run dev
+   ```
+
+4. Buka http://localhost:3000/masuk?demo=1 dan pilih peran, atau masuk dengan [akun demo](#coba-dalam-5-menit).
 
 **Database:** PanganLens tidak memakai server database, jadi tidak ada berkas SQL yang perlu diimpor. Data harga dan prediksi sudah ada di `src/data/` dan `data/`.
 
 | Variabel | Wajib? | Keterangan |
 |---|---|---|
 | `SESSION_SECRET` | Hanya di produksi | Teks acak yang panjang untuk menandatangani sesi. Simpan di `.env.local`. |
+
+Perintah lain:
 
 ```bash
 npm test           # 22 uji otomatis
