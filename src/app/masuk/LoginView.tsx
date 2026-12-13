@@ -121,7 +121,7 @@ export default function LoginView() {
         <form onSubmit={submit} className="mx-auto flex w-full max-w-[380px] flex-col gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="text-[12.5px] font-semibold text-ink-2">Email</span>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" placeholder="petani@pangansense.id" className="h-11 rounded-xl border border-line-strong bg-card px-3.5 text-[15px] focus:border-daun-600" />
+            <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" placeholder="petani@panganlens.id" className="h-11 rounded-xl border border-line-strong bg-card px-3.5 text-[15px] focus:border-daun-600" />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className="text-[12.5px] font-semibold text-ink-2">Sandi</span>

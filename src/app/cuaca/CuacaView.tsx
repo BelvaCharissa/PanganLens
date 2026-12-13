@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { PeringatanBmkg } from '@/components/cuaca/PeringatanBmkg';
 import { Prakiraan } from '@/components/cuaca/Prakiraan';
 import { CuacaNote, JendelaList } from '@/components/cuaca/parts';
 import { PageHead } from '@/components/Filters';
@@ -70,6 +71,7 @@ export default function CuacaView() {
                 <CuacaNote stale={cuaca.stale} fetchedAt={cuaca.fetchedAt} />
               </div>
             </Card>
+            <PeringatanBmkg kec={kec} />
           </div>
           <div id="jendela" className="scroll-mt-20 lg:col-span-4">
             <Card>

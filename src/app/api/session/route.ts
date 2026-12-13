@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { COOKIE, DEMO_ACCOUNTS, DEMO_NAME, MAX_AGE, sign, verify, type Role } from '@/lib/session';
+import { COOKIE, DEMO_ACCOUNTS, DEMO_NAME, MAX_AGE, normalEmail, sign, verify, type Role } from '@/lib/session';
 
 const Body = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('demo'), role: z.enum(['petani', 'usaha', 'pemerintah']) }),
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   }
 
   if (b.mode === 'login') {
-    const a = DEMO_ACCOUNTS.find((x) => x.email === b.email.trim().toLowerCase() && x.password === b.password);
+    const a = DEMO_ACCOUNTS.find((x) => x.email === normalEmail(b.email) && x.password === b.password);
     if (!a) return NextResponse.json({ message: 'Email atau sandi salah.' }, { status: 401 });
     return issue(a.role, a.name, true);
   }

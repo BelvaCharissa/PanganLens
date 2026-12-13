@@ -212,7 +212,7 @@ export default function Home() {
             {[
               { n: '01', t: 'Data Intelligence', d: `Harga harian konsumen dan produsen Bapanas (${summary.rows.toLocaleString('id-ID')} baris) digabung dengan curah hujan, lalu dibersihkan dan diselaraskan.`, icon: 'peta' as const },
               { n: '02', t: 'Predictive Intelligence', d: 'Model memprediksi harga 7 sampai 14 hari dengan rentang keyakinan, diuji terbuka terhadap baseline. Lonjakan tidak wajar ditandai otomatis.', icon: 'harga' as const },
-              { n: '03', t: 'Action Intelligence', d: 'Skor risiko per wilayah, faktor penyebabnya, pemasok alternatif setelah ongkos angkut, dan tindakan per peran.', icon: 'skor' as const },
+              { n: '03', t: 'Action Intelligence', d: 'Skor ketahanan per kecamatan, aspek yang paling lemah, bantuan yang cocok, dan saran tindakan untuk setiap peran.', icon: 'skor' as const },
             ].map((x, i) => (
               <Reveal as="li" key={x.n} delay={i * 100}>
                 <div className="lift h-full rounded-[24px] bg-white p-6 shadow-[0_12px_30px_rgba(16,35,63,0.08)] ring-1 ring-black/5">

@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 import { summary } from '@/lib/data';
-import { FACTORS } from '@/lib/risk';
+import { BAND, PILLARS } from '@/lib/score';
+import { INDICATORS } from '@/lib/score-data';
 import { dLong, num } from '@/lib/format';
 import { PublicPage, PublicSection } from '@/components/ui/PublicPage';
-import type { FactorKey } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'Metodologi' };
 
 export default function Page() {
   return (
-    <PublicPage eyebrow="Metodologi & data" title="Bagaimana PanganLens menghitung" sub="Transparan: sumber, cara olah, model, skor risiko, akurasi, dan keterbatasan.">
+    <PublicPage eyebrow="Metodologi & data" title="Bagaimana PanganLens menghitung" sub="Transparan: sumber, cara olah, model, akurasi, skor ketahanan, dan keterbatasan.">
       <PublicSection n={1} title="Sumber data">
         <table className="w-full text-[15px]">
           <tbody>
             {[
               ['Harga harian', `Panel Harga Pangan, Badan Pangan Nasional — rata-rata geometrik per provinsi, tingkat konsumen (11 komoditas) dan produsen (5 komoditas). Snapshot ${dLong(summary.dataStart)} – ${dLong(summary.dataEnd)} (${summary.days} hari, ${num(summary.rows)} baris).`],
-              ['Harga live', 'Endpoint publik Panel Harga Pangan, diambil langsung oleh browser pengunjung dan di-cache 30 menit (batas server 60 permintaan/menit). Dipakai untuk papan harga hari ini dan harga terkini di dasbor.'],
+              ['Harga live', 'Endpoint publik Panel Harga Pangan, diambil langsung oleh browser pengunjung dan di-cache 30 menit (batas server 60 permintaan/menit). Dipakai di menu Pantau harga.'],
               ['Harga acuan', 'HAP/HET dari Panel Harga Pangan per komoditas (rentang bawah–atas).'],
               ['Curah hujan', 'Open-Meteo Historical Weather API (reanalisis ERA5, CC BY 4.0) di titik koordinat tiap provinsi.'],
               ['Pembaruan', 'Skrip harian dari komputer di Indonesia (scripts/update-data.ps1): ambil tanggal baru (inkremental), latih ulang model, bangun ulang JSON, deploy.'],
@@ -71,47 +71,31 @@ export default function Page() {
         </div>
       </PublicSection>
 
-      <PublicSection n={4} title="Skor risiko (0–100)">
+      <PublicSection n={4} title="Skor ketahanan pangan (0–100)">
         <table className="w-full text-[15px]">
           <thead className="text-left text-[13px] font-semibold text-ink-2">
             <tr>
-              <th className="py-2 font-semibold">Faktor</th>
-              <th className="py-2 font-semibold">Normalisasi</th>
-              <th className="py-2 text-right font-semibold">Bobot</th>
+              <th className="py-2 pr-3 font-semibold">Pilar</th>
+              <th className="py-2 pr-3 font-semibold">Indikator</th>
+              <th className="py-2 font-semibold">Status data</th>
             </tr>
           </thead>
           <tbody>
-            {(Object.keys(FACTORS) as FactorKey[]).map((k) => (
-              <tr key={k} className="border-t border-line">
-                <td className="py-2.5 font-semibold text-ink">{FACTORS[k].label}</td>
-                <td className="py-2.5 text-ink-2">{FACTORS[k].hint}</td>
-                <td className="num py-2.5 text-right font-bold">{FACTORS[k].weight * 100}%</td>
+            {INDICATORS.map((d) => (
+              <tr key={d.key} className="border-t border-line">
+                <td className="py-2.5 pr-3 font-semibold text-ink">{PILLARS[d.pillar].label}</td>
+                <td className="py-2.5 pr-3 text-ink-2">{d.label}</td>
+                <td className="py-2.5 font-bold">{d.status === 'resmi' ? 'Resmi' : d.status === 'simulasi' ? 'Simulasi' : 'Proksi'}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p className="mt-3 text-[15px] text-ink-2">
-          Level: <b className="text-low-ink">Rendah</b> &lt; 35 · <b className="text-mid-ink">Sedang</b> 35–59 · <b className="text-high-ink">Tinggi</b> ≥ 60. Curah hujan ekstrem (30 hari di atas
-          persentil 90 provinsi) ditampilkan sebagai konteks, tidak masuk skor, karena hubungan sebab-akibatnya belum diuji.
+          Kelima pilar berbobot sama. Makin rendah skornya, makin perlu dibantu: {BAND.map((x) => `${x.label} mulai ${x.min}`).join(' · ')}. Sebagian besar indikator masih simulasi, jadi skor ini belum bisa dipakai untuk keputusan resmi.
         </p>
       </PublicSection>
 
-      <PublicSection n={5} title="Rekomendasi distribusi">
-        <p className="text-[15.5px] leading-relaxed text-ink-2">
-          Selisih bersih per kg = harga tujuan − (harga beli di asal + ongkos angkut). Ongkos = jarak garis lurus × 1,3 × tarif per 100 km + tambahan lintas laut (beda pulau) + biaya tetap ÷
-          volume. Tarif bawaan Rp150/kg/100 km, lintas laut Rp900/kg, biaya tetap Rp1,5 juta per pengiriman: <b>asumsi yang bisa diubah pengguna</b>, bukan tarif logistik resmi.
-        </p>
-      </PublicSection>
-
-      <PublicSection n={6} title="Asisten AI">
-        <p className="text-[15.5px] leading-relaxed text-ink-2">
-          Pertanyaan dikenali komoditas, provinsi, dan maksudnya (penyebab, pemasok, prediksi, ringkasan). Sistem lalu menyusun konteks angka dari dataset (retrieval terstruktur) dan
-          meminta LLM (Gemini) menjawab hanya dari konteks itu. Bila LLM tidak tersedia, jawaban disusun mesin aturan dari konteks yang sama. Setiap jawaban menampilkan kartu “data yang
-          dipakai”.
-        </p>
-      </PublicSection>
-
-      <PublicSection n={7} title="Keterbatasan">
+      <PublicSection n={5} title="Keterbatasan">
         <ul className="list-disc space-y-1.5 pl-5 text-[15.5px] text-ink-2">
           <li>Granularitas provinsi; variasi antarkabupaten/kota dan antarpasar belum terlihat.</li>
           <li>Riwayat {summary.days} hari belum mencakup pola musiman tahunan (panen raya, Ramadan); model akan membaik seiring data bertambah. Untuk beberapa komoditas (mis. daging ayam) model belum mengalahkan baseline naif; angka ini ditampilkan apa adanya.</li>

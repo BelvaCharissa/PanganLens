@@ -54,10 +54,12 @@ export async function verify(token: string | undefined): Promise<SessionData | n
 
 /** Akun demo (juri masuk tanpa mendaftar). Akun Pemerintah hanya dibuat admin, jadi hanya ada di sini. */
 export const DEMO_ACCOUNTS: { email: string; password: string; role: Role; name: string }[] = [
-  { email: 'petani@pangansense.id', password: 'demo123', role: 'petani', name: 'Pak Darsono' },
-  { email: 'usaha@pangansense.id', password: 'demo123', role: 'usaha', name: 'Bu Rina (Warung & Katering)' },
-  { email: 'pemerintah@pangansense.id', password: 'demo123', role: 'pemerintah', name: 'Dinas Pangan Indramayu' },
+  { email: 'petani@panganlens.id', password: 'demo123', role: 'petani', name: 'Pak Darsono' },
+  { email: 'usaha@panganlens.id', password: 'demo123', role: 'usaha', name: 'Bu Rina (Warung & Katering)' },
+  { email: 'pemerintah@panganlens.id', password: 'demo123', role: 'pemerintah', name: 'Dinas Pangan Indramayu' },
 ];
+/** Alamat demo dari nama proyek yang lama tetap bisa dipakai masuk. */
+export const normalEmail = (email: string) => email.trim().toLowerCase().replace(/@pangansense\.id$/, '@panganlens.id');
 export const DEMO_NAME: Record<Role, string> = Object.fromEntries(DEMO_ACCOUNTS.map((a) => [a.role, a.name])) as Record<Role, string>;
 
 /** Hanya alamat internal yang boleh jadi tujuan ?next=. */

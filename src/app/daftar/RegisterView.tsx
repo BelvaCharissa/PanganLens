@@ -31,7 +31,7 @@ export default function RegisterView() {
     const mail = email.trim().toLowerCase();
     if (password.length < 6) return setErr('Sandi minimal 6 karakter.');
     if (!komoditas.length) return setErr('Pilih minimal satu komoditas.');
-    if (db.findUser(mail) || mail.endsWith('@pangansense.id')) return setErr('Email ini sudah terdaftar.');
+    if (db.findUser(mail) || /@pangan(lens|sense)\.id$/.test(mail)) return setErr('Email ini sudah terdaftar.');
     setBusy(true);
     try {
       const salt = crypto.randomUUID();
