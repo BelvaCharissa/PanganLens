@@ -3,7 +3,9 @@
 **AI-Powered Food Security Intelligence** · *Turning Food Data Into Smarter Decisions*
 
 Versi 1.0 · 2 Desember 2026 · Pemilik: Belva
-Status: MVP kompetisi web development (subtema Ekonomi & Kewirausahaan × Ketahanan Pangan)
+Status: MVP kompetisi web development (subtema Pertanian dan Ketahanan Pangan)
+
+> Dokumen ini adalah rencana awal. Beberapa fitur di dalamnya (asisten AI, rekomendasi distribusi, dasbor analis) tidak ada di versi akhir. Fitur yang berlaku ada di [README](../README.md).
 
 ---
 
